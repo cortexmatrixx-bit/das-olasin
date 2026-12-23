@@ -74,7 +74,7 @@ export class Oda {
     e.pc.onconnectionstatechange = () => { if (e.pc.connectionState === 'failed' || e.pc.connectionState === 'closed') { if (this.es.get(id) === e) { try { e.dc?.close() } catch { } e.dc = null; e.bas = Math.min(e.bas, performance.now() - 6000) } } };
     e.tak = dc => { e.dc = dc; dc.binaryType = 'arraybuffer'; dc.onmessage = m => this.kanal(id, e, m.data) }; e.pc.ondatachannel = x => e.tak(x.channel); return e;
   }
-  esSil(id) { const e = this.es.get(id); if (!e) return; this.es.delete(id); try { e.pc.close() } catch { } }
+  esSil(id) { const e = this.es.get(id); if (!e) return; this.es.delete(id); if (e.dc) e.dc.onmessage = null; e.pc.onconnectionstatechange = e.pc.ondatachannel = null; try { e.pc.close() } catch { } }
   /* adaylar tek tek değil toplu gider: mesaj sayısı az kalsın */
   hazir(pc) { return new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); const t = setTimeout(r, 1800); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r() } }) }) }
   async teklif() {

@@ -100,3 +100,5 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 #kutla.ust{top:9%}
 #skorT{background:#05090e8c;border-radius:6px;padding:7px 11px;margin:-7px 0 0 -4px}
 @media(max-width:1060px){#tusB{gap:6px 10px;font-size:15px}}
+@media(max-height:560px) and (orientation:landscape){.kol{grid-template-columns:1fr 1fr}.kol>:not(#basla):not(#cok){grid-column:1/-1}#cok span{display:none}#oL span{display:none}#oL li{white-space:nowrap}#kutla.ust{top:4%;left:61%}#kutla.ust b{font-size:27px;white-space:nowrap}#kutla.ust span{font-size:16px}}
+@media(pointer:coarse) and (max-height:560px){#skorT:not([hidden])~#hud #ipucu{left:34%;right:22%;font-size:16px}}

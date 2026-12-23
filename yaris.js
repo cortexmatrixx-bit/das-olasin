@@ -22,7 +22,7 @@ export class Yaris {
     $('cok').onclick = () => this.ac(); $('oGeri').onclick = () => this.cik(true);
     $('oKur').onclick = () => { if (this.adAl()) this.baglan(kodYap(), true) }; $('oKod').oninput = e => { e.target.value = kodTemiz(e.target.value) };
     $('oGir').onsubmit = e => { e.preventDefault(); const k = kodTemiz($('oKod').value); if (!this.adAl()) return; if (k.length !== 5) { this.yaz('Kod 5 harf ya da rakam.'); $('oKod').focus(); return } this.baglan(k, false) };
-    $('oBasla').onclick = () => { if (!this.oda?.evSahibi || this.oda.uye.size < 2) return; snd.start(); this.oda.yaz({ sk: {}, k: null, hedef: +$('oHedef').value }); this.yeniTur() };
+    $('oBasla').onclick = () => { if (!this.oda?.evSahibi || this.oda.uye.size < 2) return; snd.start(); this.yaz(''); this.oda.yaz({ sk: {}, k: null, hedef: +$('oHedef').value }); this.yeniTur() };
     $('oHedef').onchange = () => this.oda?.evSahibi && this.oda.yaz({ hedef: +$('oHedef').value });
     $('oPay').onclick = async () => { const u = `https://das-olasin-sjf3.vercel.app/?oda=${this.oda?.kod}`, t = `Daş Olasın'da yarışalım. Oda kodu: ${this.oda?.kod}`; try { if (navigator.share && this.o.touch) await navigator.share({ title: 'Daş Olasın', text: t, url: u }); else { await navigator.clipboard.writeText(`${t}\n${u}`); $('oPay').textContent = 'Kopyalandı'; setTimeout(() => $('oPay').textContent = 'Kodu paylaş', 1600) } } catch { } };
   }
@@ -56,6 +56,8 @@ export class Yaris {
   yeniTur() { const d = this.D; let g = d.dag; if (!d.tur) g = 1 + (Math.random() * DAG | 0); else g = g % DAG + 1; this.hazirlar.clear(); this.fazT = performance.now(); this.oda.yaz({ f: 'hazir', tur: d.tur + 1, dag: g, k: null }) }
   saat() {
     if (!this.oda?.evSahibi) return; const d = this.D, t = (performance.now() - (this.fazT ||= performance.now())) / 1000; if (d.f !== this.fazF) { this.fazF = d.f; this.fazT = performance.now(); return }
+    /* herkes çıktıysa bekleme ekranına dönülür; bağlantısı kopan dönebilsin diye önce beklenir */
+    if (this.oda.uye.size > 1 || d.f === 'bekle' || d.f === 'bitti') this.tekT = 0; else if (!this.tekT) this.tekT = performance.now(); else if (performance.now() - this.tekT > 25000) { this.tekT = 0; this.oda.yaz({ f: 'bekle', k: null }); this.yaz('Arkadaşların odadan çıktı.'); return }
     if (d.f === 'hazir') { const l = [...this.oda.uye.keys()]; if ((l.every(id => this.hazirlar.has(id)) && t > 1) || (t > BEKLE && this.hazirlar.size)) this.oda.yaz({ f: 'yaris' }) }
     else if (d.f === 'yaris' && t > UZUN) this.kazandi(null); else if (d.f === 'kazandi' && t > KUTLA) { if (d.k && d.sk[d.k]?.[1] >= d.hedef) this.oda.yaz({ f: 'bitti' }); else this.yeniTur() }
   }
@@ -92,7 +94,7 @@ export class Yaris {
   }
   paketle(h) { const b = new DataView(new ArrayBuffer(17)), i = v => Math.max(-32767, Math.min(32767, Math.round(v * 200))); b.setUint32(0, performance.now()); b.setInt16(4, i(h.x)); b.setInt16(6, i(h.z)); b.setInt16(8, i(h.dy)); b.setUint16(10, ((h.yaw / 6.2832 % 1 + 1) % 1) * 65535); b.setUint8(12, clamp(h.v * 20, 0, 255)); b.setUint8(13, clamp(h.tas) * 255); b.setUint8(14, h.bay); b.setUint8(15, clamp(h.tumble / 1.2) * 255); b.setUint8(16, this.tur & 255); return new Uint8Array(b.buffer) }
   paket(id, u) {
-    if (u.length < 17 || !this.oda.uye.has(id)) return; const b = new DataView(u.buffer, u.byteOffset, u.length); if (b.getUint8(16) !== (this.tur & 255)) return; const k = this.kisi(this.oda.uye.get(id)), s = performance.now(), t = b.getUint32(0), p = { t, x: clamp(b.getInt16(4) / 200, -78, 78), z: clamp(b.getInt16(6) / 200, -78, 78), dy: b.getInt16(8) / 200, yaw: b.getUint16(10) / 65535 * 6.2832, v: Math.min(7, b.getUint8(12) / 20), tas: b.getUint8(13) / 255, bay: b.getUint8(14), tumble: b.getUint8(15) / 255 * 1.2 }, l = k.buf, e = l.at(-1);
+    if (!this.oda || u.length < 17 || !this.oda.uye.has(id)) return; const b = new DataView(u.buffer, u.byteOffset, u.length); if (b.getUint8(16) !== (this.tur & 255)) return; const k = this.kisi(this.oda.uye.get(id)), s = performance.now(), t = b.getUint32(0), p = { t, x: clamp(b.getInt16(4) / 200, -78, 78), z: clamp(b.getInt16(6) / 200, -78, 78), dy: b.getInt16(8) / 200, yaw: b.getUint16(10) / 65535 * 6.2832, v: Math.min(7, b.getUint8(12) / 20), tas: b.getUint8(13) / 255, bay: b.getUint8(14), tumble: b.getUint8(15) / 255 * 1.2 }, l = k.buf, e = l.at(-1);
     if (e && t <= e.t) { if (e.t - t > 5000) { l.length = 0; k.fark = null } else return } if (e && l.length) k.ara = mix(k.ara, Math.min(1500, t - e.t), .15); k.fark = k.fark === null ? s - t : Math.min(k.fark + .4, s - t); l.push(p); if (l.length > 40) l.shift(); k.son0 = s;
   }
   /* ---------- diğer oyuncular ---------- */

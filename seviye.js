@@ -4,7 +4,7 @@ export const SEV = [
   { ad: 'Daş Olasın', yazi: 'Fırtınada zirveye çık, ananın elini öp.', acik: 1, hedef: ['Zirveye var', '8 kalp topla', '3 dakika 30 saniyede çık'] },
   { ad: 'Uyandır Beni', yazi: 'Suyla taş olanları uyandır, dağ çökmeden köye in.', acik: 1, hedef: ['Köye var', '5 kişiyi de getir', '2 dakikada in'] },
   { ad: 'Buz Kesesin', yazi: 'Karlı dağdan anana kardelen getir. Ocakları yak, ısın.', acik: 1, hedef: ['Kardeleni yetiştir', '8 kalp topla', '3 dakikada dön'] },
-  { ad: 'Kum Yutasın', yazi: 'Çölü geç, kuyulardan su iç, köyün pınarını aç. Durursan kuma batarsın.', acik: 1, hedef: ['Pınarı aç', '5 kalp topla', '2 dakikada var'] },
+  { ad: 'Kum Yutasın', yazi: 'Çölü geç, kuyulardan su iç, köyün çeşmesini aç. Durursan kuma batarsın.', acik: 1, hedef: ['Çeşmeyi aç', '5 kalp topla', '2 dakikada var'] },
   { ad: 'Yer Yarılsın', yazi: 'Dağ uyandı, lav yükseliyor. Ananı sırtına al, zirveye taşı.', acik: 1, hedef: ['Ananı zirveye çıkar', '6 kalp topla', '2 dakika 30 saniyede çık'] },
   { ad: 'Sonsuz Dağ', yazi: 'Bitmeyen tırmanış. Taş olana kadar kaç metre?', acik: 1, son: 1 }];
 export const HIZLI = [210, 120, 180, 120, 150], COK = [8, 5, 8, 5, 6];
