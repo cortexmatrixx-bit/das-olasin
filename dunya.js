@@ -13,6 +13,8 @@ const SOZ = ['Az kalmıştı be', 'Annem haklıymış', 'Şuraya bir otursam ded
 export const KATLAR = [{ r: 51, a: .4, g: 6, h: 3.6 }, { r: 41, a: 2.9, g: 5, h: 4 }, { r: 31, a: 5.6, g: 4.4, h: 4.2 }, { r: 21.5, a: 2.1, g: 3.8, h: 4.2 }, { r: 12.5, a: 5.0, g: 3.2, h: 3.8 }];
 const aci = v => Math.atan2(Math.sin(v), Math.cos(v)), duvarR = (k, an) => k.r + 1.6 * Math.sin(an * 3 + k.a * 5) + .8 * Math.sin(an * 7 + k.a);
 export const DIK = 2.1, YOL = 1.6; // DIK'ten dik yere yürünmez; yol haritası YOL'dan dik yere hiç girmez
+/* parça parça hesabı bir kerede sonuna kadar yürütür */
+const bitir = g => { let r; do r = g.next(); while (!r.done); return r.value };
 export class World {
   constructor() {
     this.H = new Float32Array(N * N); this.F = new Float32Array(FN * FN); this.det = new Float32Array(FN * FN); this.moss = new Float32Array(FN * FN); this.tal = new Float32Array(N * N);
@@ -47,10 +49,11 @@ export class World {
   }
   /* toprağı kabart (vol>0) ya da çökert (vol<0) */
   /* her ölen bütün dağı biraz büyütür: hacim yükseklikle orantılı dağılır, sivri bir çıkıntı oluşmaz */
-  grow(k = 1) {
+  grow(k) { return bitir(this.growG(k)) }
+  *growG(k = 1) {
     const f = 1 + k * (.0025 + .06 / (1 + (this.peak.h / 4) ** 2)), g = this.st.map(s => this.h(s.x, s.z));
-    for (let k = 0; k < this.H.length; k++) if (this.H[k] > 0) { this.H[k] *= f; this.push(k) } this.box = [0, 0, N - 1, N - 1]; this.relax(400000); const b = this.fine();
-    this.st.forEach((s, i) => { s.y += (this.h(s.x, s.z) - g[i]) * .92; this.rows(s) }); return b;
+    for (let k = 0; k < this.H.length; k++) if (this.H[k] > 0) { this.H[k] *= f; this.push(k) } this.box = [0, 0, N - 1, N - 1]; yield; for (let n = 0; n < 400000 && this.q.length; n += 4000) { this.relax(4000); yield } const b = yield* this.fineG();
+    for (const [i, s] of this.st.entries()) { s.y += (this.h(s.x, s.z) - g[i]) * .92; this.rows(s); if (i % 40 === 39) yield } return b;
   }
   sculpt(x, z, vol, s = 1.9) {
     const A = vol / (2 * Math.PI * s * s), ci = Math.round(x + HALF), cj = Math.round(z + HALF), R = Math.ceil(s * 3.2);
@@ -58,11 +61,12 @@ export class World {
     this.relax();
   }
   /* değişen bölgenin ince yüzeyini tazele, fine kutuyu döndür */
-  fine() {
+  fine() { return bitir(this.fineG()) }
+  *fineG() {
     if (!this.box) return null; const { H, F } = this, b = this.box, i0 = Math.max(0, b[0] * 2 - 3), j0 = Math.max(0, b[1] * 2 - 3), i1 = Math.min(FN - 1, b[2] * 2 + 3), j1 = Math.min(FN - 1, b[3] * 2 + 3); this.box = null;
     const at = (i, j) => H[clamp(j, 0, N - 1) * N + clamp(i, 0, N - 1)], cr = (a, b, c, d) => (9 * (b + c) - a - d) / 16;
     const row = (i, jj) => i & 1 ? cr(at((i >> 1) - 1, jj), at(i >> 1, jj), at((i >> 1) + 1, jj), at((i >> 1) + 2, jj)) : at(i >> 1, jj);
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const h = j & 1 ? cr(row(i, (j >> 1) - 1), row(i, j >> 1), row(i, (j >> 1) + 1), row(i, (j >> 1) + 2)) : row(i, j >> 1); const e = this.ev, c = this.koy, k = (e ? clamp((Math.hypot(i / 2 - HALF - e.cx, j / 2 - HALF - e.cz) - 7) / 3) : 1) * (c ? clamp((Math.hypot(i / 2 - HALF - c.x, j / 2 - HALF - c.z) - c.r) / 3) : 1); let pu = this.pur; if (pu < 1) { const a = i >> 1, b = j >> 1; pu = Math.max(pu, clamp(Math.hypot(at(a + 1, b) - at(a - 1, b), at(a, b + 1) - at(a, b - 1)) / 2 - .9)) } F[j * FN + i] = h + this.det[j * FN + i] * clamp((h - .5) / 3) * k * pu }
+    for (let j = j0; j <= j1; j++) { if ((j - j0) % 12 === 11) yield; for (let i = i0; i <= i1; i++) { const h = j & 1 ? cr(row(i, (j >> 1) - 1), row(i, j >> 1), row(i, (j >> 1) + 1), row(i, (j >> 1) + 2)) : row(i, j >> 1); const e = this.ev, c = this.koy, k = (e ? clamp((Math.hypot(i / 2 - HALF - e.cx, j / 2 - HALF - e.cz) - 7) / 3) : 1) * (c ? clamp((Math.hypot(i / 2 - HALF - c.x, j / 2 - HALF - c.z) - c.r) / 3) : 1); let pu = this.pur; if (pu < 1) { const a = i >> 1, b = j >> 1; pu = Math.max(pu, clamp(Math.hypot(at(a + 1, b) - at(a - 1, b), at(a, b + 1) - at(a, b - 1)) / 2 - .9)) } F[j * FN + i] = h + this.det[j * FN + i] * clamp((h - .5) / 3) * k * pu } }
     let m = -9, k = 0; for (let i = 0; i < F.length; i++) if (F[i] > m) { m = F[i]; k = i } this.peak = this.ev ? { x: this.ev.x - 1.35 * this.ev.nx, z: this.ev.z - 1.35 * this.ev.nz, h: this.h(this.ev.cx, this.ev.cz) } : { x: (k % FN) / 2 - HALF, z: ((k / FN) | 0) / 2 - HALF, h: m };
     return [i0, j0, i1, j1];
   }
@@ -115,29 +119,31 @@ export class World {
     let t = 0; while (this.st.length < n && t++ < 9000) { const a = R(6.283), r = Math.pow(R(), .7) * 62; put(Math.cos(a) * r, Math.sin(a) * r, names[R(names.length) | 0], R(.95, 1.25)) }
   }
   /* Zirveden aşağı yayılan yol haritası. Taşlar kapalı sayılır; hiç açık yol kalmadıysa yolu tıkayan taş gömülür. */
-  route() {
+  route() { this.arka = null; return bitir(this.routeG()) }
+  *routeG() {
     const M = 201, W = 1, big = 1e9, blk = new Uint8Array(M * M);
     const mark = (s, v) => { if (this.top(s) - this.h(s.x, s.z) < .55) return; const R = s.r + .42; for (let j = Math.ceil(s.z - R); j <= s.z + R; j++) for (let i = Math.ceil(s.x - R); i <= s.x + R; i++) if (Math.hypot(i - s.x, j - s.z) < R) { const k = (j + HALF) * M + i + HALF; if (k >= 0 && k < M * M) blk[k] = v } };
     for (const s of this.st) if (!s.gold) mark(s, 1);
     const h = new Float32Array(M * M); for (let j = 0; j < M; j++) for (let i = 0; i < M; i++)h[j * M + i] = this.F[j * 2 * FN + i * 2];
-    const dik = this.dik = new Uint8Array(M * M); for (let j = 2; j < M - 2; j++) for (let i = 2; i < M - 2; i++) { const [a, b] = this.grad(i - HALF, j - HALF); if (a * a + b * b > YOL * YOL && Math.hypot(i - HALF - this.peak.x, j - HALF - this.peak.z) > 2.5) dik[j * M + i] = 1 }
+    const dik = this.dik = new Uint8Array(M * M); for (let j = 2; j < M - 2; j++) { if (j % 24 === 0) yield; for (let i = 2; i < M - 2; i++) { const [a, b] = this.grad(i - HALF, j - HALF); if (a * a + b * b > YOL * YOL && Math.hypot(i - HALF - this.peak.x, j - HALF - this.peak.z) > 2.5) dik[j * M + i] = 1 } }
     const E = this.ev; if (E) for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const x = Math.round(E.x) + i, z = Math.round(E.z) + j, a = (x - E.x) * E.nz - (z - E.z) * E.nx, b = (x - E.x) * E.nx + (z - E.z) * E.nz; if (Math.abs(a) < 3.8 && Math.abs(b) < 3.0) dik[(z + HALF) * M + x + HALF] = 1 }
     for (const [x, z, s, c] of this.engel || []) for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const X = Math.round(x) + i, Z = Math.round(z) + j, p = X - x, q = Z - z; if (Math.abs(p * c - q * s) < 3.9 && Math.abs(p * s + q * c) < 3.2) dik[(Z + HALF) * M + X + HALF] = 1 } /* köy evleri */
     const yan = new Float32Array(M * M); for (let k = 2 * M; k < M * (M - 2); k++) if (dik[k]) for (const [o] of NBR) yan[k + o] = 5; // duvar dibinden uzak dur
     const T = this.hedef, kapi = Math.round((E ? E.z + E.nz * 3.9 : this.peak.z) + HALF) * M + Math.round((E ? E.x + E.nx * 3.9 : this.peak.x) + HALF); /* hedef varsa harita ona iner, yoksa zirveye çıkar */
-    const run = soft => {
+    const run = function* (soft) {
+      let say = 0;
       const D = new Float64Array(M * M).fill(big), heap = [], up = (k, d) => { let i = heap.length; heap.push([d, k]); while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= d) break; heap[i] = heap[p]; i = p } heap[i] = [d, k] };
       const pop = () => { const r = heap[0], l = heap.pop(); if (heap.length) { let i = 0; for (; ;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= l[0]) break; heap[i] = heap[c]; i = c } heap[i] = l } return r };
       const p0 = T ? Math.round(T.z + HALF) * M + Math.round(T.x + HALF) : kapi; D[p0] = 0; up(p0, 0);
-      while (heap.length) { const [d, k] = pop(); if (d > D[k]) continue; const i = k % M, j = (k / M) | 0; if (i < 2 || j < 2 || i > M - 3 || j > M - 3) continue; for (const [o, l] of NBR) { const q = k + o; if (blk[q] && !soft) continue; if (h[q] < .3) continue; if (dik[q]) continue; const c = d + l * (1 + .8 * Math.max(0, h[k] - h[q])) + yan[q] + (blk[q] ? 45 : 0); if (c < D[q]) { D[q] = c; up(q, c) } } }
+      while (heap.length) { if (++say % 1500 === 0) yield; const [d, k] = pop(); if (d > D[k]) continue; const i = k % M, j = (k / M) | 0; if (i < 2 || j < 2 || i > M - 3 || j > M - 3) continue; for (const [o, l] of NBR) { const q = k + o; if (blk[q] && !soft) continue; if (h[q] < .3) continue; if (dik[q]) continue; const c = d + l * (1 + .8 * Math.max(0, h[k] - h[q])) + yan[q] + (blk[q] ? 45 : 0); if (c < D[q]) { D[q] = c; up(q, c) } } }
       return D };
-    let D = run(false); this.blk = blk;
+    let D = yield* run(false); this.blk = blk;
     const open = () => { if (T) return D[kapi] < big ? 24 : 0; let c = 0; for (let a = 0; a < 24; a++) { const r = this.big ? 62 : 14; if (D[Math.round(Math.sin(a * .2618) * r + HALF) * M + Math.round(Math.cos(a * .2618) * r + HALF)] < big) c++ } return c };
     this.opened = 0;
     for (let g = 0; g < 6 && open() < 12; g++) {
-      const S = run(true), r = this.big ? 62 : 14; let k = 0, b = big; for (let a = 0; a < 24; a++) { const q = Math.round(Math.sin(a * .2618) * r + HALF) * M + Math.round(Math.cos(a * .2618) * r + HALF); if (S[q] < b) { b = S[q]; k = q } } if (T) k = kapi;
+      const S = yield* run(true), r = this.big ? 62 : 14; let k = 0, b = big; for (let a = 0; a < 24; a++) { const q = Math.round(Math.sin(a * .2618) * r + HALF) * M + Math.round(Math.cos(a * .2618) * r + HALF); if (S[q] < b) { b = S[q]; k = q } } if (T) k = kapi;
       for (let n = 0; n < 400 && S[k] > 0; n++) { if (blk[k]) { const x = k % M - HALF, z = ((k / M) | 0) - HALF; for (const s of [...this.st]) if (!s.gold && Math.hypot(s.x - x, s.z - z) < s.r + .42) { this.remove(s); this.opened++ } } const t = this.inis(S, k); if (t === k) break; k = t }
-      blk.fill(0); for (const s of this.st) if (!s.gold) mark(s, 1); D = run(false);
+      blk.fill(0); for (const s of this.st) if (!s.gold) mark(s, 1); D = yield* run(false);
     }
     return this.D = D;
   }
@@ -146,7 +152,7 @@ export class World {
   /* bir noktadan zirveye giden açık yol */
   path(x, z, n = 60) {
     const M = 201, D = this.D; if (!D) return []; let k = Math.round(z + HALF) * M + Math.round(x + HALF);
-    if (D[k] >= 1e9) { let b = 1e9, c = k; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const q = k + j * M + i; if (D[q] < b) { b = D[q]; c = q } } k = c }
+    if (D[k] >= 1e9) { /* taşın dibinde: duvarın öbür yanındaki değil, oradan yürünebilen en yakın kare */ const y = this.h(x, z); let b = 1e9, c = k, bu = 1e9, cu = k; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const q = k + j * M + i; if (!(D[q] < 1e9)) continue; if (D[q] < bu) { bu = D[q]; cu = q } const a = q % M - HALF, e = ((q / M) | 0) - HALF, d = Math.hypot(a - x, e - z), f = Math.abs(this.h(a, e) - y); if (f > .4 + .95 * d || Math.abs(this.h((a + x) / 2, (e + z) / 2) - y) > .4 + .55 * d) continue; const v = D[q] + d * 2.5; if (v < b) { b = v; c = q } } k = b < 1e9 ? c : cu }
     const o = []; for (let i = 0; i < n; i++) { o.push([k % M - HALF, ((k / M) | 0) - HALF]); const t = this.inis(D, k); if (t === k) break; k = t } return o;
   }
   /* oyuncunun yolunda hep yetişilebilir kalp olsun: kalpsiz kalan her uzun aralıkta yola en yakın taşın kalbi yanar (uzak: oyuncunun dibinde birden yanmasın) */

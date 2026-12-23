@@ -85,19 +85,28 @@ export function sadelestir(pos, ix, e = .075) {
 }
 
 /* ---------- akıcılık: kareler gecikirse önce çizilen pencere usulca daralır, yetmezse kare hızı düzenli yarıya iner ----------
-   Bellek yeniden ayrılmaz, hiçbir şey yeniden derlenmez: ayarın kendisi takılma yapamaz. Bulunan ayar telefonda saklanır */
+   Bellek yeniden ayrılmaz, hiçbir şey yeniden derlenmez: ayarın kendisi takılma yapamaz. Bulunan ayar telefonda saklanır.
+   Uzun süre rahat giderse bir basamak geri açılır; tutmazsa hemen eski yerine döner ve bir sonraki deneme iki kat bekler */
 export class Akis {
-  constructor(k = {}) { this.s = Math.min(1, (k.s || 1) + .06); this.yarim = !!k.y; this.per = 16.7; this.gec = this.n = this.bekle = 0 }
+  constructor(k = {}) { this.s = Math.min(1, (k.s || 1) + .06); this.yarim = !!k.y; this.per = 16.7; this.gec = this.n = this.bekle = this.iyi = this.deneme = 0; this.sabir = 60000; this.once = null }
   /* ekranın kendi aralığı: yük altında kareler seyrekleşir, bu yüzden yalnız aşağı iner */
   ekran(p) { if (p > 6 && p < this.per) this.per = p }
-  hedef(tam) { return !tam || this.yarim ? 28 : this.orta ? 40 : 57 } /* orta: 90'lık ekran yetişemezse önce 45'e iner, çizim boyu küçülmez */
+  /* telefonun kendi ısı uyarısı (yalnız uygulamada gelir): 2 ve üstünde telefon kendini yavaşlatmadan önce biz yavaşlarız */
+  get sicak() { return (window.isi | 0) >= 2 }
+  get boy() { return this.sicak ? Math.min(this.s, .78) : this.s }
+  hedef(tam) { return !tam || this.yarim || this.sicak ? 28 : this.orta ? 40 : 57 } /* orta: 90'lık ekran yetişemezse önce 45'e iner, çizim boyu küçülmez */
   /* açılışta bir karenin gerçek süresi: ilk saniyeden doğru ayarla başlansın */
   ilk(ms) { ms *= 1.15; if (ms > 27) { this.yarim = true; this.s = Math.max(.6, Math.min(1, Math.sqrt(27 / ms))) } else this.s = Math.max(.74, Math.min(1, Math.sqrt(14 / ms))) }
-  kare(ms, aralik, tam = true) {
-    if (ms > 400) return false; if (this.bekle > 0) { this.bekle -= ms; return false } this.n++; if (ms > aralik * 1.4) this.gec += Math.min(3, ms / aralik - 1);
-    if (this.n < 40) return false; const o = this.gec / this.n; this.gec = this.n = 0; if (o < .14) return false; this.bekle = 350; if (tam && aralik < 15 && !this.orta) { this.orta = true; return true }
+  /* hesap: oyun hesabının süresi. Gecikme oradan geldiyse görüntüyü küçültmek işe yaramaz, sayılmaz */
+  kare(ms, aralik, tam = true, hesap = 0) {
+    if (ms > 400 || hesap > Math.max(12, aralik * .8)) return false; if (this.bekle > 0) { this.bekle -= ms; return false } this.n++; this.deneme = Math.max(0, this.deneme - ms); if (ms > aralik * 1.4) this.gec += Math.min(3, ms / aralik - 1);
+    if (this.n < 40) return false; const o = this.gec / this.n; this.gec = this.n = 0;
+    if (o < .14) { this.iyi = o < .05 && tam && !this.sicak ? this.iyi + aralik * 40 : this.iyi * .5; return this.iyi > this.sabir && this.ac() }
+    this.iyi = 0; this.bekle = 350; if (this.deneme > 0 && this.once) { [this.s, this.yarim] = this.once; this.once = null; this.deneme = 0; this.sabir *= 2; return true }
+    if (tam && aralik < 15 && !this.orta) { this.orta = true; return true }
     if (this.s > .74) this.s = Math.max(.74, this.s * (o > .8 ? .82 : .91)); else if (!tam) return false; else if (!this.yarim) { this.yarim = true; this.s = .86 } else if (this.s > .6) this.s = Math.max(.6, this.s * .9); else return false; return true;
   }
+  ac() { this.iyi = 0; if (this.s >= 1 && (!this.yarim || this.sabir > 60000)) return false; this.once = [this.s, this.yarim]; this.deneme = 6000; this.bekle = 350; if (this.s < 1) this.s = Math.min(1, this.s * 1.1); else { this.yarim = false; this.s = .8 } return true }
 }
 
 /* ---------- çizim sayısı: durağan parçalar malzemesine göre tek ağda toplanır. Düz renkliler köşe rengiyle birleşir ---------- */

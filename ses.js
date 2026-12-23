@@ -1,8 +1,8 @@
-// Sesler. Gök gürültüsü, yağmur, rüzgâr ve ayak sesleri gerçek kayıt; taşlaşma ve kaya sesleri üretildi.
+// Sesler. Gök gürültüsü, yağmur, rüzgâr ve ayak sesleri gerçek kayıt; kaya düşmesi ve çarpması da dağda kaydedilmiş gerçek taşlar (kaya0-4, vurus0-5); taşlaşma sesi üretildi.
 let ac, master, sozY, buf = {}, loops = {}, vol = .8, rv;
 const SOZ = 1; // teyzenin fırtınaya göre yüksekliği
 const TEYZE = 8; // ses/teyzeN.mp3 sayısı
-const NAMES = ['yagmur', 'ruzgar', 'gok_crack_tail_a', 'gok_crack_tail_b', 'gok_deep_roll_a', 'gok_deep_roll_b', 'taslasma', 'taslasma_dongu', 'ates', 'kizak', ...['ot', 'tas', 'top', 'kar'].flatMap(k => [0, 1, 2, 3].map(i => 'adim_' + k + i)), 'kalp', 'dagilma', 'kalp_al', 'kaya', 'buz0', 'buz1', 'hikaye', ...Array.from({ length: TEYZE }, (_, i) => 'teyze' + i)], raw = {};
+const NAMES = ['yagmur', 'ruzgar', 'gok_crack_tail_a', 'gok_crack_tail_b', 'gok_deep_roll_a', 'gok_deep_roll_b', 'taslasma', 'taslasma_dongu', 'ates', 'kizak', ...['ot', 'tas', 'top', 'kar'].flatMap(k => [0, 1, 2, 3].map(i => 'adim_' + k + i)), 'kalp', 'dagilma', 'kalp_al', ...[0, 1, 2, 3, 4].map(i => 'kaya' + i), ...[0, 1, 2, 3, 4, 5].map(i => 'vurus' + i), 'buz0', 'buz1', 'hikaye', ...Array.from({ length: TEYZE }, (_, i) => 'teyze' + i)], raw = {};
 /* konuşmalar ve türkü oyunun açılışını bekletmez, arkadan iner */
 const EK = ['hik1', 'hik2', 'ana2', 'hik3', 'ana3', 'evlat3w', 'evlat3m', 'hik4', 'ana4', 'evlat4w', 'evlat4m', 'hik5', 'ana5', 'evlat5w', 'evlat5m', 'ana9', 'turku'];
 export async function ekler() { for (const n of EK) if (!raw[n]) try { const r = await fetch(`ses/${n}.mp3`); if (r.ok) { raw[n] = await r.arrayBuffer(); if (ac) await coz(n) } } catch { } }
@@ -18,7 +18,12 @@ async function ac0() {
   for (const [n, g] of [['yagmur', .5], ['ruzgar', .35], ['taslasma_dongu', 0], ['ates', 0], ['kizak', 0]]) if (buf[n]) { const s = ac.createBufferSource(), G = ac.createGain(), F = ac.createBiquadFilter(); s.buffer = loopable(buf[n]); s.loop = true; F.type = 'lowpass'; F.frequency.value = 9000; G.gain.value = g; s.connect(F).connect(G).connect(master); s.start(); loops[n] = { G, F, s } }
 }
 export function setVol(v) { vol = v; if (master) { master.gain.setTargetAtTime(v, ac.currentTime, .05); sozY.gain.setTargetAtTime(v * SOZ, ac.currentTime, .05) } }
-export function play(n, g = 1, rate = 1, delay = 0, lp = 0, pan = 0) { if (!ac || !buf[n]) return; const s = ac.createBufferSource(), G = ac.createGain(); if (n === 'hikaye') { uzun = s; s.G = G } s.buffer = buf[n]; s.playbackRate.value = rate; G.gain.value = g; let o = s; if (lp) { const F = ac.createBiquadFilter(); F.type = 'lowpass'; F.frequency.value = lp; o = o.connect(F) } if (pan && ac.createStereoPanner) { const P = ac.createStereoPanner(); P.pan.value = Math.max(-1, Math.min(1, pan)); o = o.connect(P) } o.connect(G).connect(master); s.start(ac.currentTime + delay); return s }
+/* 'kaya' (yuvarlanıp düşme) ve 'vurus' (tek çarpma) her seferinde başka bir kayıt çalar, üst üste aynısı gelmez */
+const CESIT = { kaya: 5, vurus: 6 }, sonC = {}; let vurT = 0;
+function cesit(n) { const k = CESIT[n]; let i = Math.random() * (k - 1) | 0; if (i >= (sonC[n] ?? k)) i++; sonC[n] = i; return n + i }
+/* taş sesi: d oyuncuya uzaklık (m), pan -1..1. Uzaktaki kısık ve boğuk, yakındaki tok gelir. Aynı anda çarpan bir sürü taş için saniyede en çok 14 ses */
+export function tasSesi(n, d, pan = 0, guc = 1, hiz = 1) { if (!ac) return; const g = guc / (1 + (d / (n === 'kaya' ? 20 : 9)) ** 2); if (g < .05) return; if (n === 'vurus') { if (ac.currentTime - vurT < .07) return; vurT = ac.currentTime } return play(n, g, hiz, 0, 16000 / (1 + d / 7), pan * .8) }
+export function play(n, g = 1, rate = 1, delay = 0, lp = 0, pan = 0) { if (CESIT[n]) { n = cesit(n); g *= 1.25; rate *= .94 + Math.random() * .12 } if (!ac || !buf[n]) return; const s = ac.createBufferSource(), G = ac.createGain(); if (n === 'hikaye') { uzun = s; s.G = G } s.buffer = buf[n]; s.playbackRate.value = rate; G.gain.value = g; let o = s; if (lp) { const F = ac.createBiquadFilter(); F.type = 'lowpass'; F.frequency.value = lp; o = o.connect(F) } if (pan && ac.createStereoPanner) { const P = ac.createStereoPanner(); P.pan.value = Math.max(-1, Math.min(1, pan)); o = o.connect(P) } o.connect(G).connect(master); s.start(ac.currentTime + delay); return s }
 /* taşın içinde atan kalp: aynı kayıt, küçük hoparlörde de duyulsun diye üst tınılar eklenir; oyuncunun kendi kalbinden ince */
 let yurekEgri = null;
 export function yurekKur(c, b, cikis, g, lp, pan, t) {
@@ -36,7 +41,8 @@ export function turkuKes(sn = .8) { if (!tu) return; const a = tu, t = ac.curren
 export const kayitBoyu = n => buf[n]?.duration || 0;
 export const anlatAn = () => an && ac.state === 'running' ? ac.currentTime - an.t0 : -1;
 export function anlatKes(sn = .25) { if (!an) return; const a = an, t = ac.currentTime; an = null; a.G.gain.setValueAtTime(a.G.gain.value, t); a.G.gain.linearRampToValueAtTime(0, t + sn); a.s.stop(t + sn + .05) }
-export function level(n, g, f) { const l = loops[n]; if (!l) return; l.G.gain.setTargetAtTime(g, ac.currentTime, .15); if (f) l.F.frequency.setTargetAtTime(f, ac.currentTime, .15) }
+/* her karede çağrılır; olaylar birikmesin diye yalnız değer değişince yazar (en sık 0,1 sn, en geç 1 sn, sıfıra inerken hemen) */
+export function level(n, g, f) { const l = loops[n]; if (!l) return; const t = ac.currentTime, yaz = (p, k, v) => { const o = l[k]; if (o && v === o.v) return; if (o && !(v === 0) && (t - o.t < .1 || (Math.abs(v - o.v) < .02 * Math.max(Math.abs(o.v), .01) && t - o.t < 1))) return; p.cancelScheduledValues(t); p.setTargetAtTime(v, t, .15); l[k] = { v, t } }; yaz(l.G.gain, 'yg', g); if (f) yaz(l.F.frequency, 'yf', f) }
 export function thunder(dist, pan) { const near = dist < 1, k = near ? ['gok_crack_tail_a', 'gok_crack_tail_b'] : ['gok_deep_roll_a', 'gok_deep_roll_b']; play(k[Math.random() * 2 | 0], near ? 1.5 : 1.1 - .15 * dist, .92 + Math.random() * .14, .15 + dist * 1.1, 0, pan * .5) }
 
 /* Teyze: rüzgârda uzaktan gelir, soldan sağa geçer ve uzaklaşır; taş olunca yakından söyler */
