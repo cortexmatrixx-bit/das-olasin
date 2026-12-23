@@ -49,32 +49,30 @@ const VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);
 export class Zincir {
   constructor(ren, scene, cam, gokMat, final, saglam, veil) {
     Object.assign(this, { ren, scene, cam, s: 1, pr: 1, parlama: true }); this.sahne = HF(4, 4, { depthBuffer: true }); this.gokT = HF(4, 4); this.gokS = new THREE.Scene(); const g = new THREE.Mesh(new THREE.SphereGeometry(500, 24, 16), gokMat); g.frustumCulled = false; this.gokS.add(g); gokU.tG.value = this.gokT.texture;
-    this.kat = [0, 1, 2, 3].map(() => [HF(4, 4), HF(4, 4)]); this.top = HF(4, 4); this.dS = new THREE.Scene(); this.dC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.d = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.d.frustumCulled = false; this.dS.add(this.d);
+    this.kat = [0, 1, 2, 3, 4].map(() => [HF(4, 4), HF(4, 4)]); this.dS = new THREE.Scene(); this.dC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.d = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.d.frustumCulled = false; this.dS.add(this.d);
     const M = (u, f, o) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: u, vertexShader: VS, fragmentShader: f, ...o });
     /* parlak yerleri ayır ve dörtte bire indir; sonra her kat yarıya iner */
     this.mA = M({ t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: new THREE.Vector2(1, 1) }, e: { value: 1 } }, `varying vec2 u;uniform sampler2D t;uniform vec2 px,k;uniform float e;${saglam}
 vec3 al(vec2 d){vec3 c=texture2D(t,min(u*k+d*px,k-px*.5)).rgb;if(e>0.){c=saglam(c,24.);c*=smoothstep(e,e+.01,dot(c,vec3(.2126,.7152,.0722)));}return c;}void main(){gl_FragColor=vec4((al(vec2(-1.,-1.))+al(vec2(1.,-1.))+al(vec2(-1.,1.))+al(vec2(1.,1.)))*.25,1.);}`);
-    this.mB = M({ t: { value: null }, y: { value: new THREE.Vector2() }, a: { value: new Float32Array(5) }, o: { value: new Float32Array(5) } }, 'varying vec2 u;uniform sampler2D t;uniform vec2 y;uniform float a[5],o[5];void main(){vec3 c=texture2D(t,u).rgb*a[0];for(int i=1;i<5;i++)c+=(texture2D(t,u+y*o[i]).rgb+texture2D(t,u-y*o[i]).rgb)*a[i];gl_FragColor=vec4(c,1.);}');
-    this.mC = M(Object.fromEntries([0, 1, 2, 3].map(i => ['t' + i, { value: null }])), 'varying vec2 u;uniform sampler2D t0,t1,t2,t3;void main(){gl_FragColor=vec4(texture2D(t0,u).rgb*.44+texture2D(t1,u).rgb*.52+texture2D(t2,u).rgb*.60+texture2D(t3,u).rgb*1.44,1.);}');
-    this.uniforms = { ...final.uniforms, tP: { value: this.top.texture }, uP: { value: .42 }, uS: { value: new THREE.Vector4(1, 1, 1, 1) } }; this.uniforms.tV.value = veil;
+    /* geniş katı yumuşatıp bir üstüne ekler: kat başına tek geçiş */
+    this.mB = M({ t: { value: null }, g: { value: null }, y: { value: new THREE.Vector2() }, k: { value: new THREE.Vector2() } }, 'varying vec2 u;uniform sampler2D t,g;uniform vec2 y,k;void main(){vec2 a=vec2(y.x,0.),b=vec2(0.,y.y);vec3 c=texture2D(g,u).rgb*4.+(texture2D(g,u+a).rgb+texture2D(g,u-a).rgb+texture2D(g,u+b).rgb+texture2D(g,u-b).rgb)*2.+texture2D(g,u+y).rgb+texture2D(g,u-y).rgb+texture2D(g,u+a-b).rgb+texture2D(g,u-a+b).rgb;gl_FragColor=vec4(texture2D(t,u).rgb*k.x+c*k.y*.0625,1.);}');
+    this.uniforms = { ...final.uniforms, tP: { value: this.kat[0][0].texture }, tG: { value: this.kat[1][1].texture }, uP: { value: .42 }, uS: { value: new THREE.Vector4(1, 1, 1, 1) } }; this.uniforms.tV.value = veil;
     /* eski dört tam ekran geçişin (kopya, parlama, renk, son) hepsi burada */
     let f = final.fragmentShader; const de = (a, b) => { if (!f.includes(a)) console.warn('son geçiş yaması tutmadı', a); f = f.replace(a, b) };
-    de('void main(){', `uniform sampler2D tP;uniform float uP;uniform vec4 uS;\n#include <tonemapping_pars_fragment>\nvec3 al(vec2 q){return sRGBTransferOETF(vec4(ACESFilmicToneMapping(texture2D(tDiffuse,min(q*uS.xy,uS.zw)).rgb+texture2D(tP,q).rgb*uP),1.)).rgb;}void main(){`);
+    de('void main(){', `uniform sampler2D tP,tG;uniform float uP;uniform vec4 uS;\n#include <tonemapping_pars_fragment>\nvec3 al(vec2 q){return sRGBTransferOETF(vec4(ACESFilmicToneMapping(texture2D(tDiffuse,min(q*uS.xy,uS.zw)).rgb+(texture2D(tP,q).rgb*.44+texture2D(tG,q).rgb)*uP),1.)).rgb;}void main(){`);
     de('texture2D(tDiffuse,clamp(p,0.,1.)).rgb', 'al(clamp(p,0.,1.))'); de('vec2 d=(u-D.xy)*vec2(uAs,.88);', 'vec2 d=(u-D.xy)*vec2(uAs,.88);if(dot(d,d)>D.z*D.z*1.35)continue;'); this.uniforms.toneMappingExposure = { value: 1 }; this.mS = M(this.uniforms, f, { toneMapped: false });
-    [3, 5, 7, 9].forEach((_, i) => { const S = [1.5, 2.6, 3.6, 5.5][i], w = [1], o = [0]; for (let k = 1; k < 5; k++) { const x = 2 * k - 1, a = Math.exp(-.5 * x * x / S / S), b = Math.exp(-.5 * (x + 1) * (x + 1) / S / S); w.push(a + b); o.push((x * a + (x + 1) * b) / (a + b)) } const t = w.reduce((p, q, k) => p + q * (k ? 2 : 1), 0); this.kat[i].a = w.map(q => q / t); this.kat[i].o = o });
   }
   setPixelRatio(p) { this.pr = p }
-  setSize(w, h) { w = Math.round(w * this.pr); h = Math.round(h * this.pr); this.w = w; this.h = h; this.sahne.setSize(w, h); this.gokT.setSize(Math.ceil(w / 3), Math.ceil(h / 3)); this.kat.forEach((k, i) => { const d = 4 << i; for (const t of k) t.setSize(Math.max(1, Math.round(w / d)), Math.max(1, Math.round(h / d))) }); this.top.setSize(this.kat[0][0].width, this.kat[0][0].height) }
+  setSize(w, h) { w = Math.round(w * this.pr); h = Math.round(h * this.pr); this.w = w; this.h = h; this.sahne.setSize(w, h); this.gokT.setSize(Math.ceil(w / 3), Math.ceil(h / 3)); this.kat.forEach((k, i) => { const d = 4 << i; for (const t of k) t.setSize(Math.max(1, Math.round(w / d)), Math.max(1, Math.round(h / d))) }); }
   ciz(m, t) { this.d.material = m; this.ren.setRenderTarget(t); if (t) this.ren.clear(true, false, false); this.ren.render(this.dS, this.dC) }
   render() {
     const { ren, w, h, sahne } = this, W = Math.round(w * this.s), H = Math.round(h * this.s), ac = ren.autoClear, gl = ren.getContext(), golge = ren.shadowMap.autoUpdate; sahne.viewport.set(0, 0, W, H); sahne.scissor.set(0, 0, W, H); sahne.scissorTest = this.s < 1; gokU.uR.value.set(1 / W, 1 / H);
     this.cam.updateMatrixWorld(); ren.shadowMap.autoUpdate = false; ren.autoClear = false; ren.setRenderTarget(this.gokT); ren.render(this.gokS, this.cam); ren.shadowMap.autoUpdate = golge; ren.autoClear = true; ren.setRenderTarget(sahne); ren.render(this.scene, this.cam);
     ren.setRenderTarget(sahne); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]); /* derinlik belleğe boşa yazılmasın */ ren.autoClear = false; ren.shadowMap.autoUpdate = false; const kx = W / w, ky = H / h; this.uniforms.uP.value = this.parlama ? .42 : 0;
     if (this.parlama) {
-      const A = this.mA.uniforms, B = this.mB.uniforms, K = this.kat; for (let i = 0; i < 4; i++) {
-        A.t.value = i ? K[i - 1][1].texture : sahne.texture; A.e.value = i ? 0 : 1; A.k.value.set(i ? 1 : kx, i ? 1 : ky); const g = i ? K[i - 1][1] : sahne; A.px.value.set((i ? .5 : 1) / g.width, (i ? .5 : 1) / g.height); this.ciz(this.mA, K[i][1]);
-        B.a.value = K[i].a; B.o.value = K[i].o; B.t.value = K[i][1].texture; B.y.value.set(1 / K[i][0].width, 0); this.ciz(this.mB, K[i][0]); B.t.value = K[i][0].texture; B.y.value.set(0, 1 / K[i][0].height); this.ciz(this.mB, K[i][1]); this.mC.uniforms['t' + i].value = K[i][1].texture
-      } this.ciz(this.mC, this.top)
+      const A = this.mA.uniforms, B = this.mB.uniforms, K = this.kat, G = [0, .52, .6, .5, .94];
+      for (let i = 0; i < 5; i++) { const g = i ? K[i - 1][0] : sahne; A.t.value = g.texture; A.e.value = i ? 0 : 1; A.k.value.set(i ? 1 : kx, i ? 1 : ky); A.px.value.set((i ? .5 : 1) / g.width, (i ? .5 : 1) / g.height); this.ciz(this.mA, K[i][0]) }
+      for (let i = 3; i > 0; i--) { const g = K[i + 1][i > 2 ? 0 : 1], e = i > 2 ? 1.8 : 1.15; B.t.value = K[i][0].texture; B.g.value = g.texture; B.k.value.set(G[i], i > 2 ? G[4] : 1); B.y.value.set(e / g.width, e / g.height); this.ciz(this.mB, K[i][1]) }
     }
     this.uniforms.tDiffuse.value = sahne.texture; this.uniforms.toneMappingExposure.value = ren.toneMappingExposure; this.uniforms.uS.value.set(kx, ky, kx - .5 / w, ky - .5 / h); this.ciz(this.mS, null); ren.autoClear = ac; ren.shadowMap.autoUpdate = golge;
   }
@@ -114,8 +112,26 @@ export function birlestir(kok, atla = () => false) {
   for (const o of git) if (o !== kok) o.removeFromParent(); for (const e of yeni) kok.add(e); return kok;
 }
 
-/* kalabalık ağlar (çamlar): yalnız ekranda olan ya da gölgesi düşebilecek olanlar karta gider */
-export function suz(e, gor, k, r = 18) {
-  if (!e?.visible || !e.instanceMatrix) return; const a = e.instanceMatrix; if (a.version !== e.sonV) { e.hep = a.array.slice(0, e.count * 16); e.hepN = e.count } let n = 0;
-  for (let i = 0; i < e.hepN; i++) { const x = e.hep[i * 16 + 12], y = e.hep[i * 16 + 13], z = e.hep[i * 16 + 14]; if (Math.hypot(x - k.x, z - k.z) > r && !gor(x, y + 2, z, .12, 4)) continue; for (let j = 0; j < 16; j++) a.array[n * 16 + j] = e.hep[i * 16 + j]; n++ } e.count = n; a.needsUpdate = true; e.sonV = a.version;
+/* kalabalık ağlar (çamlar): yalnız ekranda olan ya da gölgesi düşebilecek olanlar karta gider.
+   Yakındakiler tam çizilir, uzaktakiler ve bütün gölgeler sade ağdan (e.uzak) */
+export function suz(e, gor, k, r = 18, yakin = 11) {
+  if (!e?.visible || !e.instanceMatrix) return; const a = e.instanceMatrix, z = e.uzak, b = z.instanceMatrix, Y = [], S = []; if (a.version !== e.sonV) { e.hep = a.array.slice(0, e.count * 16); e.hepN = e.count }
+  for (let i = 0; i < e.hepN; i++) { const x = e.hep[i * 16 + 12], y = e.hep[i * 16 + 13], w = e.hep[i * 16 + 14], d = Math.hypot(x - k.x, w - k.z); if (d > r && !gor(x, y + 2, w, .12, 4)) continue; (d < yakin ? Y : S).push(i) }
+  const yaz = (h, l) => l.forEach((i, n) => { for (let j = 0; j < 16; j++) h.array[n * 16 + j] = e.hep[i * 16 + j] }); yaz(a, Y); yaz(b, [...S, ...Y]); e.count = Y.length; z.count = S.length; z.hepsi = S.length + Y.length; a.needsUpdate = b.needsUpdate = true; e.sonV = a.version;
+}
+/* yalnız gölge çiziminde görünen kopya sayısı (InstancedMesh) */
+export function golgeSay(e, ana, golge) { e.onBeforeShadow = () => golge(e); e.onAfterShadow = () => ana(e) }
+
+/* ---------- sıkı ağ: yalnız kullanılan köşeler, kullanıldıkları sırayla ----------
+   Telefon ekran kartı bir çizimde en küçük ve en büyük köşe sırası arasındaki HER köşeye yer ayırır. 900 üçgenlik uzak heykel
+   17 bin köşelik ortak listeden çizilince kopya başına 17 bin köşelik iş çıkıyordu */
+export function siki(g, ix, atla = [], kemik2 = false) {
+  const I = ix.array, y = new Map(), s = [], r = new Uint16Array(I.length); for (let i = 0; i < I.length; i++) { let k = y.get(I[i]); if (k === undefined) { k = s.length; y.set(I[i], k); s.push(I[i]) } r[i] = k }
+  const o = { index: new THREE.BufferAttribute(r, 1), attributes: {} }; for (const ad in g.attributes) {
+    if (atla.includes(ad)) continue; const a = g.attributes[ad], ic = a.isInterleavedBufferAttribute, H = ic ? a.data.array : a.array, n = ic ? a.data.stride : a.itemSize, t = new H.constructor(s.length * n); s.forEach((v, i) => { for (let j = 0; j < n; j++) t[i * n + j] = H[v * n + j] });
+    o.attributes[ad] = ic ? new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(t, n), a.itemSize, a.offset, a.normalized) : new THREE.BufferAttribute(t, a.itemSize, a.normalized)
+  }
+  /* taş kıpırdamaz: en ağır iki kemik yeter, köşe başına doku okuması yarıya iner */
+  if (kemik2) { const B = o.attributes.bI.array, W = o.attributes.bW.array; for (let i = 0; i < s.length; i++) { const l = [0, 1, 2, 3].map(j => [W[i * 4 + j], B[i * 4 + j]]).sort((p, q) => q[0] - p[0]), t = l[0][0] + l[1][0] || 1, w = Math.round(255 * l[0][0] / t); for (let j = 0; j < 4; j++) { B[i * 4 + j] = j < 2 ? l[j][1] : 0; W[i * 4 + j] = j ? j < 2 ? 255 - w : 0 : w } } }
+  return o;
 }

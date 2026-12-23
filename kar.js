@@ -1,6 +1,6 @@
 // 3. seviyenin görünen parçaları: yağan kar, çamlar, alev, kardelen, kızak, ayak izi.
 import * as THREE from 'three';
-import { HAFIF } from './telefon.js';
+import { HAFIF, siki, golgeSay } from './telefon.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), YA = V(0, 1, 0);
 const std = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: .9, ...o });
 
@@ -38,15 +38,18 @@ export function alevMat(U) {
 
 /* karlı çam: üst üste sarkan dal etekleri */
 export function camlar(U, max = 150) {
-  const P = [], N = [], C = [], ix = []; let sd = 5; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, KAT = HAFIF ? 9 : 13, DAL = HAFIF ? 26 : 48;
-  const silindir = new THREE.CylinderGeometry(.07, .17, 1.6, 9).translate(0, .6, 0); P.push(...silindir.attributes.position.array); N.push(...silindir.attributes.normal.array); for (let i = 0; i < silindir.attributes.position.count; i++) C.push(.10, .06, .04); ix.push(...silindir.index.array);
+  const P = [], N = [], C = [], ix = []; let sd = 5; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, KAT = HAFIF ? 9 : 13, DAL = HAFIF ? 26 : 48, sade = [];
+  const silindir = new THREE.CylinderGeometry(.07, .17, 1.6, 9).translate(0, .6, 0); P.push(...silindir.attributes.position.array); N.push(...silindir.attributes.normal.array); for (let i = 0; i < silindir.attributes.position.count; i++) C.push(.10, .06, .04); ix.push(...silindir.index.array); sade.push(...silindir.index.array);
   for (let k = 0; k < KAT; k++) {
     const t = k / (KAT - 1), y0 = .75 + 4.6 * Math.pow(t, .92), rr = 1.55 * Math.pow(1 - t, .8) + .12, don = R() * 6.28, dy = .95 * (1 - t * .55), o = P.length / 3, uc = Array.from({ length: DAL }, (_, i) => (i & 1 ? .62 : 1) * (.80 + R() * .36)), dus = uc.map(() => (R() - .5) * .22);
     for (let h = 0; h < 4; h++) { const q = h / 3; for (let i = 0; i < DAL; i++) { const a = don + i / DAL * 6.2832, r = rr * q * (1 + (uc[i] - 1) * q), y = y0 + dy * (1 - q) * .62 - .34 * q * q * dy * uc[i] + dus[i] * q; P.push(Math.cos(a) * r, y, Math.sin(a) * r); N.push(0, 1, 0); const g = (i & 1 ? .35 : 1) * (.35 + .65 * q) * (.7 + R() * .6); C.push(.018 * g, .050 * g, .030 * g) } }
     for (let h = 0; h < 3; h++) for (let i = 0; i < DAL; i++) { const a = o + h * DAL + i, b = o + h * DAL + (i + 1) % DAL, c = a + DAL, d = b + DAL; ix.push(a, b, c, b, d, c) }
+    for (let i = 0; i < DAL; i += 2) { const j = (i + 2) % DAL, a = o + i, b = o + j, c = o + 3 * DAL + i, d = o + 3 * DAL + i + 1, e = o + 3 * DAL + j; sade.push(a, b, d, a, d, c, b, e, d) }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(ix); g.computeVertexNormals();
-  const m = karli(std(0xffffff, { vertexColors: true, side: THREE.DoubleSide, roughness: 1, envMapIntensity: .35 }), U, .52, 1), e = new THREE.InstancedMesh(g, m, max); e.count = 0; e.castShadow = e.receiveShadow = true; e.frustumCulled = false; e.visible = false; return e;
+  const m = karli(std(0xffffff, { vertexColors: true, side: THREE.DoubleSide, roughness: 1, envMapIntensity: .35 }), U, .52, 1), e = new THREE.InstancedMesh(g, m, max); e.count = 0; e.castShadow = e.receiveShadow = true; e.frustumCulled = false; e.visible = false;
+  if (HAFIF) { const s = siki(g, new THREE.BufferAttribute(new Uint32Array(sade), 1)), G = new THREE.BufferGeometry(); G.setIndex(s.index); for (const k in s.attributes) G.setAttribute(k, s.attributes[k]); const u = e.uzak = new THREE.InstancedMesh(G, m, max); u.count = 0; u.castShadow = u.receiveShadow = true; u.frustumCulled = false; e.castShadow = false; let n = 0; golgeSay(u, () => { u.count = n }, () => { n = u.count; u.count = u.hepsi || 0 }); e.add(u) }
+  return e;
 }
 
 /* kardelen: aşağı bakan beyaz çiçek, ince sap, şerit yapraklar. Kendi ışığı var */

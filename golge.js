@@ -28,6 +28,7 @@ const sub = (s, ...r) => { for (let i = 0; i < r.length; i += 2) { if (!s.includ
 const SKIN = `uniform highp sampler2D tB;attribute vec4 bI;attribute vec4 bW;attribute vec4 tg;
 mat4 bM(float i,int r){int c=int(i+.5)*3;vec4 a=texelFetch(tB,ivec2(c,r),0),b=texelFetch(tB,ivec2(c+1,r),0),d=texelFetch(tB,ivec2(c+2,r),0);return mat4(a.x,b.x,d.x,0.,a.y,b.y,d.y,0.,a.z,b.z,d.z,0.,a.w,b.w,d.w,1.);}
 mat4 sk(int r){return bM(bI.x,r)*bW.x+bM(bI.y,r)*bW.y+bM(bI.z,r)*bW.z+bM(bI.w,r)*bW.w;}`;
+const SK2 = SKIN.replace('+bM(bI.z,r)*bW.z+bM(bI.w,r)*bW.w', '');
 /* kapanan el: yu köşenin yumruktaki farkı, uYum sol ve sağ elin kapalılığı */
 const YUM = 'attribute vec3 yu;uniform vec2 uYum;vec3 yum(){return yu*(position.x>0.?uYum.x:uYum.y);}';
 const BUMP = `float bH(vec3 p){return fb(p*2.2)*.055+fb(p*8.5+3.)*.016;}
@@ -78,7 +79,7 @@ export function skinned(U, live) {
   const NM = `uniform sampler2D tC,tK,tS;varying vec2 vU;vec3 kab(vec3 n,vec3 vp,float g){vec3 t=texture2D(tK,vU).xyz*2.-1.;t.xy*=g;vec3 a=dFdx(vp),b=dFdy(vp);vec2 u=dFdx(vU),v=dFdy(vU);vec3 p=cross(b,n),q=cross(n,a),T=p*u.x+q*v.x,B=p*u.y+q*v.y;float d=max(dot(T,T),dot(B,B)),s=d==0.?0.:inversesqrt(d);return normalize(mat3(T*s,B*s,n)*t);}`;
   m.onBeforeCompile = s => {
     if (live) { s.uniforms.uTon = { value: new THREE.Vector4(1, 1, 1, 0) }; s.uniforms.uYum = { value: new THREE.Vector2() }; s.uniforms.uSirt = { value: 0 } } Object.assign(s.uniforms, U); /* uTon: uyanan insanların mont rengi, w=1 açık */
-    s.vertexShader = sub(s.vertexShader, '#include <common>', `#include <common>\n${SKIN}${live ? YUM : ''}attribute vec2 tu;varying vec2 vU;${live ? '' : 'attribute vec4 iR;varying vec4 vR;'}varying vec3 rP,wP,wN;flat varying float vT;varying float vH;`,
+    s.vertexShader = sub(s.vertexShader, '#include <common>', `#include <common>\n${live || !HAFIF ? SKIN : SK2}${live ? YUM : ''}attribute vec2 tu;varying vec2 vU;${live ? '' : 'attribute vec4 iR;varying vec4 vR;'}varying vec3 rP,wP,wN;flat varying float vT;varying float vH;`,
       '#include <beginnormal_vertex>', `mat4 SK=sk(${live ? '0' : 'int(iR.x+.5)'});vec3 objectNormal=normalize(mat3(SK)*normal);`,
       '#include <begin_vertex>', `rP=position/16000.;vec3 transformed=(SK*vec4(rP${live ? '+yum()' : ''},1.)).xyz;vT=tg.x;vH=tg.y/255.;vU=tu;${live ? '' : 'vR=iR;'}`,
       '#include <project_vertex>', '#include <project_vertex>\nwP=transformed;wN=objectNormal;');
@@ -99,7 +100,7 @@ vec3 sc=mix(vec3(.13,.125,.12),vec3(.40,.38,.35),fb(rP*5.))*(.7+.6*fb(rP*14.));s
       : sub(s.fragmentShader, 'f2=fb(q*6.);', 'dv=length(vViewPosition);vec3 sG,wn=normalize(wN);vec4 dD=dT(wP*1.3,wn,dv*1.3,sG);float f2=clamp((dD.a*2.-.62)/.75,0.,1.);', 'bG(wP*1.3,normalize(wN),.75/(1.+length(vViewPosition)*.05))', '(sG-dot(sG,wn)*wn)*.75/(1.+dv*.05)');
   };
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
-  dm.onBeforeCompile = s => { s.uniforms.tB = U.tB; if (live) { s.uniforms.uYum = U.uYum || { value: new THREE.Vector2() }; s.uniforms.uSirt = U.uSirt || { value: 0 } } s.vertexShader = sub(s.vertexShader, '#include <common>', `#include <common>\n${SKIN}${live ? YUM : 'attribute vec4 iR;'}`, '#include <begin_vertex>', `vec3 transformed=(sk(${live ? '0' : 'int(iR.x+.5)'})*vec4(position/16000.${live ? '+yum()' : ''},1.)).xyz;`) };
+  dm.onBeforeCompile = s => { s.uniforms.tB = U.tB; if (live) { s.uniforms.uYum = U.uYum || { value: new THREE.Vector2() }; s.uniforms.uSirt = U.uSirt || { value: 0 } } s.vertexShader = sub(s.vertexShader, '#include <common>', `#include <common>\n${live || !HAFIF ? SKIN : SK2}${live ? YUM : 'attribute vec4 iR;'}`, '#include <begin_vertex>', `vec3 transformed=(sk(${live ? '0' : 'int(iR.x+.5)'})*vec4(position/16000.${live ? '+yum()' : ''},1.)).xyz;`) };
   dm.customProgramCacheKey = () => 'd' + live; m.customProgramCacheKey = () => 's' + live; return [m, dm];
 }
 /* canlı atkı: dünya konumunda örülü şerit */
