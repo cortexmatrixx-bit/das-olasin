@@ -97,3 +97,6 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 @media(max-width:640px){#oIc{grid-template-columns:1fr}#oL li{padding:6px 12px;font-size:16px}}
 @media(max-height:480px) and (orientation:landscape){#oda{gap:10px}#oda header p,#oGiris .kucuk{display:none}#oGiris{gap:9px}#oL{grid-template-columns:1fr 1fr}#oL li{padding:5px 10px;font-size:15px}.oSol{gap:7px}#oKodY{font-size:38px}#oBasla{min-height:44px}#skorT{font-size:14px}}
 @media(max-width:480px){#skorT{left:calc(max(18px,env(safe-area-inset-left)) + 84px);top:calc(max(16px,env(safe-area-inset-top)) + 54px)}}
+#kutla.ust{top:9%}
+#skorT{background:#05090e8c;border-radius:6px;padding:7px 11px;margin:-7px 0 0 -4px}
+@media(max-width:1060px){#tusB{gap:6px 10px;font-size:15px}}

@@ -19,7 +19,7 @@
 <section class="ekran" id="menu" hidden>
   <header>
     <h1 class="logo"><img src="logo.webp" alt="Daş Olasın" width="900" height="657"></h1>
-    <nav aria-label="Menü"><button id="sevB">Seviyeler</button><button id="bul">Taşımı bul</button><button id="nasil">Nasıl oynanır</button><button id="ayarB">Ayarlar</button></nav>
+    <nav aria-label="Menü"><button id="sevB">Seviyeler</button><button id="bul">Taşımı bul</button><button id="nasil">Nasıl oynanır</button><button id="ayarB">Ayarlar</button><button id="tamM" hidden>Tam ekran</button></nav>
   </header>
   <div class="alt">
     <form class="kol" id="giris">
@@ -76,7 +76,7 @@
   <div id="ipucu" role="status"></div>
 </div>
 <div id="kutla" hidden role="status"><b id="tasE"></b><span></span></div>
-<ul id="tusB" hidden aria-label="Tuşlar"><li><kbd>W A S D</kbd>Yürü</li><li><kbd>Space</kbd>Zıpla, tırman</li><li><kbd>C</kbd>Eğil</li><li><kbd>E</kbd><span data-e>Kalbi al, el öp</span></li><li><kbd>T</kbd><span data-t>Zirveye bak</span></li><li><kbd>V</kbd>Kamera</li><li><kbd>Esc</kbd>Ayarlar</li><li><kbd>H</kbd>Gizle</li></ul>
+<ul id="tusB" hidden aria-label="Tuşlar"><li><kbd>W A S D</kbd>Yürü</li><li><kbd>Space</kbd>Zıpla, tırman</li><li><kbd>C</kbd>Eğil</li><li><kbd>E</kbd><span data-e>Kalbi al, el öp</span></li><li><kbd>T</kbd><span data-t>Zirveye bak</span></li><li><kbd>V</kbd>Kamera</li><li><kbd>Esc</kbd>Ayarlar</li><li id="tusF" hidden><kbd>F</kbd>Tam ekran</li><li><kbd>H</kbd>Gizle</li></ul>
 <div id="altyazi" hidden role="status"><b>Anan</b><span></span><small></small></div>
 <div id="isaret" hidden><span hidden></span></div>
 <div id="etiket" hidden><b></b><span></span></div>
@@ -98,7 +98,7 @@
   <label for="aQ">Görüntü kalitesi</label><select id="aQ"><option value="2">Yüksek</option><option value="1">Orta</option><option value="0">Düşük</option></select>
   <label class="tik"><input type="checkbox" id="aD"> Ekranda su damlaları</label>
   <label class="tik" id="aTl"><input type="checkbox" id="aT"> Rüzgârdaki teyze konuşsun</label>
-  <div class="sira"><button class="ana" id="ayarK">Kapat</button><button id="ayarE" hidden>Bırak, ana ekrana dön</button></div>
+  <div class="sira"><button class="ana" id="ayarK">Kapat</button><button type="button" id="tamA" hidden>Tam ekran</button><button id="ayarE" hidden>Bırak, ana ekrana dön</button></div>
   <details class="lisans"><summary>Lisanslar</summary><p>Yağmur sesi: alex36917, freesound.org/s/524605, düzenleyen Porrumentzio, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, kısaltıldı.</p><p>three.js, © 2010-2024 three.js authors. Microsoft Rocketbox, © 2020 Microsoft, düzenlendi. İkisi de MIT:</p><p lang="en">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p><p>Yazı tipleri: Dela Gothic One, Sofia Sans (SIL Open Font License 1.1).</p></details>
 </dialog>
 <dialog id="yardim">
