@@ -18,6 +18,8 @@ export const SOZLER3 = { ses: 'ana3', son: 19.4, cevap: { i: 1, sure: 3, yazi: '
 const KAT3 = [{ r: 52, a: 1.75, g: 6, h: 3.8 }, { r: 40, a: 3.6, g: 5, h: 4.2 }, { r: 28.5, a: 5.3, g: 4.4, h: 4.4 }, { r: 17, a: 3.5, g: 3.8, h: 4.2 }], CA = .52, OCAK_N = 9;
 /* iniş yolu: S çizen kar oluğu */
 const YZ0 = -78, YZ1 = 58, yolX = z => 27 * Math.sin((z - YZ1) * .068) * us(YZ1 + 14, YZ1 - 30, z) * us(YZ0 - 8, YZ0 + 26, z);
+/* buz lekesinin içinde ne kadar: kenarı dalgalı yuvarlak */
+export function lekede(b, x, z) { const dx = x - b.x, dz = z - b.z, a = Math.atan2(dz, dx); return us(1, .72, Math.hypot(dx, dz) / (b.r * (1 + .22 * Math.sin(a * 3 + b.f) + .12 * Math.sin(a * 5 - b.f)))) }
 export class Buz {
   /* o: oyun.js'in verdiği araçlar, s2: köy (evler, ateş, toz) 2. seviyeden */
   constructor(o) { this.o = o; this.kurulu = false; this.faz = ''; this.ocak = []; this.buzlar = []; this.agac = []; this.egim = new THREE.Quaternion() }
@@ -65,9 +67,8 @@ export class Buz {
     }); this.oTas.count = a; this.oOdun.count = b; this.oDirek.count = this.ocak.length; for (let i = this.ocak.length; i < OCAK_N; i++) { this.oBez[i].visible = this.alev[i].visible = false } for (const i of [this.oTas, this.oOdun, this.oDirek]) i.instanceMatrix.needsUpdate = true;
   }
   /* buz lekelerini zeminin köşelerine boya */
-  boya() { const a = this.o.buzA(); a.array.fill(0); for (const b of this.buzlar) { const R = Math.ceil(b.r * 2.6), ci = Math.round((b.x + HALF) * 2), cj = Math.round((b.z + HALF) * 2); for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const k = (cj + j) * FN + ci + i; if (k >= 0 && k < a.array.length) a.array[k] = Math.max(a.array[k], this.lekede(b, (ci + i) / 2 - HALF, (cj + j) / 2 - HALF)) } } a.needsUpdate = true }
-  lekede(b, x, z) { const dx = x - b.x, dz = z - b.z, a = Math.atan2(dz, dx); return us(1, .72, Math.hypot(dx, dz) / (b.r * (1 + .22 * Math.sin(a * 3 + b.f) + .12 * Math.sin(a * 5 - b.f)))) }
-  buzda(x, z) { let k = 0; for (const b of this.buzlar) if (Math.abs(b.x - x) < 7 && Math.abs(b.z - z) < 7) k = Math.max(k, this.lekede(b, x, z)); return k }
+  boya() { const a = this.o.buzA(); a.array.fill(0); for (const b of this.buzlar) { const R = Math.ceil(b.r * 2.6), ci = Math.round((b.x + HALF) * 2), cj = Math.round((b.z + HALF) * 2); for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const k = (cj + j) * FN + ci + i; if (k >= 0 && k < a.array.length) a.array[k] = Math.max(a.array[k], lekede(b, (ci + i) / 2 - HALF, (cj + j) / 2 - HALF)) } } a.needsUpdate = true }
+  buzda(x, z) { let k = 0; for (const b of this.buzlar) if (Math.abs(b.x - x) < 7 && Math.abs(b.z - z) < 7) k = Math.max(k, lekede(b, x, z)); return k }
   ormanla(uygun, n, tohum) {
     const { W } = this.o; let sd = tohum; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, M = new THREE.Matrix4(); this.agac = []; for (let i = 0; i < 6000 && this.agac.length < n; i++) { const a = R() * 6.283, r = Math.sqrt(R()) * 80, x = Math.cos(a) * r, z = Math.sin(a) * r, y = W.h(x, z), [ga, gb] = W.grad(x, z, 1); if (y < 1.2 || Math.hypot(ga, gb) > .95 || fbm(x * .06 + tohum, z * .06, 2) < .30 || !uygun(x, z) || this.agac.some(t => Math.hypot(t.x - x, t.z - z) < 2.6) || W.st.some(s => Math.hypot(s.x - x, s.z - z) < 1.3)) continue; const k = .62 + R() * .75; this.agac.push({ x, z, r: .2 * k + .06, k, y }); this.cam.setMatrixAt(this.agac.length - 1, M.compose(V(x, y - .12, z), new THREE.Quaternion().setFromEuler(new THREE.Euler((R() - .5) * .1, R() * 6.28, (R() - .5) * .1)), V(k, k * (.9 + R() * .25), k))) }
     this.cam.count = this.agac.length; this.cam.instanceMatrix.needsUpdate = true;

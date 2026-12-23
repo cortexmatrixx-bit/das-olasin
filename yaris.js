@@ -10,7 +10,12 @@ const $ = id => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(
 /* sıraya göre renkler: mont, atkı, pantolon, çanta */
 export const RENKLER = [[0xe2483d, 0xffd23f], [0x2f7de0, 0xff8a3c], [0xf0b429, 0x2456a6], [0x37a35a, 0xffffff], [0x9a5bd6, 0xb8f04a], [0xe88bb7, 0x2b2f6b], [0x35c0c4, 0xd6336c], [0xe9e4d8, 0xe2483d], [0xa8642f, 0x7fe0d0], [0x7f8c9b, 0xffa51c]];
 export const palet = r => [0, 0, r[1], r[1], 0x2b3440, r[0], 0x14171c, 0xfff3c8];
-const DAG = 6, YAY = 1.15 / 64, SAYIM = 3, KUTLA = 8, BEKLE = 30, UZUN = 600; /* saniye */
+/* yarış dağları, sırası yaris/dag1-5 dosyalarıyla aynı */
+export const DAGLAR = [['Fırtına Dağı', 3], ['Çam Dağı', 2], ['Buz Dağı', 3], ['Kum Dağı', 2], ['Ateş Dağı', 3]];
+const CARK = 4.4, CARKD = 6.2; /* şeridin dönme süresi, ekranda kalma süresi (saniye) */
+const YAY = 1.15 / 64, SAYIM = 3, KUTLA = 8, BEKLE = 30, UZUN = 600; /* saniye */
+/* sunucudan gelen sayı olduğu gibi kullanılmaz */
+const secimi = d => DAGLAR[d?.secim - 1] ? d.secim : 0, dagi = d => DAGLAR[d?.dag - 1] ? d.dag : 1;
 const hex = c => '#' + c.toString(16).padStart(6, '0');
 
 export class Yaris {
@@ -22,7 +27,8 @@ export class Yaris {
     $('cok').onclick = () => this.ac(); $('oGeri').onclick = () => this.cik(true);
     $('oKur').onclick = () => { if (this.adAl()) this.baglan(kodYap(), true) }; $('oKod').oninput = e => { e.target.value = kodTemiz(e.target.value) };
     $('oGir').onsubmit = e => { e.preventDefault(); const k = kodTemiz($('oKod').value); if (!this.adAl()) return; if (k.length !== 5) { this.yaz('Kod 5 harf ya da rakam.'); $('oKod').focus(); return } this.baglan(k, false) };
-    $('oBasla').onclick = () => { if (!this.oda?.evSahibi || this.oda.uye.size < 2) return; snd.start(); this.yaz(''); this.oda.yaz({ sk: {}, k: null, hedef: +$('oHedef').value }); this.yeniTur() };
+    $('oBasla').onclick = () => { if (!this.oda?.evSahibi || this.oda.uye.size < 2) return; snd.start(); this.yaz(''); this.macBasla() };
+    { const l = [['Rastgele', 0], ...DAGLAR]; $('oDag').append(...l.map(([ad, n], i) => { const k = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span'); k.className = i ? 'dagK' : 'dagK rast'; if (i) k.style.backgroundImage = `url(yaris/dag${i}.jpg)`; r.type = 'radio'; r.name = 'dag'; r.value = i; r.checked = !i; s.textContent = ad; if (i) { const e = document.createElement('em'); e.textContent = `${n} çıkış yolu`; s.append(e) } r.onchange = () => this.oda?.evSahibi && this.oda.yaz({ secim: i }); k.append(r, s); return k })) }
     $('oHedef').onchange = () => this.oda?.evSahibi && this.oda.yaz({ hedef: +$('oHedef').value });
     $('oPay').onclick = async () => { const u = `https://das-olasin-sjf3.vercel.app/?oda=${this.oda?.kod}`, t = `Daş Olasın'da yarışalım. Oda kodu: ${this.oda?.kod}`; try { if (navigator.share && this.o.touch) await navigator.share({ title: 'Daş Olasın', text: t, url: u }); else { await navigator.clipboard.writeText(`${t}\n${u}`); $('oPay').textContent = 'Kopyalandı'; setTimeout(() => $('oPay').textContent = 'Kodu paylaş', 1600) } } catch { } };
   }
@@ -41,9 +47,9 @@ export class Yaris {
   }
   at(t) { this.cik(true); this.ac(); this.yaz(t) }
   bekleme() {
-    if (!this.oda) return; const d = this.D, ev = this.oda.evSahibi, bit = d?.f === 'bitti'; this.o.ekran('oda'); $('oGiris').hidden = true; $('oIc').hidden = false; $('oKodY').textContent = this.oda.kod; $('oHedefA').hidden = $('oBasla').hidden = !ev; $('oBasla').textContent = bit ? 'Yeni maç' : 'Yarışı başlat'; $('oBasla').disabled = this.oda.uye.size < 2; if (d) $('oHedef').value = d.hedef;
+    if (!this.oda) return; const d = this.D, ev = this.oda.evSahibi, bit = d?.f === 'bitti'; this.o.ekran('oda'); $('oGiris').hidden = true; $('oIc').hidden = false; $('oKodY').textContent = this.oda.kod; $('oHedefA').hidden = $('oBasla').hidden = !ev; $('oBasla').textContent = bit ? 'Yeni maç' : 'Yarışı başlat'; $('oBasla').disabled = this.oda.uye.size < 2; if (d) $('oHedef').value = d.hedef; for (const r of $('oDag').querySelectorAll('input')) { r.checked = +r.value === secimi(d); r.disabled = !ev }
     $('oBas').textContent = bit ? `Şampiyon ${d.sk[d.k]?.[0] || ''}` : 'Oda kodu'; $('oKodY').hidden = $('oPay').hidden = bit; $('oL').replaceChildren(...this.siralama(bit).map(r => { const li = document.createElement('li'), i = document.createElement('i'), b = document.createElement('b'), s = document.createElement('span'); i.style.background = hex(RENKLER[r.i % 10][0]); b.textContent = r.ad + (r.id === this.id ? ' (sen)' : ''); s.textContent = bit ? `${r.n} zirve` : r.id === d?.ev ? 'odayı kurdu' : ''; li.append(i, b, s); return li }));
-    const evAd = this.oda.uye.get(d?.ev)?.ad || 'Odayı kuran'; $('oDur').textContent = !d ? 'Oda aranıyor…' : ev ? this.oda.uye.size < 2 ? 'Kodu arkadaşlarına gönder. En az 2 kişi olunca başlatabilirsin.' : `${this.oda.uye.size} kişi hazır.` : `${evAd} ${bit ? 'yeni maç' : 'yarışı'} başlatınca ${bit ? 'devam ederiz' : 'başlıyoruz'}. ${d.hedef} kere zirveye ilk çıkan kazanır.`;
+    const evAd = this.oda.uye.get(d?.ev)?.ad || 'Odayı kuran'; $('oDur').textContent = !d ? 'Oda aranıyor…' : ev ? this.oda.uye.size < 2 ? 'Kodu arkadaşlarına gönder. En az 2 kişi olunca başlatabilirsin.' : `${this.oda.uye.size} kişi hazır.` : `${evAd} ${bit ? 'yeni maç' : 'yarışı'} başlatınca ${bit ? 'devam ederiz' : 'başlıyoruz'}. ${d.hedef} kere zirveye ilk çıkan kazanır. Dağ: ${secimi(d) ? DAGLAR[secimi(d) - 1][0] : 'rastgele'}.`;
   }
   /* bit: maçta oynamış herkes, yoksa yalnız odadakiler */
   siralama(bit) { const s = this.D?.sk || {}, u = this.oda.uye, l = [...u.values()].map(o => ({ id: o.id, ad: o.ad, i: o.i, n: s[o.id]?.[1] || 0 })); if (bit) for (const id in s) if (!u.has(id)) l.push({ id, ad: s[id][0], i: 9, n: s[id][1] }); return bit || this.D?.f !== 'bekle' ? l.sort((a, b) => b.n - a.n || a.i - b.i) : l }
@@ -53,12 +59,15 @@ export class Yaris {
   }
   buyuk(b, s = '') { const e = $('kutla'); e.hidden = !b; e.className = this.zT === this.tur && this.tur ? 'ust' : ''; $('tasE').textContent = b || ''; $('tasE').nextElementSibling.textContent = s }
   /* ---------- ev sahibinin işi: turları yürütür ---------- */
-  yeniTur() { const d = this.D; let g = d.dag; if (!d.tur) g = 1 + (Math.random() * DAG | 0); else g = g % DAG + 1; this.hazirlar.clear(); this.fazT = performance.now(); this.oda.yaz({ f: 'hazir', tur: d.tur + 1, dag: g, k: null }) }
+  /* dağ maçın başında bir kere seçilir. Rastgele ise önce dağlar herkesin önünden geçer ('sec'), sonra yarış kurulur */
+  macBasla() { const s = secimi(this.D), o = { sk: {}, k: null, hedef: +$('oHedef').value, dag: s || 1 + (Math.random() * DAGLAR.length | 0) }; this.fazT = performance.now(); if (s) { Object.assign(this.D, o); this.yeniTur() } else this.oda.yaz({ ...o, f: 'sec' }) }
+  yeniTur() { this.hazirlar.clear(); this.fazT = performance.now(); this.oda.yaz({ f: 'hazir', tur: this.D.tur + 1, dag: dagi(this.D), k: null }) }
   saat() {
     if (!this.oda?.evSahibi) return; const d = this.D, t = (performance.now() - (this.fazT ||= performance.now())) / 1000; if (d.f !== this.fazF) { this.fazF = d.f; this.fazT = performance.now(); return }
     /* herkes çıktıysa bekleme ekranına dönülür; bağlantısı kopan dönebilsin diye önce beklenir */
     if (this.oda.uye.size > 1 || d.f === 'bekle' || d.f === 'bitti') this.tekT = 0; else if (!this.tekT) this.tekT = performance.now(); else if (performance.now() - this.tekT > 25000) { this.tekT = 0; this.oda.yaz({ f: 'bekle', k: null }); this.yaz('Arkadaşların odadan çıktı.'); return }
-    if (d.f === 'hazir') { const l = [...this.oda.uye.keys()]; if ((l.every(id => this.hazirlar.has(id)) && t > 1) || (t > BEKLE && this.hazirlar.size)) this.oda.yaz({ f: 'yaris' }) }
+    if (d.f === 'sec') { if (t > CARKD) this.yeniTur() }
+    else if (d.f === 'hazir') { const l = [...this.oda.uye.keys()]; if ((l.every(id => this.hazirlar.has(id)) && t > 1) || (t > BEKLE && this.hazirlar.size)) this.oda.yaz({ f: 'yaris' }) }
     else if (d.f === 'yaris' && t > UZUN) this.kazandi(null); else if (d.f === 'kazandi' && t > KUTLA) { if (d.k && d.sk[d.k]?.[1] >= d.hedef) this.oda.yaz({ f: 'bitti' }); else this.yeniTur() }
   }
   kazandi(id) { const d = this.D; if (!this.oda.evSahibi || d.f !== 'yaris') return; const sk = { ...d.sk }, u = this.oda.uye.get(id); if (id) { if (!u) return; sk[id] = [u.ad, (sk[id]?.[1] || 0) + 1] } this.oda.yaz({ f: 'kazandi', k: id, sk }) }
@@ -68,14 +77,25 @@ export class Yaris {
   vardim() { if (this.D?.f !== 'yaris' || this.vT > performance.now()) return; this.vT = performance.now() + 900; this.de('zirve') }
   /* ---------- herkes: odanın durumu değişti ---------- */
   durum(d) {
-    if (!this.icte) return; const f = d.f; for (const id in d.sk) if (!Array.isArray(d.sk[id])) return; if (f === 'bekle') { if (this.o.mode === 'menu') this.bekleme(); else this.yeniden() ; return }
+    if (!this.icte) return; const f = d.f; for (const id in d.sk) if (!Array.isArray(d.sk[id])) return; if (f !== 'sec') this.carkKapa(); if (f === 'bekle') { if (this.o.mode === 'menu') this.bekleme(); else this.yeniden() ; return }
+    if (f === 'sec') { this.cark(d); return }
     if (f === 'hazir' || (f === 'yaris' && this.yuklu !== d.tur)) { if (this.tur !== d.tur) this.yukle(d) } else if (f === 'yaris') this.say3(d); else if (f === 'kazandi') this.zirve(d); else if (f === 'bitti') { this.buyuk(); this.o.birak(); this.bekleme() }
   }
   yeniden() { this.buyuk(); this.o.birak(); this.bekleme() }
   uyeler() { if (!this.icte) return; for (const [id, k] of this.k) if (!this.oda.uye.has(id)) { this.sil(k); this.k.delete(id) } if (this.o.mode === 'menu') this.bekleme() }
+  dagAl(n) { return this.dagV[n] ? Promise.resolve(this.dagV[n]) : (this.dagS ||= {})[n] ||= fetch(`yaris/dag${n}.json`).then(r => { if (!r.ok) throw r.status; return r.json() }).then(v => this.dagV[n] = v).finally(() => { delete this.dagS[n] }) }
+  /* dağlar önünden geçer, yavaşlar, herkeste aynı dağda durur */
+  cark(d) {
+    if (this.carkQ === `${d.tur}-${d.dag}`) return; this.carkQ = `${d.tur}-${d.dag}`; const n = dagi(d), N = DAGLAR.length, el = $('cark'), s = el.querySelector('.serit'), [, , b, alt] = el.children; if (this.o.mode !== 'menu') this.o.birak(); this.dagAl(n).catch(() => { }); snd.start();
+    const son = N * 5 + n - 1, l = Array.from({ length: son + 3 }, (_, i) => { const e = document.createElement('i'); e.style.backgroundImage = `url(yaris/dag${i % N + 1}.jpg)`; return e }); s.replaceChildren(...l); b.textContent = alt.textContent = ''; el.hidden = false; $('oda').hidden = true;
+    const t0 = performance.now(), az = matchMedia('(prefers-reduced-motion:reduce)').matches; let o = -1; cancelAnimationFrame(this.carkR); clearTimeout(this.carkZ);
+    const kare = () => { const x = az ? 1 : clamp((performance.now() - t0) / 1000 / CARK), p = 1 + (son - 1) * (1 - (1 - x) ** 3), i = Math.round(p); s.style.transform = `translateX(calc(var(--k) * ${(-p - .5).toFixed(4)}))`; if (i !== o) { l[o]?.classList.remove('sec'); l[i].classList.add('sec'); if (o >= 0) snd.play('adim_tas' + i % 4, .35, 1.3); o = i } if (x < 1) this.carkR = requestAnimationFrame(kare); else { b.textContent = DAGLAR[n - 1][0]; alt.textContent = `${DAGLAR[n - 1][1]} ayrı çıkış yolu var`; snd.play('kalp_al', 1) } }; kare();
+    /* odayı kuran koparsa ekranda kalmasın */ this.carkZ = setTimeout(() => { if (this.D?.f === 'sec') { b.textContent = DAGLAR[n - 1][0]; alt.textContent = 'Yarış hazırlanıyor…' } }, 9000);
+  }
+  carkKapa() { cancelAnimationFrame(this.carkR); clearTimeout(this.carkZ); this.carkQ = 0; $('cark').hidden = true }
   async yukle(d) {
-    this.tur = d.tur; this.zT = 0; this.sayT = 0; document.querySelectorAll('dialog[open]').forEach(e => e.close()); this.o.perde(1); this.buyuk(); $('oda').hidden = true; let v; try { v = this.dagV[d.dag] ||= await (await fetch(`yaris/dag${d.dag}.json`)).json() } catch { this.tur = 0; this.o.perde(0); if (this.oda) setTimeout(() => this.oda && this.D?.tur === d.tur && this.tur !== d.tur && this.durum(this.D), 1500); return }
-    await new Promise(r => setTimeout(r, this.o.elle ? 0 : 60)); if (!this.oda || this.tur !== d.tur) return; for (const u of this.oda.uye.values()) if (u.id !== this.id) this.kisi(u); const i = this.sira(); this.o.kurDag(v, this.yer(v, i), RENKLER[i % 10]); for (const k of this.k.values()) { k.buf.length = 0; k.S.yeni = 1; k.S.zafer = 0 } this.yuklu = d.tur; this.o.perde(0); this.o.mode = 'dizil'; this.o.ekran(''); this.skK = ''; this.skor(); this.buyuk(`${d.tur}. tur`, 'Herkes bekleniyor…'); this.de('hazir'); this.hzT = 0; if (this.D.f === 'yaris') this.say3(this.D);
+    this.tur = d.tur; this.zT = 0; this.sayT = 0; document.querySelectorAll('dialog[open]').forEach(e => e.close()); this.o.perde(1); this.buyuk(); $('oda').hidden = true; const dn = dagi(d); let v; try { v = await this.dagAl(dn) } catch { this.tur = 0; this.o.perde(0); if (this.oda) setTimeout(() => this.oda && this.D?.tur === d.tur && this.tur !== d.tur && this.durum(this.D), 1500); return }
+    await new Promise(r => setTimeout(r, this.o.elle ? 0 : 60)); if (!this.oda || this.tur !== d.tur) return; for (const u of this.oda.uye.values()) if (u.id !== this.id) this.kisi(u); const i = this.sira(); this.o.kurDag(v, this.yer(v, i), RENKLER[i % 10]); for (const k of this.k.values()) { k.buf.length = 0; k.S.yeni = 1; k.S.zafer = 0 } this.yuklu = d.tur; this.o.perde(0); this.o.mode = 'dizil'; this.o.ekran(''); this.skK = ''; this.skor(); this.buyuk(`${d.tur}. tur`, `${DAGLAR[dn - 1][0]}. ${DAGLAR[dn - 1][1]} yol var, her yolun feneri ayrı renk`); this.de('hazir'); this.hzT = 0; if (this.D.f === 'yaris') this.say3(this.D);
   }
   sira() { return this.oda.uye.get(this.id)?.i || 0 }
   /* başlangıç yayı: herkes yan yana, zirveye aynı uzaklıkta */
@@ -108,7 +128,7 @@ export class Yaris {
   ciz(dt, cam, m) {
     const { W, gorur, ardinda, ayrinti } = this.o, s = performance.now(), yakin = [], c = cam.position;
     for (const k of this.k.values()) {
-      const S = k.S, l = k.buf; if (m === 'zirve' && !S.zafer) { this.gizle(k); continue } if (!l.length && !S.zafer) { if (m === 'dizil') { const p = this.yer(this.dagV[this.D.dag] || { a: 0 }, k.i); S.x = p.x; S.z = p.z; S.y = W.h(p.x, p.z); S.yaw = Math.atan2(W.peak.x - p.x, W.peak.z - p.z); S.v = 0 } else { this.gizle(k); continue } }
+      const S = k.S, l = k.buf; if (m === 'zirve' && !S.zafer) { this.gizle(k); continue } if (!l.length && !S.zafer) { if (m === 'dizil') { const p = this.yer(this.dagV[dagi(this.D)] || { a: 0 }, k.i); S.x = p.x; S.z = p.z; S.y = W.h(p.x, p.z); S.yaw = Math.atan2(W.peak.x - p.x, W.peak.z - p.z); S.v = 0 } else { this.gizle(k); continue } }
       let bay = 0, tas = 0, dy = 0, v = 0; const px = S.x, pz = S.z; if (S.zafer) { S.v = 0; S.y = W.h(S.x, S.z); S.yaw = W.ev.yaw; S.stone = 0; dy = 0 } else if (l.length) {
         const t = s - k.fark - clamp(k.ara * 1.5 + 45, 110, 900); let i = l.length - 1; while (i > 0 && l[i].t > t) i--; const a = l[i], b = l[i + 1] || a, u = b === a ? 0 : clamp((t - a.t) / (b.t - a.t)), uza = b === a ? clamp((t - a.t) / 1000, 0, .25) * a.v : 0; const x = mix(a.x, b.x, u) + Math.sin(a.yaw) * uza, z = mix(a.z, b.z, u) + Math.cos(a.yaw) * uza; dy = mix(a.dy, b.dy, u); const sic = S.yeni || Math.hypot(x - S.x, z - S.z) > 9; S.x = x; S.z = z; S.yaw = sic ? a.yaw : S.yaw + wrap(a.yaw + wrap(b.yaw - a.yaw) * u - S.yaw) * (1 - Math.exp(-dt * 18)); v = mix(a.v, b.v, u); if (b === a && t - a.t > 700) v = 0; S.v += (v - S.v) * (1 - Math.exp(-dt * 12)); bay = b.bay; tas = mix(a.tas, b.tas, u); S.tumble = b.tumble; S.yeni = 0; S.y = W.h(x, z) + dy; if (i > 3) l.splice(0, i - 3) }
       S.t += dt; S.ph += S.v / adimBoyu(k.who, Math.max(S.v, .5)) * dt; const q = 1 - Math.exp(-dt * 9); S.crouch += ((bay & 1 ? 1 : 0) - S.crouch) * q; S.air += ((bay & 2 ? 1 : 0) - S.air) * q; S.reach += ((bay & 16 ? 1 : 0) - S.reach) * q; S.stone = tas; S.on = dy > .25; const dus = bay & 8, REST_ = REST[k.who]; k.uL.value += ((dus ? 2.4 : mix(-.22, REST_.boy + .12, tas)) - k.uL.value) * (1 - Math.exp(-dt * (dus ? 1.6 : 3)));
@@ -125,5 +145,5 @@ export class Yaris {
   }
   sahneTemiz() { for (const k of this.k.values()) this.sil(k); this.k.clear() }
   /* odadan çık. menu: ana ekrana da dön */
-  cik(menu) { if (this.oda) { this.oda.cik(); this.oda = null } this.icte = false; this.tur = this.yuklu = 0; this.basT = this.zT = 0; $('oKur').disabled = $('oGirB').disabled = false; $('oKop').hidden = true; this.buyuk(); this.sahneTemiz(); $('skorT').hidden = true; this.o.birak(); if (menu) this.o.menu() }
+  cik(menu) { if (this.oda) { this.oda.cik(); this.oda = null } this.icte = false; this.tur = this.yuklu = 0; this.basT = this.zT = 0; $('oKur').disabled = $('oGirB').disabled = false; $('oKop').hidden = true; this.buyuk(); this.sahneTemiz(); $('skorT').hidden = true; this.carkKapa(); this.o.birak(); if (menu) this.o.menu() }
 }

@@ -14,12 +14,12 @@ export class Oda {
   constructor(ben, olay, adres) { this.ben = ben; this.olay = olay; this.adres = adres || `wss://${SUNUCU}/realtime/v1/websocket`; this.uye = new Map(); this.es = new Map(); this.D = null; this.acik = false; this.bitti = false; this.dene = 0; this.ref = 0; this.sonHaber = 0 }
   /* ---------- Supabase kanalı ---------- */
   gir(kod, kur) {
-    this.kod = kod; this.kur = kur; this.t = kur ? 0 : Date.now(); if (kur) this.D = { q: 1, f: 'bekle', tur: 0, dag: 0, hedef: 10, sk: {}, k: null, ev: this.ben.id };
+    this.kod = kod; this.kur = kur; this.t = kur ? 0 : Date.now(); if (kur) this.D = { q: 1, f: 'bekle', tur: 0, dag: 0, secim: 0, hedef: 10, sk: {}, k: null, ev: this.ben.id };
     this.saat = setInterval(() => this.nabiz(), 1000); this.geri = () => { if (!document.hidden && this.ws?.readyState > 1) { this.dene = 0; this.bagla() } }; document.addEventListener('visibilitychange', this.geri); addEventListener('online', this.geri); addEventListener('pagehide', this.kapan = () => this.cik()); this.bagla();
   }
   bagla() {
     if (this.bitti) return; clearTimeout(this.yeniT); const eski = this.ws; if (eski) { eski.onclose = eski.onmessage = eski.onerror = null; try { eski.close() } catch { } }
-    let ws; try { ws = new WebSocket(`${this.adres}?apikey=${ANAHTAR}&vsn=1.0.0`) } catch { return this.koptu() } this.ws = ws; this.konu = 'realtime:oda-' + this.kod; this.girildi = false; const zaman = setTimeout(() => { if (!this.girildi) this.koptu() }, 9000);
+    let ws; try { ws = new WebSocket(`${this.adres}?apikey=${ANAHTAR}&vsn=1.0.0`) } catch { return this.koptu() } this.ws = ws; this.konu = 'realtime:oda2-' + this.kod; /* 2: beş yeni dağ. Eski sürümün dağları başka olduğu için onunla aynı odaya girilmez */ this.girildi = false; const zaman = setTimeout(() => { if (!this.girildi) this.koptu() }, 9000);
     ws.onopen = () => { this.jref = String(++this.ref); this.yolla('phx_join', { config: { broadcast: { ack: false, self: false }, presence: { enabled: true, key: this.ben.id }, private: false } }, this.jref) };
     ws.onclose = ws.onerror = () => { clearTimeout(zaman); this.koptu() };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data) } catch { return } this.sonGelen = performance.now(); if (m.topic !== this.konu) return; const p = m.payload || {};
@@ -52,7 +52,7 @@ export class Oda {
     const s = performance.now(); if (this.girildi) { if (s - (this.atis || 0) > 20000) { this.atis = s; this.yolla('heartbeat', {}) } if (s - this.sonGelen > 50000) { this.koptu(); return } }
     if (!this.acik) return; if (this.evSahibi && s - (this.sonDuyuru || 0) > (this.D.f === 'bekle' ? 6000 : 4000) && this.uye.size > 1) this.duyur();
     /* oda durumu hiç gelmediyse kod yanlıştır */
-    if (!this.D) { if (s - this.acT > 5000 && this.uye.size < 2) { this.cik(); this.olay.yok() } else if (s - this.acT > 9000 && [...this.uye.keys()][0] === this.ben.id) this.D = { q: 1, f: 'bekle', tur: 0, dag: 0, hedef: 10, sk: {}, k: null, ev: this.ben.id }, this.duyur(), this.olay.durum(this.D) }
+    if (!this.D) { if (s - this.acT > 5000 && this.uye.size < 2) { this.cik(); this.olay.yok() } else if (s - this.acT > 9000 && [...this.uye.keys()][0] === this.ben.id) this.D = { q: 1, f: 'bekle', tur: 0, dag: 0, secim: 0, hedef: 10, sk: {}, k: null, ev: this.ben.id }, this.duyur(), this.olay.durum(this.D) }
     /* ev sahibinin telefonu uykuya daldıysa sıradaki devralır */
     else if (this.D.ev !== this.ben.id && this.uye.has(this.D.ev) && this.uye.size > 1 && s - Math.max(this.sonD || 0, this.acT) > 14000 + 8000 * [...this.uye.keys()].filter(id => id !== this.D.ev).indexOf(this.ben.id)) { this.D = { ...this.D, q: this.D.q + 1, ev: this.ben.id }; this.duyur(); this.olay.durum(this.D); this.olay.uyeler() }
     else if (this.D.ev !== this.ben.id && !this.uye.has(this.D.ev)) { this.evYok = (this.evYok || 0) + 1; if (this.evYok > 3 && [...this.uye.keys()][0] === this.ben.id) { this.evYok = 0; this.D = { ...this.D, q: this.D.q + 1, ev: this.ben.id }; this.duyur(); this.olay.durum(this.D); this.olay.uyeler() } } else this.evYok = 0;

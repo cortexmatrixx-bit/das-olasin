@@ -11,7 +11,8 @@ const NBR = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1
 const SOZ = ['Az kalmıştı be', 'Annem haklıymış', 'Şuraya bir otursam dedim', 'Ben iyiyim siz devam edin', 'Çorap değişecektim daha', 'Üstüme basma kardeşim', 'Zirve nerede ya', 'Yarın diyete başlıyordum', 'Yağmur dinince çıkarız dediler', 'Dizim tutmuyor dedim, tuttu', 'Kahvem soğudu', 'Selfi çekiyordum'];
 /* Dağın kat kat kaya duvarları: her duvarın geçidi başka yönde, yol dağı dolana dolana çıkar. r yarıçap, a geçit açısı, g geçidin yarı genişliği (m), h duvar yüksekliği */
 export const KATLAR = [{ r: 51, a: .4, g: 6, h: 3.6 }, { r: 41, a: 2.9, g: 5, h: 4 }, { r: 31, a: 5.6, g: 4.4, h: 4.2 }, { r: 21.5, a: 2.1, g: 3.8, h: 4.2 }, { r: 12.5, a: 5.0, g: 3.2, h: 3.8 }];
-const aci = v => Math.atan2(Math.sin(v), Math.cos(v)), duvarR = (k, an) => k.r + 1.6 * Math.sin(an * 3 + k.a * 5) + .8 * Math.sin(an * 7 + k.a);
+const aci = v => Math.atan2(Math.sin(v), Math.cos(v)), gecit = (k, an) => { let m = Math.abs(aci(an - k.a)); if (k.b) for (const b of k.b) m = Math.min(m, Math.abs(aci(an - b))); return m }; /* en yakın geçide açı */
+export const duvarR = (k, an) => k.r + 1.6 * Math.sin(an * 3 + k.a * 5) + .8 * Math.sin(an * 7 + k.a);
 export const DIK = 2.1, YOL = 1.6; // DIK'ten dik yere yürünmez; yol haritası YOL'dan dik yere hiç girmez
 /* parça parça hesabı bir kerede sonuna kadar yürütür */
 const bitir = g => { let r; do r = g.next(); while (!r.done); return r.value };
@@ -25,13 +26,14 @@ export class World {
       this.det[j * FN + i] = .95 * (r * r - .45) * fbm(x * .1 + 5, z * .1, 2) * 1.5 + .16 * (r2 * r2 - .4) + .12 * (n2(x * 1.6, z * 1.6) - .5); this.moss[j * FN + i] = fbm(x * .16 + 30, z * .16 + 12, 3) * 2 - .95;
     }
   }
-  base(big, { kat = KATLAR, kay = 0 } = {}) { this.kat = big ? kat : []; this.kay = kay; /* kat: kaya katları, kay: dağın biçimini değiştiren kayma (3. seviye) */
+  /* kat: kaya katları (b: aynı duvardaki öbür geçitlerin açıları), kay: dağın biçimini değiştiren kayma, boy/us/gen: koninin yüksekliği, sivriliği, yarıçapı */
+  base(big, { kat = KATLAR, kay = 0, boy = 30, us = 1.2, gen = 58 } = {}) { this.kat = big ? kat : []; this.kay = kay; this.bic = boy === 30 && us === 1.2 && gen === 58 ? null : { boy, us, gen };
     this.ev = this.koy = this.hedef = this.engel = null; this.pur = 1; /* pur: ince pürüz, çölde az */ this.sab.fill(0); this.big = big; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i - HALF, z = j - HALF; this.tal[j * N + i] = .86 + .34 * n2(x * .13 + 7, z * .13) + .12 * Math.sin(Math.atan2(z, x) * 5) }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const x = i - HALF, z = j - HALF, r = Math.hypot(x, z), an = Math.atan2(z, x), sea = clamp((r - 80 - 5 * Math.sin(an * 3) - 4 * n2(an * 4 + 9, 1)) / 11);
       let h = 1.6 + .8 * n2(x * .08, z * .08) - 6 * sea * sea;
-      if (big) { const w = 58 + 5 * Math.sin(an * 3 + 1) + 3 * Math.sin(an * 7), u = clamp(1 - r / w); h += 30 * Math.pow(u, 1.2) + 2.4 * Math.sin(u * 3.14) * (fbm(x * .07 + 3 + kay, z * .07) * 2 - 1) } else { const u = clamp(1 - r / 11); h += 3.4 * u * u * (3 - 2 * u) }
-      if (big) for (const k of kat) { const R = duvarR(k, an), y = Math.abs(aci(an - k.a)) * R; /* geçide yaklaşınca duvar rampaya yatar */ const ac = clamp((y - k.g) / 5), w = 1.1 + 13 * (1 - ac * ac * (3 - 2 * ac)), t = clamp((R + w * .5 - r) / w); h += k.h * t * t * (3 - 2 * t); if (Math.abs(r - R) < 2.6 && ac > .25) this.tal[j * N + i] = 9 }
+      if (big) { const w = gen + 5 * Math.sin(an * 3 + 1) + 3 * Math.sin(an * 7), u = clamp(1 - r / w); h += boy * Math.pow(u, us) + 2.4 * Math.sin(u * 3.14) * (fbm(x * .07 + 3 + kay, z * .07) * 2 - 1) } else { const u = clamp(1 - r / 11); h += 3.4 * u * u * (3 - 2 * u) }
+      if (big) for (const k of kat) { const R = duvarR(k, an), y = gecit(k, an) * R; /* geçide yaklaşınca duvar rampaya yatar */ const ac = clamp((y - k.g) / 5), w = 1.1 + 13 * (1 - ac * ac * (3 - 2 * ac)), t = clamp((R + w * .5 - r) / w); h += k.h * t * t * (3 - 2 * t); if (Math.abs(r - R) < 2.6 && ac > .25) this.tal[j * N + i] = 9 }
       this.H[j * N + i] = h;
     }
     this.st = []; this.free = Array.from({ length: CAP }, (_, i) => CAP - 1 - i); this.box = [0, 0, N - 1, N - 1];
@@ -152,7 +154,7 @@ export class World {
   /* bir noktadan zirveye giden açık yol */
   path(x, z, n = 60) {
     const M = 201, D = this.D; if (!D) return []; let k = Math.round(z + HALF) * M + Math.round(x + HALF);
-    if (D[k] >= 1e9) { /* taşın dibinde: duvarın öbür yanındaki değil, oradan yürünebilen en yakın kare */ const y = this.h(x, z); let b = 1e9, c = k, bu = 1e9, cu = k; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const q = k + j * M + i; if (!(D[q] < 1e9)) continue; if (D[q] < bu) { bu = D[q]; cu = q } const a = q % M - HALF, e = ((q / M) | 0) - HALF, d = Math.hypot(a - x, e - z), f = Math.abs(this.h(a, e) - y); if (f > .4 + .95 * d || Math.abs(this.h((a + x) / 2, (e + z) / 2) - y) > .4 + .55 * d) continue; const v = D[q] + d * 2.5; if (v < b) { b = v; c = q } } k = b < 1e9 ? c : cu }
+    if (D[k] >= 1e9) { /* taşın dibinde: duvarın öbür yanındaki değil, oradan yürünebilen en yakın kare */ const y = this.h(x, z); let b = 1e9, c = k, bu = 1e9, cu = k; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const q = k + j * M + i; if (!(D[q] < 1e9)) continue; const a = q % M - HALF, e = ((q / M) | 0) - HALF, d = Math.hypot(a - x, e - z), f = Math.abs(this.h(a, e) - y), u = D[q] + 10 * Math.max(0, this.h(a, e) - y - .5); if (u < bu) { bu = u; cu = q } if (f > .4 + .95 * d || Math.abs(this.h((a + x) / 2, (e + z) / 2) - y) > .4 + .55 * d || d > 1.3 && [.45, .6, .8].some(t => !(D[Math.round(z + (e - z) * t + HALF) * M + Math.round(x + (a - x) * t + HALF)] < 1e9))) continue; const v = D[q] + d * 2.5; if (v < b) { b = v; c = q } } k = b < 1e9 ? c : cu }
     const o = []; for (let i = 0; i < n; i++) { o.push([k % M - HALF, ((k / M) | 0) - HALF]); const t = this.inis(D, k); if (t === k) break; k = t } return o;
   }
   /* oyuncunun yolunda hep yetişilebilir kalp olsun: kalpsiz kalan her uzun aralıkta yola en yakın taşın kalbi yanar (uzak: oyuncunun dibinde birden yanmasın) */
@@ -172,7 +174,7 @@ export const store = {
 const q3 = v => Math.round(v * 1000) / 1000;
 export function dagYaz(w) {
   const h = new Int16Array(N * N); for (let i = 0; i < h.length; i++)h[i] = Math.round(w.H[i] * 200); let s = ''; const b = new Uint8Array(h.buffer); for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192));
-  return { big: w.big, ev: w.ev, ...(w.kat === KATLAR ? {} : { kat: w.kat.map(k => ({ r: q3(k.r), a: q3(k.a), g: q3(k.g), h: k.h })), kay: q3(w.kay) }), h: btoa(s), st: w.st.map(s => [q3(s.x), q3(s.y), q3(s.z), q3(s.yaw), q3(s.k), pack(s.p), s.who, s.n, q3(s.hg), s.steps, q3(s.wear), s.heart ? 1 : 0, s.gold ? 1 : 0, s.mine ? 1 : 0, s.seed ? 1 : 0, s.soz || '']) };
+  return { big: w.big, ev: w.ev, ...(w.kat === KATLAR ? {} : { kat: w.kat.map(k => ({ r: q3(k.r), a: q3(k.a), g: q3(k.g), h: k.h, ...(k.b ? { b: k.b.map(q3) } : {}) })), kay: q3(w.kay), ...w.bic }), h: btoa(s), st: w.st.map(s => [q3(s.x), q3(s.y), q3(s.z), q3(s.yaw), q3(s.k), pack(s.p), s.who, s.n, q3(s.hg), s.steps, q3(s.wear), s.heart ? 1 : 0, s.gold ? 1 : 0, s.mine ? 1 : 0, s.seed ? 1 : 0, s.soz || '']) };
 }
 export function saveWorld(w) { store.save({ world: bellek = dagYaz(w) }) }
 export const loadWorld = w => dagOku(w, store.load().world || bellek);
@@ -180,6 +182,6 @@ export function dagOku(w, d) {
   if (!d || !d.h) return false;
   try {
     const b = atob(d.h), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++)u[i] = b.charCodeAt(i); const h = new Int16Array(u.buffer); if (h.length !== N * N) return false;
-    w.base(d.big, d.kat ? { kat: d.kat, kay: d.kay } : {}); for (let i = 0; i < h.length; i++)w.H[i] = h[i] / 200; if (d.ev) { w.ev = d.ev; w.avlu(); w.box = [0, 0, N - 1, N - 1] } w.fine(); for (const a of d.st) w.add({ x: a[0], y: a[1], z: a[2], yaw: a[3], k: a[4], p: unpack(a[5]), who: a[6], n: a[7], hg: a[8], steps: a[9], wear: a[10], heart: !!a[11], gold: !!a[12], mine: !!a[13], seed: a[14], soz: a[15] || '' }); w.ayikla(); if (!w.ev) w.duz(); else w.oturt(); return true;
+    w.base(d.big, d.kat ? { kat: d.kat, kay: d.kay, boy: d.boy, us: d.us, gen: d.gen } : {}); for (let i = 0; i < h.length; i++)w.H[i] = h[i] / 200; if (d.ev) { w.ev = d.ev; w.avlu(); w.box = [0, 0, N - 1, N - 1] } w.fine(); for (const a of d.st) w.add({ x: a[0], y: a[1], z: a[2], yaw: a[3], k: a[4], p: unpack(a[5]), who: a[6], n: a[7], hg: a[8], steps: a[9], wear: a[10], heart: !!a[11], gold: !!a[12], mine: !!a[13], seed: a[14], soz: a[15] || '' }); w.ayikla(); if (!w.ev) w.duz(); else w.oturt(); return true;
   } catch { return false }
 }
