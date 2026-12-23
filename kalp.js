@@ -36,8 +36,8 @@ export class AltinKalp {
   }
   /* l: üstünde kalp duracak taşlar (yakından uzağa) */
   liste(l) { this.l = l.slice(0, AZ) }
-  ciz(saat, cam, gizle) {
-    this.U.uT.value = saat; let n = 0; const Q = new THREE.Quaternion(), Y = V(0, 1, 0); if (!gizle) for (const s of this.l) if (s.heart) { const f = (s.row * .618) % 1, y = s.head.y + .30 + .025 * Math.sin(saat * 1.7 + f * 6.3); Q.setFromAxisAngle(Y, Math.atan2(cam.x - s.head.x, cam.z - s.head.z) + .45 * Math.sin(saat * .7 + f * 6.3)); const uz = Math.hypot(cam.x - s.head.x, cam.y - y, cam.z - s.head.z), b = BOY * Math.min(1.5, Math.max(1, uz / 14)); this.M.compose(V(s.head.x, y, s.head.z), Q, V(b, b, b)); this.e.setMatrixAt(n, this.M); this.ev.array[n] = f; this.pa.setXYZ(n++, s.head.x, y, s.head.z) }
+  ciz(saat, cam, gizle, gorur) {
+    this.U.uT.value = saat; let n = 0; const Q = new THREE.Quaternion(), Y = V(0, 1, 0); if (!gizle) for (const s of this.l) if (s.heart && gorur(s.head.x, s.head.y, s.head.z)) { const f = (s.row * .618) % 1, y = s.head.y + .30 + .025 * Math.sin(saat * 1.7 + f * 6.3); Q.setFromAxisAngle(Y, Math.atan2(cam.x - s.head.x, cam.z - s.head.z) + .45 * Math.sin(saat * .7 + f * 6.3)); const uz = Math.hypot(cam.x - s.head.x, cam.y - y, cam.z - s.head.z), b = BOY * Math.min(1.5, Math.max(1, uz / 14)); this.M.compose(V(s.head.x, y, s.head.z), Q, V(b, b, b)); this.e.setMatrixAt(n, this.M); this.ev.array[n] = f; this.pa.setXYZ(n++, s.head.x, y, s.head.z) }
     this.e.count = n; this.e.visible = this.hale.visible = n > 0; this.e.instanceMatrix.needsUpdate = this.ev.needsUpdate = this.pa.needsUpdate = true; this.hale.geometry.setDrawRange(0, n); this.hale.material.size = .8 + .22 * vurus(saat * .95);
   }
 }

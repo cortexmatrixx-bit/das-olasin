@@ -15,6 +15,13 @@ export const SAGLAM = 'vec3 saglam(vec3 c,float u){uvec3 b=floatBitsToUint(c)&uv
 export function parlamaKoru(b) { const m = b.materialHighPassFilter, a = 'vec4 texel = texture2D( tDiffuse, vUv );'; if (!m.fragmentShader.includes(a)) return; m.fragmentShader = SAGLAM + m.fragmentShader.replace(a, a + 'texel.rgb=saglam(texel.rgb,24.);'); m.needsUpdate = true }
 /* gölge kutusunun kenarında gölge birden kesilmesin, yumuşakça bitsin */
 { const C = THREE.ShaderChunk, a = 'return mix( 1.0, shadow, shadowIntensity );', s = C.shadowmap_pars_fragment; if (s.includes(a)) C.shadowmap_pars_fragment = s.replace(a, 'vec2 kE = abs( shadowCoord.xy - .5 ) * 2.; return mix( 1.0, shadow, shadowIntensity * ( 1. - smoothstep( .80, .99, max( kE.x, kE.y ) ) ) );'); else console.warn('gölge kenarı yamanmadı') }
+/* Değmeyen ışığın hesabı atlanır: sönük, menzil dışı ya da arkada kalan ışık zaten sıfır ekler, görüntü aynı kalır */
+{ const C = THREE.ShaderChunk, a = 'vec3 irradiance = dotNL * directLight.color;', s = C.lights_physical_pars_fragment; if (s.includes(a)) C.lights_physical_pars_fragment = s.replace(a, `float degen = dotNL;
+#ifdef USE_CLEARCOAT
+degen = max( degen, dot( geometryClearcoatNormal, directLight.direction ) );
+#endif
+if ( degen <= 0. || directLight.color == vec3( 0. ) ) return;
+` + a); else console.warn('ışık atlama yamanmadı') }
 const NOI = `uniform highp sampler3D tN;float n3(vec3 p){return texture(tN,p*.125).g;}float fb(vec3 p){return texture(tN,p*.125).r;}`;
 const sub = (s, ...r) => { for (let i = 0; i < r.length; i += 2) { if (!s.includes(r[i])) console.warn('gölge parçası yok', r[i]); s = s.replace(r[i], r[i + 1]) } return s };
 const SKIN = `uniform highp sampler2D tB;attribute vec4 bI;attribute vec4 bW;attribute vec4 tg;
@@ -79,7 +86,7 @@ export function sacMat(U, doku) {
   m.onBeforeCompile = s => { s.uniforms.uK = U.uK; s.fragmentShader = sub(s.fragmentShader, '#include <common>', '#include <common>\nuniform float uK;', '#include <color_fragment>', `diffuseColor.rgb*=diffuseColor.rgb;float ucu=1.-vMapUv.y;diffuseColor.rgb*=mix(.85,1.15,ucu);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.26,.24)*(.55+2.*diffuseColor.g),uK);`, '#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;', '#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=.35;material.specularF90=.22;') }; return m;
 }
 export function sky(U) {
-  return new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);}',
+  return new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w;}',
     fragmentShader: `precision highp float;varying vec3 d;uniform vec3 uBo,uSun;uniform float uF,uT,uGun,uKar,uKum,uLav;${NOI}float cl(vec2 p){return fb(vec3(p,1.7+uT*.012))*.62+fb(vec3(p*2.7,4.2))*.3+fb(vec3(p*7.,2.))*.1;}
 void main(){vec3 n=normalize(d);float y=max(n.y,0.),t=smoothstep(-.02,.5,y);vec2 p=n.xz/(y+.2)*1.05+vec2(1.4+uT*.02,5.1);float w=fb(vec3(p*.6,9.)),c=cl(p+w*.8),cs=cl(p+w*.8+vec2(-.12,.1));
 vec3 k=mix(vec3(.050,.082,.125),vec3(.010,.018,.036),t);float li=clamp(.5+(c-cs)*4.,0.,1.);k*=mix(.45,2.1,smoothstep(.35,.66,c)*li+.12);float mg=max(dot(n,normalize(vec3(.3,.5,-1.))),0.);k+=vec3(.13,.2,.28)*pow(mg,5.)*(.25+.75*smoothstep(.6,.38,c));
