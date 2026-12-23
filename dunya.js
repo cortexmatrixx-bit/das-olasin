@@ -25,7 +25,7 @@ export class World {
       this.det[j * FN + i] = .95 * (r * r - .45) * fbm(x * .1 + 5, z * .1, 2) * 1.5 + .16 * (r2 * r2 - .4) + .12 * (n2(x * 1.6, z * 1.6) - .5); this.moss[j * FN + i] = fbm(x * .16 + 30, z * .16 + 12, 3) * 2 - .95;
     }
   }
-  base(big, { kat = KATLAR, kay = 0 } = {}) { /* kat: kaya katları, kay: dağın biçimini değiştiren kayma (3. seviye) */
+  base(big, { kat = KATLAR, kay = 0 } = {}) { this.kat = big ? kat : []; this.kay = kay; /* kat: kaya katları, kay: dağın biçimini değiştiren kayma (3. seviye) */
     this.ev = this.koy = this.hedef = this.engel = null; this.pur = 1; /* pur: ince pürüz, çölde az */ this.sab.fill(0); this.big = big; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i - HALF, z = j - HALF; this.tal[j * N + i] = .86 + .34 * n2(x * .13 + 7, z * .13) + .12 * Math.sin(Math.atan2(z, x) * 5) }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const x = i - HALF, z = j - HALF, r = Math.hypot(x, z), an = Math.atan2(z, x), sea = clamp((r - 80 - 5 * Math.sin(an * 3) - 4 * n2(an * 4 + 9, 1)) / 11);
@@ -170,15 +170,16 @@ export const store = {
   save(o) { try { localStorage.setItem(KEY, JSON.stringify({ ...store.load(), ...o })) } catch { } }
 };
 const q3 = v => Math.round(v * 1000) / 1000;
-/* Ortak dağa geçince bu iki fonksiyonun yerini sunucu alacak */
-export function saveWorld(w) {
+export function dagYaz(w) {
   const h = new Int16Array(N * N); for (let i = 0; i < h.length; i++)h[i] = Math.round(w.H[i] * 200); let s = ''; const b = new Uint8Array(h.buffer); for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192));
-  store.save({ world: bellek = { big: w.big, ev: w.ev, h: btoa(s), st: w.st.map(s => [q3(s.x), q3(s.y), q3(s.z), q3(s.yaw), q3(s.k), pack(s.p), s.who, s.n, q3(s.hg), s.steps, q3(s.wear), s.heart ? 1 : 0, s.gold ? 1 : 0, s.mine ? 1 : 0, s.seed ? 1 : 0, s.soz || '']) } }); // bellek
+  return { big: w.big, ev: w.ev, ...(w.kat === KATLAR ? {} : { kat: w.kat.map(k => ({ r: q3(k.r), a: q3(k.a), g: q3(k.g), h: k.h })), kay: q3(w.kay) }), h: btoa(s), st: w.st.map(s => [q3(s.x), q3(s.y), q3(s.z), q3(s.yaw), q3(s.k), pack(s.p), s.who, s.n, q3(s.hg), s.steps, q3(s.wear), s.heart ? 1 : 0, s.gold ? 1 : 0, s.mine ? 1 : 0, s.seed ? 1 : 0, s.soz || '']) };
 }
-export function loadWorld(w) {
-  const d = store.load().world || bellek; if (!d || !d.h) return false;
+export function saveWorld(w) { store.save({ world: bellek = dagYaz(w) }) }
+export const loadWorld = w => dagOku(w, store.load().world || bellek);
+export function dagOku(w, d) {
+  if (!d || !d.h) return false;
   try {
     const b = atob(d.h), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++)u[i] = b.charCodeAt(i); const h = new Int16Array(u.buffer); if (h.length !== N * N) return false;
-    w.base(d.big); for (let i = 0; i < h.length; i++)w.H[i] = h[i] / 200; if (d.ev) { w.ev = d.ev; w.avlu(); w.box = [0, 0, N - 1, N - 1] } w.fine(); for (const a of d.st) w.add({ x: a[0], y: a[1], z: a[2], yaw: a[3], k: a[4], p: unpack(a[5]), who: a[6], n: a[7], hg: a[8], steps: a[9], wear: a[10], heart: !!a[11], gold: !!a[12], mine: !!a[13], seed: a[14], soz: a[15] || '' }); w.ayikla(); if (!w.ev) w.duz(); else w.oturt(); return true;
+    w.base(d.big, d.kat ? { kat: d.kat, kay: d.kay } : {}); for (let i = 0; i < h.length; i++)w.H[i] = h[i] / 200; if (d.ev) { w.ev = d.ev; w.avlu(); w.box = [0, 0, N - 1, N - 1] } w.fine(); for (const a of d.st) w.add({ x: a[0], y: a[1], z: a[2], yaw: a[3], k: a[4], p: unpack(a[5]), who: a[6], n: a[7], hg: a[8], steps: a[9], wear: a[10], heart: !!a[11], gold: !!a[12], mine: !!a[13], seed: a[14], soz: a[15] || '' }); w.ayikla(); if (!w.ev) w.duz(); else w.oturt(); return true;
   } catch { return false }
 }

@@ -29,6 +29,7 @@
         <div class="alan"><span id="lW">Karakter</span><div class="secim" role="group" aria-labelledby="lW"><button type="button" data-who="w">Kadın</button><button type="button" data-who="m">Erkek</button></div></div>
       </div>
       <button class="ana" id="basla">Tırmanmaya başla</button>
+      <button type="button" id="cok" hidden>Multiplayer: arkadaşlarınla yarış</button>
     </form>
     <div class="dagB">
       <span class="buyuk" id="mH"></span><span id="mN"></span><span id="skor"></span>
@@ -40,6 +41,25 @@
   <header><div><h2>Seviyeler</h2><p>Bitirdikçe bir üst basamak açılır. Kalpler puanını yükseltir.</p></div><button id="hGeri">Geri dön</button></header>
   <ol id="basamak"></ol>
 </section>
+
+<section class="ekran" id="oda" hidden aria-label="Multiplayer">
+  <header><div><h2>Multiplayer</h2><p>En çok 10 kişi. Zirveye ilk çıkan turu alır, sonra herkes baştan başlar.</p></div><button id="oGeri">Geri dön</button></header>
+  <div id="oGiris">
+    <div class="alan"><label for="oAd">Üstünde yazacak ad</label><input id="oAd" maxlength="14" autocomplete="off" placeholder="Takma adın"></div>
+    <button class="ana" id="oKur">Oda kur</button>
+    <form id="oGir"><label for="oKod">Arkadaşın oda kurduysa kodu yaz</label><div class="yan"><input id="oKod" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KODU"><button id="oGirB">Odaya gir</button></div></form>
+    <p id="oYaz" role="status"></p>
+    <p class="kucuk">Oyuncuların cihazları birbirine doğrudan bağlanır. Kodu yalnız tanıdıklarına ver.</p>
+  </div>
+  <div id="oIc" hidden>
+    <div class="oSol"><span id="oBas">Oda kodu</span><b class="buyuk" id="oKodY"></b><button id="oPay">Kodu paylaş</button>
+      <div class="alan" id="oHedefA"><label for="oHedef">Maçı kazanmak için</label><select id="oHedef"><option value="3">3 kere zirveye ilk çık</option><option value="5">5 kere zirveye ilk çık</option><option value="10" selected>10 kere zirveye ilk çık</option></select></div>
+      <button class="ana" id="oBasla">Yarışı başlat</button><p id="oDur" role="status"></p></div>
+    <ol id="oL" aria-label="Oyuncular"></ol>
+  </div>
+</section>
+<ol id="skorT" hidden aria-label="Zirve sayıları"></ol>
+<div id="oKop" hidden role="status">Bağlantı koptu, yeniden bağlanıyor…</div>
 
 <div id="perde"><i></i><p>Dağ kuruluyor…</p></div>
 <section id="hikaye" hidden aria-label="Hikâye">
@@ -95,6 +115,7 @@
   <p>4. seviyede çöldesin. Durursan kum daha hızlı birikir. Mavi bezli direklerin dibindeki kuyulardan su iç, kumun dökülsün. Fırtınada bir kayanın arkasına sığın, bataktan zıplayarak çık, hortumdan uzak dur.</p>
   <p>5. seviyede ananı sırtında taşırsın. Lav alttan yükselir, yer yarılmadan önce kızarır. Kızaran yerin üstünde durma, üstünden zıpla.</p>
   <p>Sonsuz Dağ'da zirveye varınca üstünde yeni bir dağ başlar, her dağda taş daha hızlı yükselir. Taş olana kadar çıktığın metre rekorun olur.</p>
+  <p id="cokY" hidden>Multiplayer'da oda kurar, kodu arkadaşlarına verirsin. Zirveye ilk çıkan turu alır. Taş olan aşağıdan yeniden başlar.</p>
   <button class="ana" id="yardimK">Anladım</button>
 </dialog>
 <dialog id="kart">
