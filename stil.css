@@ -63,6 +63,8 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 .kare img{object-position:50% 0;transform-origin:50% 0}.k3 img{object-position:50% 100%;transform-origin:50% 100%}
 @media(orientation:portrait){.k2 img{object-position:50% 52%;transform-origin:50% 50%}.balon.lanet{font-size:7.6vw;bottom:3%}}
 #perde{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50}
+/* telefon: dağ kurulurken kararan ekran donmuş gibi durmasın. Dönüşü ekran kartı sürdürür, hesap sürerken de durmaz */
+#perde>*{display:none}@media (pointer:coarse){#perde{display:grid;place-content:center;justify-items:center;gap:14px}#perde>*{display:block;opacity:0;margin:0}#perde[style*="opacity: 1"]>*{opacity:1;transition:opacity .3s .3s}#perde i{width:34px;height:34px;border-radius:50%;border:3px solid #ffffff2e;border-top-color:var(--kor);animation:don 1s linear infinite;will-change:transform}#perde p{color:#d9d5cc;font-size:15px}}@keyframes don{to{transform:rotate(360deg)}}
 @media(orientation:portrait){.k5 img{object-position:50% 42%;transform-origin:50% 45%}}
 
 #durB{position:fixed;left:calc(max(18px,env(safe-area-inset-left)) + 84px);top:max(16px,env(safe-area-inset-top));width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:#05090e73;border:2px solid #ffffff4d}

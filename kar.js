@@ -1,5 +1,6 @@
 // 3. seviyenin görünen parçaları: yağan kar, çamlar, alev, kardelen, kızak, ayak izi.
 import * as THREE from 'three';
+import { HAFIF } from './telefon.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), YA = V(0, 1, 0);
 const std = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: .9, ...o });
 
@@ -37,7 +38,7 @@ export function alevMat(U) {
 
 /* karlı çam: üst üste sarkan dal etekleri */
 export function camlar(U, max = 150) {
-  const P = [], N = [], C = [], ix = []; let sd = 5; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, KAT = 13, DAL = 48;
+  const P = [], N = [], C = [], ix = []; let sd = 5; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, KAT = HAFIF ? 9 : 13, DAL = HAFIF ? 26 : 48;
   const silindir = new THREE.CylinderGeometry(.07, .17, 1.6, 9).translate(0, .6, 0); P.push(...silindir.attributes.position.array); N.push(...silindir.attributes.normal.array); for (let i = 0; i < silindir.attributes.position.count; i++) C.push(.10, .06, .04); ix.push(...silindir.index.array);
   for (let k = 0; k < KAT; k++) {
     const t = k / (KAT - 1), y0 = .75 + 4.6 * Math.pow(t, .92), rr = 1.55 * Math.pow(1 - t, .8) + .12, don = R() * 6.28, dy = .95 * (1 - t * .55), o = P.length / 3, uc = Array.from({ length: DAL }, (_, i) => (i & 1 ? .62 : 1) * (.80 + R() * .36)), dus = uc.map(() => (R() - .5) * .22);

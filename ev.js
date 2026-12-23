@@ -1,5 +1,6 @@
 // Zirvedeki ana evi: taş duvar, kiremit çatı, içeride soba, sedir, kilim. Kendi eksenleri: kapı +z yönünde, zemin y = 0.
 import * as THREE from 'three';
+import { HAFIF, birlestir } from './telefon.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TAU = 6.2832;
 export const EN = 3.3, BOY = 2.6, YUK = 2.5, KAL = .3, MAHYA = 4.35; // dış yarı en, yarı boy, duvar, kalınlık, çatı sırtı
 export const ANA_YER = [0, -1.35], DISARI = [-.1, 6.2];
@@ -30,6 +31,8 @@ export class Yap {
   silindir(mat, r0, r1, h, x, y, z, n = 18, M = null) { const g = new THREE.CylinderGeometry(r0, r1, h, n); if (M) g.applyMatrix4(M); g.translate(x, y, z); return this.ekle(mat, g) }
   kur(grup) { for (const [mat, l] of this.m) { let n = 0; for (const g of l) n += g.attributes.position.count; const G = new THREE.BufferGeometry(); for (const [k, s] of [['position', 3], ['normal', 3], ['uv', 2]]) { const a = new Float32Array(n * s); let o = 0; for (const g of l) { a.set(g.attributes[k].array, o); o += g.attributes[k].array.length } G.setAttribute(k, new THREE.BufferAttribute(a, s)) } const e = new THREE.Mesh(G, mat); e.castShadow = !mat.golgesiz; e.receiveShadow = true; grup.add(e) } }
 }
+/* telefon: köydeki evler yalnız dışarıdan görülür, içi çizilmez */
+export function disEv(ev) { const e = ev.g.clone(true), k = new Set([ev.mat.tas, ev.mat.tahta, ev.mat.koyu, ev.mat.kir]), at = []; e.traverse(o => { const m = o.material; if (o.isMesh && (m.transparent || m === ev.resim.material || (m.map && !k.has(m)))) at.push(o); else if (o.isMesh && m !== ev.mat.tas && m !== ev.mat.kir) o.castShadow = false }); for (const o of at) o.removeFromParent(); return birlestir(e) }
 export class Ev {
   constructor(scene, kare) {
     const G = this.g = new THREE.Group(); scene.add(G); const [tr, tk] = tasDoku(), S = (o) => new THREE.MeshStandardMaterial({ roughness: .9, ...o }), duz = (c, o) => S({ color: c, ...o });
@@ -77,6 +80,7 @@ export class Ev {
     /* dışarıda: sıra, odunlar */
     Y.kutu(koyu, 1.3, .06, .34, 2.1, .44, BOY + .28, .8); for (const q of [1.6, 2.6]) Y.kutu(koyu, .08, .44, .3, q, .21, BOY + .28, .8); { const R = rs(3), kes = duz(0xc99a62); for (let j = 0; j < 6; j++) for (let i = 0; i < 11 - (j & 1); i++) { const r = .072 + R() * .016, x = -EN - .34 + R() * .05, y = .08 + j * .145, z = -1.1 + i * .165 + (j & 1 ? .08 : 0); const M = new THREE.Matrix4().makeRotationZ(Math.PI / 2); Y.silindir(koyu, r, r, .42, x, y, z, 9, M); Y.silindir(kes, r * .86, r * .86, .425, x, y, z, 9, M) } }
     Y.kur(G);
+    if (HAFIF) birlestir(G, o => o === this.kapi || o === this.resim);
     /* duman */
     const dd = doku(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64) }); this.duman = Array.from({ length: 9 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dd, color: 0x8d97a3, transparent: true, depthWrite: false, opacity: 0 })); s.t = i / 9; G.add(s); return s });
     this.L = new THREE.PointLight(0xffb469, 7, 8.5, .8); scene.add(this.L); this.kare = kare;

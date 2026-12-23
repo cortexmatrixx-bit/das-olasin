@@ -14,7 +14,7 @@ let bekle = null; export function start() { return bekle ??= ac ? Promise.resolv
 async function ac0() {
   if (ac) { ac.resume?.(); return } try { ac = new (window.AudioContext || window.webkitAudioContext)() } catch { return }
   master = ac.createGain(); master.gain.value = vol; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; master.connect(cp).connect(ac.destination); sozY = ac.createGain(); sozY.gain.value = vol * SOZ; const sl = ac.createDynamicsCompressor(); sl.threshold.value = -6; sl.ratio.value = 12; sozY.connect(sl).connect(ac.destination); /* söz ayrı yoldan gider, fırtınayla birlikte ezilmez */
-  await Promise.all(Object.keys(raw).map(coz));
+  yanki(ac); GUR ??= gurultu(ac); await Promise.all(Object.keys(raw).map(coz));
   for (const [n, g] of [['yagmur', .5], ['ruzgar', .35], ['taslasma_dongu', 0], ['ates', 0], ['kizak', 0]]) if (buf[n]) { const s = ac.createBufferSource(), G = ac.createGain(), F = ac.createBiquadFilter(); s.buffer = loopable(buf[n]); s.loop = true; F.type = 'lowpass'; F.frequency.value = 9000; G.gain.value = g; s.connect(F).connect(G).connect(master); s.start(); loops[n] = { G, F, s } }
 }
 export function setVol(v) { vol = v; if (master) { master.gain.setTargetAtTime(v, ac.currentTime, .05); sozY.gain.setTargetAtTime(v * SOZ, ac.currentTime, .05) } }
@@ -47,6 +47,8 @@ export function teyzeSus() { if (tz && ac) { tz.G.gain.cancelScheduledValues(ac.
    Efekti değiştirmek için yalnız PUS sayılarıyla oyna. */
 export const PUS = { ruzgar: { kuru: .62, yanki: .95, tiz: 2900, bas: 230, ugultu: .34, perde: 22 }, yakin: { kuru: .85, yanki: .62, tiz: 3900, bas: 180, ugultu: .22, perde: 12 } };
 let IR = null, GUR = null; function yankiYap(c) { const n = c.sampleRate * 2.6 | 0, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let y = 0; for (let i = 0; i < n; i++) { const t = i / n, a = .5 - .42 * t; y += ((Math.random() * 2 - 1) - y) * a; d[i] = y * Math.min(1, i / (c.sampleRate * .035)) * (1 - t) ** 2.6 } } return b }
+/* yankı bir kez kurulur, bütün cümleler onu kullanır: kurmak telefonda oyunu yarım saniyeye yakın durduruyordu */
+const YK = new WeakMap(); function yanki(c) { let v = YK.get(c); if (!v) { v = c.createConvolver(); v.buffer = IR ??= yankiYap(c); YK.set(c, v) } return v }
 function gurultu(c) { const n = c.sampleRate * 3 | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++)d[i] = Math.random() * 2 - 1; return b }
 /* Her cümlenin kendi hali: hız/incelik başı ve sonu, titreme hızı, titreme derinliği, tırmalama, tizlik */
 export const HAL = [
@@ -56,17 +58,17 @@ export const HAL = [
   { ad: 'dalga geçen', h: [.97, 1.2], tt: 2.6, td: 30, cizik: 0, tiz: 1.05 }, { ad: 'şaşıran', h: [1.22, .92], tt: 6, td: 28, cizik: 0, tiz: 1.1 }];
 const cizikYap = k => { const n = 1024, a = new Float32Array(n), g = 1 + k * 9; for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; a[i] = Math.tanh(x * g) / Math.tanh(g) * (1 - .35 * k) } return a };
 export function teyzeKur(c, b, cikis, yakin, t, yon, hal = { h: [1, 1], tt: 3.1, td: 0, cizik: 0, tiz: 1 }) {
-  const oyna = Math.random() * .06 + .97, h0 = hal.h[0] * oyna, h1 = hal.h[1] * oyna, p0 = yakin ? PUS.yakin : PUS.ruzgar, p = { ...p0, tiz: p0.tiz * hal.tiz }, n = b.duration * 2 / (h0 + h1), ws = c.createWaveShaper(), y = yon < 0 ? -1 : 1, s = c.createBufferSource(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), tr = c.createGain(), kuru = c.createGain(), cv = c.createConvolver(), ya = c.createGain(), G = c.createGain(), P = c.createStereoPanner(), o1 = c.createOscillator(), g1 = c.createGain(), o2 = c.createOscillator(), g2 = c.createGain(), u = c.createBufferSource(), bp = c.createBiquadFilter(), ug = c.createGain(), son = t + n + 2.4;
-  s.buffer = b; hp.type = 'highpass'; hp.frequency.value = p.bas; lp.type = 'lowpass'; lp.Q.value = .4; cv.buffer = IR ??= yankiYap(c);
+  const oyna = Math.random() * .06 + .97, h0 = hal.h[0] * oyna, h1 = hal.h[1] * oyna, p0 = yakin ? PUS.yakin : PUS.ruzgar, p = { ...p0, tiz: p0.tiz * hal.tiz }, n = b.duration * 2 / (h0 + h1), ws = c.createWaveShaper(), y = yon < 0 ? -1 : 1, s = c.createBufferSource(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), tr = c.createGain(), kuru = c.createGain(), ya = c.createGain(), G = c.createGain(), P = c.createStereoPanner(), o1 = c.createOscillator(), g1 = c.createGain(), o2 = c.createOscillator(), g2 = c.createGain(), u = c.createBufferSource(), bp = c.createBiquadFilter(), ug = c.createGain(), son = t + n + 2.4;
+  s.buffer = b; hp.type = 'highpass'; hp.frequency.value = p.bas; lp.type = 'lowpass'; lp.Q.value = .4; const cv = yanki(c);
   if (yakin) lp.frequency.value = p.tiz; else { lp.frequency.setValueAtTime(p.tiz * .5, t); lp.frequency.linearRampToValueAtTime(p.tiz, t + n * .35); lp.frequency.setValueAtTime(p.tiz, t + n * .6); lp.frequency.linearRampToValueAtTime(p.tiz * .45, t + n) }
   o1.frequency.value = 3.1; g1.gain.value = .13; o1.connect(g1).connect(tr.gain); tr.gain.value = .87; o2.frequency.value = hal.td ? hal.tt : .8; g2.gain.value = Math.max(p.perde, hal.td); s.playbackRate.setValueAtTime(h0, t); s.playbackRate.linearRampToValueAtTime(h1, t + n); if (hal.cizik) ws.curve = cizikYap(hal.cizik); o2.connect(g2).connect(s.detune); /* rüzgârda sallanan ses */
   kuru.gain.value = p.kuru; ya.gain.value = p.yanki; if (yakin) G.gain.value = 1.1; else { G.gain.setValueAtTime(.3, t); G.gain.linearRampToValueAtTime(1, t + n * .35); G.gain.setValueAtTime(1, t + n * .65); G.gain.linearRampToValueAtTime(.35, t + n); G.gain.linearRampToValueAtTime(.05, son) }
   P.pan.setValueAtTime(yakin ? -.15 * y : -.75 * y, t); P.pan.linearRampToValueAtTime(yakin ? .15 * y : .75 * y, son);
   u.buffer = GUR ??= gurultu(c); u.loop = true; bp.type = 'bandpass'; bp.Q.value = 5; bp.frequency.setValueAtTime(320, t - .6); bp.frequency.linearRampToValueAtTime(720, t + n * .5); bp.frequency.linearRampToValueAtTime(280, son); ug.gain.setValueAtTime(0, t - .6); ug.gain.linearRampToValueAtTime(p.ugultu, t + .3); ug.gain.linearRampToValueAtTime(p.ugultu * .7, t + n); ug.gain.linearRampToValueAtTime(0, son);
   s.connect(hp).connect(ws).connect(lp).connect(tr); tr.connect(kuru).connect(G); tr.connect(cv).connect(ya).connect(G); u.connect(bp).connect(ug).connect(G); G.connect(P).connect(cikis);
-  s.start(t); u.start(Math.max(0, t - .6)); o1.start(t); o2.start(t); for (const q of [u, o1, o2]) q.stop(son); return { G, P, s, u, son: n + 2.4 };
+  s.start(t); u.start(Math.max(0, t - .6)); o1.start(t); o2.start(t); for (const q of [u, o1, o2]) q.stop(son); return { G, P, s, u, son: n + 2.4, bitir() { P.disconnect(); try { cv.disconnect(ya) } catch { } } };
 }
-export function teyze(i, yakin, gec, yon) { const b = buf[TZ()[i]]; if (!ac || !b) return 0; ac.state === 'suspended' && ac.resume(); const g = Math.max(.65, gec), o = teyzeKur(ac, b, sozY, yakin, ac.currentTime + g, yon, HAL[i]); tz = o; kayit.push([+(ac.currentTime + g).toFixed(1), +o.son.toFixed(1), i]); setTimeout(() => { o.P.disconnect(); if (tz === o) tz = null }, (g + o.son + .3) * 1000); return o.son }
+export function teyze(i, yakin, gec, yon) { const b = buf[TZ()[i]]; if (!ac || !b) return 0; ac.state === 'suspended' && ac.resume(); const g = Math.max(.65, gec), o = teyzeKur(ac, b, sozY, yakin, ac.currentTime + g, yon, HAL[i]); tz = o; kayit.push([+(ac.currentTime + g).toFixed(1), +o.son.toFixed(1), i]); setTimeout(() => { o.bitir(); if (tz === o) tz = null }, (g + o.son + .3) * 1000); return o.son }
 export const sure = n => buf[n]?.duration || 0, hazir = () => bekle;
 let uzun = null; export function kes(sn = .3) { const u = uzun; uzun = null; if (u) { const t = ac.currentTime; u.G.gain.setValueAtTime(u.G.gain.value, t); u.G.gain.linearRampToValueAtTime(0, t + sn); u.stop(t + sn + .05) } }
 

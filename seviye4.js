@@ -1,5 +1,6 @@
 // 4. seviye, Kum Yutasın: çölü geç, kuyulardan su iç, fırtınada kayaya sığın, hortumdan kaç, pınarı aç.
 import * as THREE from 'three';
+import { HAFIF } from './telefon.js';
 import { FP, titret, tutus } from './insan.js';
 import { N, HALF, clamp, fbm } from './dunya.js';
 import { karYagan, Izler } from './kar.js';
@@ -95,7 +96,7 @@ export class Col {
   sahne(t) { this.acik = 1; const k = us(0, 1.3, t), y = this.yarik; this.tikac.position.x = this.tik.x + Math.cos(y) * 2.1 * k; this.jet.visible = t > .7; this.jet.scale.setScalar(us(.7, 1.6, t)); this.yesil(us(1.2, 7.5, t)) }
   ciz(dt, saat, mode, J, root, kam, uPx) {
     if (!this.kurulu) return; const { me, gust, W } = this.o, U = this.kum.U, T = clamp(gust.k), ruz = V(1.6 + gust.x * 15 * T, 0, .8 + gust.z * 15 * T); U.uT.value = saat; U.uO.value.x += ruz.x * dt; U.uO.value.z += ruz.z * dt; U.uO.value.y -= .25 * dt; U.uH.value.set(ruz.x, -.3, ruz.z).sub(kam.hiz); U.uPx.value = uPx; U.uAm.value = mode === 'pinar' ? .05 : mix(.16, 1.0, T);
-    this.kuyu.forEach((o, i) => { const B = this.bez[i], p = B.geometry.attributes.position, a = Math.atan2(ruz.x, ruz.z); B.position.copy(B.kok); B.rotation.y = a - Math.PI / 2; for (let q = 0; q < p.count; q++) { const u = (q % 13) / 12; p.setXYZ(q, u * 1.0, .2 - ((q / 13) | 0) * .14 * (1 - u * .4) - u * u * (.36 - .3 * T), .15 * u * Math.sin(saat * (6 + 5 * T) - u * 5 + i)) } p.needsUpdate = true; B.geometry.computeVertexNormals() });
+    this.kuyu.forEach((o, i) => { const B = this.bez[i], p = B.geometry.attributes.position, a = Math.atan2(ruz.x, ruz.z); B.position.copy(B.kok); B.rotation.y = a - Math.PI / 2; if (HAFIF && Math.hypot(o.x - this.o.me.x, o.z - this.o.me.z) > 16 && (saat + i * .2) % 1 > dt * 2) return; for (let q = 0; q < p.count; q++) { const u = (q % 13) / 12; p.setXYZ(q, u * 1.0, .2 - ((q / 13) | 0) * .14 * (1 - u * .4) - u * u * (.36 - .3 * T), .15 * u * Math.sin(saat * (6 + 5 * T) - u * 5 + i)) } p.needsUpdate = true; B.geometry.computeVertexNormals() });
     if (mode === 'tanit' || mode === 'anlat' || mode === 'tas') for (const h of this.hortum) { h.a += h.w * dt; h.x = h.cx + Math.cos(h.a) * h.r; h.z = h.cz + Math.sin(h.a) * h.r } this.hM.forEach((G, i) => { const h = this.hortum[i]; G.visible = !!h && mode !== 'pinar'; if (G.visible) { G.position.set(h.x, W.h(h.x, h.z) - .1, h.z); if (Math.random() < .5 && Math.hypot(h.x - kam.p.x, h.z - kam.p.z) < 30) this.o.puff(V(h.x, W.h(h.x, h.z) + .2, h.z), 2, 2.2, 0xc79a5c, 3, .8) } });
     if (mode !== 'pinar') { const w = this.itme * .22 + (this.itme > 0 ? .02 * Math.sin(saat * 30) : 0); this.tikac.position.set(this.tik.x + Math.cos(this.yarik) * w, this.tik.y + .5, this.tik.z - Math.sin(this.yarik) * w) }
     /* başta her yerin adı üstünde yazar */

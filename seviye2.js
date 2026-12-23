@@ -1,7 +1,8 @@
 // 2. seviye, Uyandır Beni: ananın suyuyla taş olanları uyandır, arkandan çöken dağdan köye in.
 import * as THREE from 'three';
 import { LEN, NB, joints, bones, gait, otur, kar, adimBoyu, tutus } from './insan.js';
-import { Yap } from './ev.js';
+import { Yap, disEv } from './ev.js';
+import { HAFIF } from './telefon.js';
 import { HALF, clamp } from './dunya.js';
 import * as snd from './ses.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), YA = V(0, 1, 0), mix = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -24,7 +25,7 @@ export class Uyandir {
   constructor(o) { this.o = o; this.k = []; this.toz = []; this.g = new THREE.Group(); this.g.visible = false; o.scene.add(this.g); this.kurulu = false }
   var(r) { return this.k.some(k => k.rol === r) }
   hazirla() { if (this.kurulu) return; this.kurulu = true; const { ev } = this.o, g = this.g;
-    this.evler = [0, 1, 2, 3].map(i => { const e = ev.g.clone(true); g.add(e); e.traverse(m => { if (m.isSprite) { m.material = m.material.clone(); m.material.opacity = .22 } }); return e });
+    const dis = HAFIF && disEv(ev); this.evler = [0, 1, 2, 3].map(i => { const e = dis ? dis.clone(true) : ev.g.clone(true); g.add(e); e.traverse(m => { if (m.isSprite) { m.material = m.material.clone(); m.material.opacity = .22 } }); return e });
     /* meydan: ateş, taş halka, oturaklar, çeşme */
     const tas = new THREE.MeshStandardMaterial({ color: 0x8d857a, roughness: .95 }), odun = new THREE.MeshStandardMaterial({ color: 0x4a2e1a, roughness: .9 }), ekle = (G, m, x, y, z, f) => { const e = new THREE.Mesh(G, m); e.position.set(x, y, z); e.castShadow = e.receiveShadow = true; f?.(e); this.md.add(e); return e };
     this.md = new THREE.Group(); g.add(this.md); for (let i = 0; i < 12; i++) { const a = i * .5236; ekle(o_kaya(), tas, Math.cos(a) * .72, .08, Math.sin(a) * .72, e => { e.scale.set(.2, .14, .17); e.rotation.y = i * 1.7 }) }
@@ -118,7 +119,7 @@ export class Uyandir {
     if (this.testi) { const T = this.testi, gor = !!J && ['oyun', 'anlat', 'acilis'].includes(mode) && this.su > 0 && !me.mantle && me.tumble <= 0; T.visible = gor && !(mode === 'anlat' && this.o.soz() < 2); if (gor) { const y = this.dok > .1 ? 1 : 0; this.eg = mix(this.eg || 0, y, 1 - Math.exp(-dt * 6)); me.dok = this.eg; const g = tutus(J, 11), k = g.k.transformDirection(root).setY(0).normalize(); T.position.copy(g.p.applyMatrix4(root)); T.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(YA.clone().cross(k), YA, k)); T.rotateZ(1.4 * this.eg) } }
     this.alev?.forEach((a, i) => { a.scale.set(1 + .14 * Math.sin(saat * 9 + i * 2), 1 + .22 * Math.sin(saat * 12.3 + i * 1.7), 1 + .14 * Math.sin(saat * 8 + i)); a.rotation.y = saat * (1 + i * .4) });
     this.evler?.forEach(e => e.traverse(m => { if (m.isSprite) { m.t = ((m.t ?? Math.random()) + dt * .1) % 1; m.position.y = 5.3 + m.t * 3; m.position.x = -2.45 + m.t * m.t * 1.6; m.scale.setScalar(.35 + m.t * 1.6); m.material.opacity = .34 * Math.sin(Math.min(1, m.t * 1.15) * Math.PI) } }));
-    if (this.su3 && this.g.visible) { const p = this.su3.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z - .05); p.setY(i, .010 * Math.sin(d * 34 - saat * 9) * Math.exp(-d * 2.6) + .002 * Math.sin(x * 9 + saat * 2)) } p.needsUpdate = true; this.su3.geometry.computeVertexNormals() }
+    if (this.su3 && this.g.visible && !(HAFIF && this.cesme && this.cesme.getWorldPosition(V()).distanceTo(me) > 14)) { const p = this.su3.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z - .05); p.setY(i, .010 * Math.sin(d * 34 - saat * 9) * Math.exp(-d * 2.6) + .002 * Math.sin(x * 9 + saat * 2)) } p.needsUpdate = true; this.su3.geometry.computeVertexNormals() }
     for (const s of this.toz) { if (s.t > 3.4) { s.visible = false; s.t = 9; continue } s.t += dt; const a = Math.min(1, s.t / 3.4); /* 1'i aşarsa aşağıdaki kuvvet NaN olur, ekran bir kare kararır */ s.position.x += s.vx * dt; s.position.z += s.vz * dt; s.position.y += (.9 - a * .5) * dt; s.scale.setScalar(s.b * (.45 + a * 1.1)); s.material.opacity = .85 * Math.min(1, s.t * 5) * (1 - a) ** 1.3 * clamp((kam.distanceTo(s.position) - .3 * s.scale.x) / 5) * (this.C ? clamp((Math.hypot(s.position.x - this.C.x, s.position.z - this.C.z) - 13) / 5) : 1) } /* toz köyün içine dolmaz, kameranın burnunda açılmaz */
   }
 }
