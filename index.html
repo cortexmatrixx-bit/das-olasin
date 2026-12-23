@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Daş Olasın</title>
+<meta name="claude:search" content="Daş Olasın is a 3D climbing survival game in Turkish. On a stormy night you climb a mountain made of people who turned to stone; stone creeps up your own body, and when it reaches your heart you freeze in your last pose and become part of the mountain. Dark rainy scene with lightning, glowing hearts and a golden figure at the summit. Also: statue mountain, storm climber.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Sofia+Sans:wght@400;600;800&display=swap">
+<meta name="description" content="Fırtınada zirveye tırman. Kalp toplamazsan taş olur, dağın bir parçası olursun. Tarayıcıda oynanan üç boyutlu tırmanış oyunu.">
+<meta property="og:title" content="Daş Olasın"><meta property="og:description" content="Ana sözü dinlemeyen taş olur. Zirveye çıkabilecek misin?"><meta property="og:type" content="website"><meta property="og:image" content="simge/paylas.jpg">
+<meta name="theme-color" content="#0c1620"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Daş Olasın">
+<link rel="icon" href="simge/192.png"><link rel="apple-touch-icon" href="simge/192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="stil.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Oyun alanı"></canvas>
+
+<section class="ekran" id="menu" hidden>
+  <header>
+    <h1 class="logo"><img src="logo.webp" alt="Daş Olasın" width="900" height="657"></h1>
+    <nav aria-label="Menü"><button id="sevB">Seviyeler</button><button id="bul">Taşımı bul</button><button id="nasil">Nasıl oynanır</button><button id="ayarB">Ayarlar</button></nav>
+  </header>
+  <div class="alt">
+    <form class="kol" id="giris">
+      <p class="slogan">Fırtınada zirveye tırman. Kalp toplamazsan taş olur, dağın bir parçası olursun.</p>
+      <div class="alan"><label for="ad">Taşına yazılacak ad</label><input id="ad" maxlength="14" autocomplete="off" placeholder="Takma adın"></div>
+      <div class="ikili">
+        <div class="alan"><span id="lW">Karakter</span><div class="secim" role="group" aria-labelledby="lW"><button type="button" data-who="w">Kadın</button><button type="button" data-who="m">Erkek</button></div></div>
+      </div>
+      <button class="ana" id="basla">Tırmanmaya başla</button>
+    </form>
+    <div class="dagB">
+      <span class="buyuk" id="mH"></span><span id="mN"></span><span id="skor"></span>
+      <p class="kucuk">Dağ şimdilik yalnızca bu tarayıcıda, örnek taşlarla dolu.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ekran" id="harita" hidden aria-label="Seviyeler">
+  <header><div><h2>Seviyeler</h2><p>Bitirdikçe bir üst basamak açılır. Kalpler puanını yükseltir.</p></div><button id="hGeri">Geri dön</button></header>
+  <ol id="basamak"></ol>
+</section>
+
+<div id="perde"></div>
+<section id="hikaye" hidden aria-label="Hikâye">
+  <div id="sayfa"></div>
+  <button id="gec">Hikâyeyi geç</button>
+</section>
+
+<div id="hud" hidden>
+  <div id="beden"><div role="img" id="bedenR" aria-label="Taşlaşma">
+    <svg viewBox="0 0 60 150"><defs><clipPath id="bk"><path d="M30 4a12 12 0 0 1 12 12c0 6-3 10-6 12v4l12 4c5 2 7 6 7 11l1 34c0 5-7 5-8 0l-3-26v24l-3 60c0 7-10 7-10 0l-2-44-2 44c0 7-10 7-10 0l-3-60V53l-3 26c-1 5-8 5-8 0l1-34c0-5 2-9 7-11l12-4v-4c-3-2-6-6-6-12A12 12 0 0 1 30 4z"/></clipPath><clipPath id="tk"><path id="tasR" d="M0 1l6-4 7 5 6-7 8 5 7-4 8 6 6-6 7 4 5-2v160H0z"/></clipPath></defs>
+      <g clip-path="url(#bk)"><rect width="60" height="150" fill="#ff5a26"/><g clip-path="url(#tk)"><image id="tasD" href="harita/tas.jpg" width="60" height="150" preserveAspectRatio="none"/><image id="buzD" href="harita/buz.jpg" width="60" height="150" preserveAspectRatio="none"/><image id="kumD" href="harita/kum.jpg" width="60" height="150" preserveAspectRatio="none"/></g><path id="tasC" d="M0 1l6-4 7 5 6-7 8 5 7-4 8 6 6-6 7 4 5-2" fill="none" stroke="#1d2226" stroke-width="2.2"/></g><path id="kalpI" d="M30 58c-8-6-10-9-10-13a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 4-2 7-10 13z" fill="#fff3e6"/></svg></div><b id="tasY">Taşlaşma</b>
+  </div>
+  <div id="olcu"><span class="buyuk" id="hH"></span><span id="hZ"></span><span id="hS"></span><span id="hC" hidden></span><div id="can" role="img" aria-label="Can"><b><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 17C3 12 1 9 1 5.500a4.600 4.600 0 0 1 9-1.500 4.600 4.600 0 0 1 9 1.500C19 9 17 12 10 17z"/></svg>Can</b><span><i id="canI"></i></span></div></div>
+  <div id="ipucu" role="status"></div>
+</div>
+<div id="kutla" hidden role="status"><b id="tasE"></b><span></span></div>
+<ul id="tusB" hidden aria-label="Tuşlar"><li><kbd>W A S D</kbd>Yürü</li><li><kbd>Space</kbd>Zıpla, tırman</li><li><kbd>C</kbd>Eğil</li><li><kbd>E</kbd><span data-e>Kalbi al, el öp</span></li><li><kbd>T</kbd><span data-t>Zirveye bak</span></li><li><kbd>V</kbd>Kamera</li><li><kbd>Esc</kbd>Ayarlar</li><li><kbd>H</kbd>Gizle</li></ul>
+<div id="altyazi" hidden role="status"><b>Anan</b><span></span><small></small></div>
+<div id="isaret" hidden><span hidden></span></div>
+<div id="etiket" hidden><b></b><span></span></div>
+<button id="durB" hidden aria-label="Duraklat, ayarlar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+<div id="cubuk" hidden><i></i></div>
+<div id="tuslar" hidden><button data-k="KeyT">Zirve</button><button data-k="KeyC">Eğil</button><button data-k="KeyE">El</button><button data-k="Space" class="b">Zıpla</button></div>
+
+<section class="ekran alta" id="son" hidden>
+  <div><h2 id="sB"></h2><p id="sP"></p><ul id="yildizL" role="group" hidden></ul></div>
+  <form id="sozF"><label for="soz">Son sözün. Taşına yaklaşan okur.</label><div class="yan"><input id="soz" maxlength="42" autocomplete="off" placeholder="Az kalmıştı be"><button>Taşa yaz</button></div><p class="kucuk" id="sozT" role="status"></p></form>
+  <div class="sira"><button class="ana" id="yine">Yeniden doğ</button><button id="tek" hidden>Yeniden tırman</button><button id="kartB">Kartını paylaş</button><button id="sevS">Seviyeler</button><button id="eve">Ana ekran</button></div>
+</section>
+
+<dialog id="ayar">
+  <h2>Ayarlar</h2>
+  <label for="aK">Kamera açısı (oyunda V)</label><select id="aK"></select>
+  <label for="aH">Bakış hassasiyeti</label><input type="range" id="aH" min="0.3" max="2.5" step="0.1">
+  <label for="aS">Ses</label><input type="range" id="aS" min="0" max="1" step="0.05">
+  <label for="aQ">Görüntü kalitesi</label><select id="aQ"><option value="2">Yüksek</option><option value="1">Orta</option><option value="0">Düşük</option></select>
+  <label class="tik"><input type="checkbox" id="aD"> Ekranda su damlaları</label>
+  <label class="tik" id="aTl"><input type="checkbox" id="aT"> Rüzgârdaki teyze konuşsun</label>
+  <div class="sira"><button id="kucuk">Küçük tümsekten başlat</button><button id="buyuk">Örnek dağı geri getir</button></div>
+  <p class="kucuk" id="sil" role="status"></p>
+  <details><summary>Kaynaklar</summary><p class="kucuk">Üç boyutlu çizim: three.js (MIT). Karakterler: Microsoft Rocketbox (MIT), düzenlendi. Hareketler: Microsoft Rocketbox (MIT) ve Quaternius Universal Animation Library (CC0). Ayak sesleri: Fission9, freesound.org/s/521587 ve 521590, Phil25, freesound.org/s/208102 (CC0). Gök gürültüsü: davidhrivnak, freesound.org/s/328391 (CC0), RayTrophi paketinden. Rüzgâr: felix.blume, freesound.org/s/217506 (CC0). Yağmur: alex36917, freesound.org/s/524605 (CC BY), düzenleyen Porrumentzio, kısaltıldı. Ateş: ezwa, soundbible.com/1543 (kamu malı). Yağmur, rüzgâr ve ateş Blanket projesinden. Karda ayak ve buz sesleri: Kenney Impact Sounds (CC0).</p></details>
+  <div class="sira"><button class="ana" id="ayarK">Kapat</button><button id="ayarE" hidden>Bırak, ana ekrana dön</button></div>
+</dialog>
+<dialog id="yardim">
+  <h2>Nasıl oynanır</h2>
+  <dl id="tusL"></dl>
+  <p><b>Taşlaşma (solda):</b> Taş ayaklarından yukarı yavaş yavaş dolar, dursan da yürüsen de. Başının üstüne kadar kaplarsa taş olursun.</p>
+  <p><b>Can (sağda):</b> Hızlı inip düşersen, kaya çarparsa ya da taşa tırmanırsan azalır. Biterse taş olursun. Yavaşlayınca kendi dolar.</p>
+  <p>Dağ kat kat. Kaya duvarına yürüyerek çıkılmaz, her katın geçidi başka yönde. Taş yığınına tutunup üstünden aşabilirsin ama canın azalır.</p>
+  <p>Rüzgâr bastırınca bir taşa yanaş, kendin tutunursun. Eğilirsen daha az sürüklenirsin.</p>
+  <p><b>Göğsü parlayan taşlar</b> senden önce taş olmuş insanlar. Kalbini alırsan canın dolar, taşlaşman geriler. Zirveye varmak için yolda kalp toplaman gerekir. Taş gövdenin yarısına gelirse alevli oklar yolu gösterir.</p>
+  <p>Zirvedeki evde anan bekliyor. İçeri girip elini öpersen lanet kalkar, güneş doğar ve atkın adınla zirveye bağlanır. Öpmeden oyalanırsan evde de taş olursun.</p>
+  <p>2. seviyede dağdan aşağı inersin. Göğsü parlayan taşlara su dökersen uyanır, sana yardım ederler. Suyun 5 kişiye yeter. Dağ arkandan çöker, çökmeden köye var.</p>
+  <p>3. seviyede buz kesersin. Meşalen seni korur ama tipide söner. Kırmızı bezli direklerin dibindeki ocakları yak, başında ısın. Zirvedeki kardeleni alınca kızağa atla, çığ yetişmeden köye in.</p>
+  <p>4. seviyede çöldesin. Durursan kum daha hızlı birikir. Mavi bezli direklerin dibindeki kuyulardan su iç, kumun dökülsün. Fırtınada bir kayanın arkasına sığın, bataktan zıplayarak çık, hortumdan uzak dur.</p>
+  <p>5. seviyede ananı sırtında taşırsın. Lav alttan yükselir, yer yarılmadan önce kızarır. Kızaran yerin üstünde durma, üstünden zıpla.</p>
+  <p>Sonsuz Dağ'da zirveye varınca üstünde yeni bir dağ başlar, her dağda taş daha hızlı yükselir. Taş olana kadar çıktığın metre rekorun olur.</p>
+  <button class="ana" id="yardimK">Anladım</button>
+</dialog>
+<dialog id="kart">
+  <h2>Kartın hazır</h2>
+  <img id="kartR" alt="Taş olmuş halin, çıktığın metre ve Daş oldum, sıra sende yazısı">
+  <div class="sira"><button class="ana" id="kartP">Paylaş</button><button id="kartI">Resmi indir</button><button id="kartK">Kapat</button></div>
+  <p class="kucuk" id="kartT" role="status"></p>
+</dialog>
+<div id="yukle"><h1 class="logo"><img src="logo.webp" alt="Daş Olasın" width="900" height="657"></h1><p id="yT">Fırtına toplanıyor…</p><div id="yB"><i></i></div></div>
+<script type="module" src="oyun.js"></script>
+</body>
+</html>

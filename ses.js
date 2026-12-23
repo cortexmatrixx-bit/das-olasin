@@ -1,0 +1,74 @@
+// Sesler. Gök gürültüsü, yağmur, rüzgâr ve ayak sesleri gerçek kayıt; taşlaşma ve kaya sesleri üretildi.
+let ac, master, sozY, buf = {}, loops = {}, vol = .8, rv;
+const SOZ = 1; // teyzenin fırtınaya göre yüksekliği
+const TEYZE = 8; // ses/teyzeN.mp3 sayısı
+const NAMES = ['yagmur', 'ruzgar', 'gok_crack_tail_a', 'gok_crack_tail_b', 'gok_deep_roll_a', 'gok_deep_roll_b', 'taslasma', 'taslasma_dongu', 'ates', 'kizak', ...['ot', 'tas', 'top', 'kar'].flatMap(k => [0, 1, 2, 3].map(i => 'adim_' + k + i)), 'kalp', 'dagilma', 'kalp_al', 'kaya', 'buz0', 'buz1', 'hikaye', ...Array.from({ length: TEYZE }, (_, i) => 'teyze' + i)], raw = {};
+/* konuşmalar ve türkü oyunun açılışını bekletmez, arkadan iner */
+const EK = ['hik1', 'hik2', 'ana2', 'hik3', 'ana3', 'evlat3w', 'evlat3m', 'hik4', 'ana4', 'evlat4w', 'evlat4m', 'hik5', 'ana5', 'evlat5w', 'evlat5m', 'ana9', 'turku'];
+export async function ekler() { for (const n of EK) if (!raw[n]) try { const r = await fetch(`ses/${n}.mp3`); if (r.ok) { raw[n] = await r.arrayBuffer(); if (ac) await coz(n) } } catch { } }
+const coz = async n => { if (raw[n] && !buf[n]) { const d = raw[n]; raw[n] = true; try { buf[n] = await ac.decodeAudioData(d) } catch { } } };
+export const fetchAll = () => Promise.all(NAMES.map(async n => { try { const r = await fetch(`ses/${n}.mp3`); if (r.ok) raw[n] = await r.arrayBuffer() } catch { } }));
+/* mp3'ün başındaki boşluk duyulmasın diye döngünün ucunu başına karıştır */
+function loopable(b) { const sr = b.sampleRate, cut = Math.floor(sr * .06), f = Math.min(sr * 1.2 | 0, b.length / 4 | 0), n = b.length - 2 * cut - f, o = ac.createBuffer(b.numberOfChannels, n, sr); for (let c = 0; c < b.numberOfChannels; c++) { const s = b.getChannelData(c), d = o.getChannelData(c); for (let i = 0; i < n; i++)d[i] = s[cut + i]; for (let i = 0; i < f; i++) { const t = i / f; d[i] = s[cut + i] * Math.sqrt(t) + s[cut + n + i] * Math.sqrt(1 - t) } } return o }
+let bekle = null; export function start() { return bekle ??= ac ? Promise.resolve() : ac0() }
+async function ac0() {
+  if (ac) { ac.resume?.(); return } try { ac = new (window.AudioContext || window.webkitAudioContext)() } catch { return }
+  master = ac.createGain(); master.gain.value = vol; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; master.connect(cp).connect(ac.destination); sozY = ac.createGain(); sozY.gain.value = vol * SOZ; const sl = ac.createDynamicsCompressor(); sl.threshold.value = -6; sl.ratio.value = 12; sozY.connect(sl).connect(ac.destination); /* söz ayrı yoldan gider, fırtınayla birlikte ezilmez */
+  await Promise.all(Object.keys(raw).map(coz));
+  for (const [n, g] of [['yagmur', .5], ['ruzgar', .35], ['taslasma_dongu', 0], ['ates', 0], ['kizak', 0]]) if (buf[n]) { const s = ac.createBufferSource(), G = ac.createGain(), F = ac.createBiquadFilter(); s.buffer = loopable(buf[n]); s.loop = true; F.type = 'lowpass'; F.frequency.value = 9000; G.gain.value = g; s.connect(F).connect(G).connect(master); s.start(); loops[n] = { G, F, s } }
+}
+export function setVol(v) { vol = v; if (master) { master.gain.setTargetAtTime(v, ac.currentTime, .05); sozY.gain.setTargetAtTime(v * SOZ, ac.currentTime, .05) } }
+export function play(n, g = 1, rate = 1, delay = 0, lp = 0, pan = 0) { if (!ac || !buf[n]) return; const s = ac.createBufferSource(), G = ac.createGain(); if (n === 'hikaye') { uzun = s; s.G = G } s.buffer = buf[n]; s.playbackRate.value = rate; G.gain.value = g; let o = s; if (lp) { const F = ac.createBiquadFilter(); F.type = 'lowpass'; F.frequency.value = lp; o = o.connect(F) } if (pan && ac.createStereoPanner) { const P = ac.createStereoPanner(); P.pan.value = Math.max(-1, Math.min(1, pan)); o = o.connect(P) } o.connect(G).connect(master); s.start(ac.currentTime + delay); return s }
+/* taşın içinde atan kalp: aynı kayıt, küçük hoparlörde de duyulsun diye üst tınılar eklenir; oyuncunun kendi kalbinden ince */
+let yurekEgri = null;
+export function yurekKur(c, b, cikis, g, lp, pan, t) {
+  yurekEgri ??= Float32Array.from({ length: 1024 }, (_, i) => { const x = i / 511.5 - 1; return Math.tanh(4 * x + .6) - Math.tanh(.6) }); const s = c.createBufferSource(), w = c.createWaveShaper(), F = c.createBiquadFilter(), P = c.createStereoPanner(), G = c.createGain();
+  s.buffer = b; s.playbackRate.value = 1.5; w.curve = yurekEgri; F.type = 'lowpass'; F.frequency.value = lp; P.pan.value = Math.max(-1, Math.min(1, pan)); G.gain.value = g * .8; s.connect(w).connect(F).connect(P).connect(G).connect(cikis); s.start(t);
+}
+export function yurek(g, lp, pan) { if (ac && buf.kalp) yurekKur(ac, buf.kalp, master, g, lp, pan, ac.currentTime) }
+/* ananın konuşması: söz yolundan çalar, alt yazı bu saate bakar. bas: kaydın neresinden başlayacağı */
+let an = null;
+export function anlat(n, bas = 0) { anlatKes(.05); if (!ac || !buf[n] || bas >= buf[n].duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf[n]; G.gain.value = 1.3; s.connect(G).connect(sozY); s.start(0, bas); an = { s, G, t0: ac.currentTime - bas }; return true }
+/* finalin türküsü */
+let tu = null; export function turku(bas = 0) { turkuKes(.05); if (!ac || !buf.turku || bas >= buf.turku.duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf.turku; G.gain.value = 1.1; s.connect(G).connect(sozY); s.start(0, bas); tu = { s, G, t0: ac.currentTime - bas }; return true }
+export const turkuAn = () => tu && ac.state === 'running' ? ac.currentTime - tu.t0 : -1;
+export function turkuKes(sn = .8) { if (!tu) return; const a = tu, t = ac.currentTime; tu = null; a.G.gain.setValueAtTime(a.G.gain.value, t); a.G.gain.linearRampToValueAtTime(0, t + sn); a.s.stop(t + sn + .05) }
+export const kayitBoyu = n => buf[n]?.duration || 0;
+export const anlatAn = () => an && ac.state === 'running' ? ac.currentTime - an.t0 : -1;
+export function anlatKes(sn = .25) { if (!an) return; const a = an, t = ac.currentTime; an = null; a.G.gain.setValueAtTime(a.G.gain.value, t); a.G.gain.linearRampToValueAtTime(0, t + sn); a.s.stop(t + sn + .05) }
+export function level(n, g, f) { const l = loops[n]; if (!l) return; l.G.gain.setTargetAtTime(g, ac.currentTime, .15); if (f) l.F.frequency.setTargetAtTime(f, ac.currentTime, .15) }
+export function thunder(dist, pan) { const near = dist < 1, k = near ? ['gok_crack_tail_a', 'gok_crack_tail_b'] : ['gok_deep_roll_a', 'gok_deep_roll_b']; play(k[Math.random() * 2 | 0], near ? 1.5 : 1.1 - .15 * dist, .92 + Math.random() * .14, .15 + dist * 1.1, 0, pan * .5) }
+
+/* Teyze: rüzgârda uzaktan gelir, soldan sağa geçer ve uzaklaşır; taş olunca yakından söyler */
+export const kayit = []; let tz = null; const TZ = () => Object.keys(buf).filter(k => k.startsWith('teyze')).sort();
+export const teyzeSayi = () => TZ().length;
+export function teyzeSus() { if (tz && ac) { tz.G.gain.cancelScheduledValues(ac.currentTime); tz.G.gain.setTargetAtTime(0, ac.currentTime, .08); try { tz.s.stop(ac.currentTime + .4) } catch { } tz = null } }
+/* Dosyalar temizdir, pus burada eklenir: uzun yankı, dalgalanan ses yüksekliği ve perdesi, sesin arkasından esen uğultu.
+   Efekti değiştirmek için yalnız PUS sayılarıyla oyna. */
+export const PUS = { ruzgar: { kuru: .62, yanki: .95, tiz: 2900, bas: 230, ugultu: .34, perde: 22 }, yakin: { kuru: .85, yanki: .62, tiz: 3900, bas: 180, ugultu: .22, perde: 12 } };
+let IR = null, GUR = null; function yankiYap(c) { const n = c.sampleRate * 2.6 | 0, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let y = 0; for (let i = 0; i < n; i++) { const t = i / n, a = .5 - .42 * t; y += ((Math.random() * 2 - 1) - y) * a; d[i] = y * Math.min(1, i / (c.sampleRate * .035)) * (1 - t) ** 2.6 } } return b }
+function gurultu(c) { const n = c.sampleRate * 3 | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++)d[i] = Math.random() * 2 - 1; return b }
+/* Her cümlenin kendi hali: hız/incelik başı ve sonu, titreme hızı, titreme derinliği, tırmalama, tizlik */
+export const HAL = [
+  { ad: 'ağlayan', h: [.94, .84], tt: 5.2, td: 55, cizik: 0, tiz: .9 }, { ad: 'tıslayan lanet', h: [.86, .82], tt: 1.2, td: 10, cizik: .35, tiz: 1.25 },
+  { ad: 'sızlanan', h: [1.1, 1.0], tt: 4.4, td: 38, cizik: 0, tiz: 1 }, { ad: 'öfkeli', h: [1.0, 1.06], tt: 1, td: 8, cizik: .8, tiz: 1.35 },
+  { ad: 'kıkırdayan', h: [1.17, 1.24], tt: 7.5, td: 48, cizik: 0, tiz: 1.1 }, { ad: 'azarlayan', h: [1.2, 1.13], tt: 1, td: 6, cizik: .3, tiz: 1.3 },
+  { ad: 'dalga geçen', h: [.97, 1.2], tt: 2.6, td: 30, cizik: 0, tiz: 1.05 }, { ad: 'şaşıran', h: [1.22, .92], tt: 6, td: 28, cizik: 0, tiz: 1.1 }];
+const cizikYap = k => { const n = 1024, a = new Float32Array(n), g = 1 + k * 9; for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; a[i] = Math.tanh(x * g) / Math.tanh(g) * (1 - .35 * k) } return a };
+export function teyzeKur(c, b, cikis, yakin, t, yon, hal = { h: [1, 1], tt: 3.1, td: 0, cizik: 0, tiz: 1 }) {
+  const oyna = Math.random() * .06 + .97, h0 = hal.h[0] * oyna, h1 = hal.h[1] * oyna, p0 = yakin ? PUS.yakin : PUS.ruzgar, p = { ...p0, tiz: p0.tiz * hal.tiz }, n = b.duration * 2 / (h0 + h1), ws = c.createWaveShaper(), y = yon < 0 ? -1 : 1, s = c.createBufferSource(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), tr = c.createGain(), kuru = c.createGain(), cv = c.createConvolver(), ya = c.createGain(), G = c.createGain(), P = c.createStereoPanner(), o1 = c.createOscillator(), g1 = c.createGain(), o2 = c.createOscillator(), g2 = c.createGain(), u = c.createBufferSource(), bp = c.createBiquadFilter(), ug = c.createGain(), son = t + n + 2.4;
+  s.buffer = b; hp.type = 'highpass'; hp.frequency.value = p.bas; lp.type = 'lowpass'; lp.Q.value = .4; cv.buffer = IR ??= yankiYap(c);
+  if (yakin) lp.frequency.value = p.tiz; else { lp.frequency.setValueAtTime(p.tiz * .5, t); lp.frequency.linearRampToValueAtTime(p.tiz, t + n * .35); lp.frequency.setValueAtTime(p.tiz, t + n * .6); lp.frequency.linearRampToValueAtTime(p.tiz * .45, t + n) }
+  o1.frequency.value = 3.1; g1.gain.value = .13; o1.connect(g1).connect(tr.gain); tr.gain.value = .87; o2.frequency.value = hal.td ? hal.tt : .8; g2.gain.value = Math.max(p.perde, hal.td); s.playbackRate.setValueAtTime(h0, t); s.playbackRate.linearRampToValueAtTime(h1, t + n); if (hal.cizik) ws.curve = cizikYap(hal.cizik); o2.connect(g2).connect(s.detune); /* rüzgârda sallanan ses */
+  kuru.gain.value = p.kuru; ya.gain.value = p.yanki; if (yakin) G.gain.value = 1.1; else { G.gain.setValueAtTime(.3, t); G.gain.linearRampToValueAtTime(1, t + n * .35); G.gain.setValueAtTime(1, t + n * .65); G.gain.linearRampToValueAtTime(.35, t + n); G.gain.linearRampToValueAtTime(.05, son) }
+  P.pan.setValueAtTime(yakin ? -.15 * y : -.75 * y, t); P.pan.linearRampToValueAtTime(yakin ? .15 * y : .75 * y, son);
+  u.buffer = GUR ??= gurultu(c); u.loop = true; bp.type = 'bandpass'; bp.Q.value = 5; bp.frequency.setValueAtTime(320, t - .6); bp.frequency.linearRampToValueAtTime(720, t + n * .5); bp.frequency.linearRampToValueAtTime(280, son); ug.gain.setValueAtTime(0, t - .6); ug.gain.linearRampToValueAtTime(p.ugultu, t + .3); ug.gain.linearRampToValueAtTime(p.ugultu * .7, t + n); ug.gain.linearRampToValueAtTime(0, son);
+  s.connect(hp).connect(ws).connect(lp).connect(tr); tr.connect(kuru).connect(G); tr.connect(cv).connect(ya).connect(G); u.connect(bp).connect(ug).connect(G); G.connect(P).connect(cikis);
+  s.start(t); u.start(Math.max(0, t - .6)); o1.start(t); o2.start(t); for (const q of [u, o1, o2]) q.stop(son); return { G, P, s, u, son: n + 2.4 };
+}
+export function teyze(i, yakin, gec, yon) { const b = buf[TZ()[i]]; if (!ac || !b) return 0; ac.state === 'suspended' && ac.resume(); const g = Math.max(.65, gec), o = teyzeKur(ac, b, sozY, yakin, ac.currentTime + g, yon, HAL[i]); tz = o; kayit.push([+(ac.currentTime + g).toFixed(1), +o.son.toFixed(1), i]); setTimeout(() => { o.P.disconnect(); if (tz === o) tz = null }, (g + o.son + .3) * 1000); return o.son }
+export const sure = n => buf[n]?.duration || 0, hazir = () => bekle;
+let uzun = null; export function kes(sn = .3) { const u = uzun; uzun = null; if (u) { const t = ac.currentTime; u.G.gain.setValueAtTime(u.G.gain.value, t); u.G.gain.linearRampToValueAtTime(0, t + sn); u.stop(t + sn + .05) } }
+
+/* duraklatınca bütün sesler olduğu yerde bekler */
+export function dondur(v) { if (!ac) return; try { if (v) { if (ac.state === 'running') ac.suspend() } else if (ac.state !== 'running' && ac.state !== 'closed') ac.resume() } catch { } }
