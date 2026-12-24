@@ -112,3 +112,9 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 #cark b{font:400 clamp(34px,7vmin,76px)/1.1 "Dela Gothic One",Impact,sans-serif;color:var(--altin);min-height:1.1em}#cark span{font-size:clamp(18px,2.4vmin,26px);min-height:1.4em}
 @media(max-width:640px){#oIc{grid-template-rows:none}.oSol,#oDag,#oL{grid-area:auto}#oL{grid-template-columns:1fr}#oDag{order:1}#oL{order:2}}
 @media(max-height:480px) and (orientation:landscape){#oIc{row-gap:10px}#oDag{gap:6px}#oDag legend{margin-bottom:2px}.dagK{aspect-ratio:auto;height:46px}.dagK span{padding:8px 6px 3px;font-size:14px}.dagK em{display:none}#cark{gap:6px}}
+
+/* tam ekran düğmesi (oyunda, duraklatın altında) ve yan çevir uyarısı */
+#tamB{position:fixed;left:calc(max(18px,env(safe-area-inset-left)) + 84px);top:calc(max(16px,env(safe-area-inset-top)) + 56px);width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:#05090e73;border:2px solid #ffffff4d}#tamB .kp,#tamB.acik .ac{display:none}#tamB.acik .kp{display:inline}
+#cevir{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:16px;padding:28px;text-align:center;background:#0c1620;touch-action:none}#cevir h2,#cevir p{margin:0}#cevir p{max-width:30ch;font-size:18px;line-height:1.45}#cevir .tlf{transform-origin:60px 56px;animation:cevir 2.6s ease-in-out infinite}@keyframes cevir{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}@media(prefers-reduced-motion:reduce){#cevir .tlf{animation:none;transform:rotate(-90deg)}}
+#tamD{max-width:min(480px,92vw)}
+#basamak .s1 .alt2{flex-wrap:wrap}.kads{display:flex;align-items:center;gap:6px;font-size:14px}.kads i{flex:none;font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:4px;background:#05090eb3;border:1px solid #ffffff66}.kads i[data-kad=""]{opacity:.45}.kads i:not([data-kad=""]):hover{background:var(--kor);color:#220700}

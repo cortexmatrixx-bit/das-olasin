@@ -83,6 +83,7 @@
 <div id="isaret" hidden><span hidden></span></div>
 <div id="etiket" hidden><b></b><span></span></div>
 <button id="durB" hidden aria-label="Duraklat, ayarlar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+<button id="tamB" hidden aria-label="Tam ekran"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="ac" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="kp" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
 <div id="cubuk" hidden><i></i></div>
 <div id="tuslar" hidden><button data-k="KeyT">Zirve</button><button data-k="KeyC">Eğil</button><button data-k="KeyE">El</button><button data-k="Space" class="b">Zıpla</button></div>
 
@@ -103,12 +104,18 @@
   <div class="sira"><button class="ana" id="ayarK">Kapat</button><button type="button" id="tamA" hidden>Tam ekran</button><button id="ayarE" hidden>Bırak, ana ekrana dön</button></div>
   <details class="lisans"><summary>Lisanslar</summary><p>Yağmur sesi: alex36917, freesound.org/s/524605, düzenleyen Porrumentzio, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, kısaltıldı.</p><p>three.js, © 2010-2024 three.js authors. Microsoft Rocketbox, © 2020 Microsoft, düzenlendi. İkisi de MIT:</p><p lang="en">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p><p>Yazı tipleri: Dela Gothic One, Sofia Sans (SIL Open Font License 1.1).</p></details>
 </dialog>
+<dialog id="tamD">
+  <h2>iPhone'da tam ekran</h2>
+  <p>iPhone tarayıcısı sitelere tam ekran izni vermiyor. Şöyle tam ekran oynarsın: tarayıcıda Paylaş tuşuna bas, “Ana Ekrana Ekle” de, sonra oyunu ana ekrandaki simgesinden aç.</p>
+  <button class="ana" id="tamDK">Anladım</button>
+</dialog>
 <dialog id="yardim">
   <h2>Nasıl oynanır</h2>
   <dl id="tusL"></dl>
   <p><b>Taşlaşma (solda):</b> Taş ayaklarından yukarı yavaş yavaş dolar, dursan da yürüsen de. Başının üstüne kadar kaplarsa taş olursun.</p>
   <p><b>Can (sağda):</b> Hızlı inip düşersen, kaya çarparsa ya da taşa tırmanırsan azalır. Biterse taş olursun. Yavaşlayınca kendi dolar.</p>
   <p>Dağ kat kat. Kaya duvarına yürüyerek çıkılmaz, her katın geçidi başka yönde. Taş yığınına tutunup üstünden aşabilirsin ama canın azalır.</p>
+  <p>1. seviye üç kademe. 1. kademede dağ küçük, yerdeki ışıklar yolu gösterir. 2. kademede rüzgâr ve düşen kayalar başlar. 3. kademe asıl dağ, anan onun zirvesinde.</p>
   <p>Rüzgâr bastırınca bir taşa yanaş, kendin tutunursun. Eğilirsen daha az sürüklenirsin.</p>
   <p><b>Göğsü parlayan taşlar</b> senden önce taş olmuş insanlar. Kalbini alırsan canın dolar, taşlaşman geriler. Zirveye varmak için yolda kalp toplaman gerekir. Yolu bulamazsan fenerin çıkış yoluna döner, birkaç taşın başında alevli ok yanar.</p>
   <p>Zirvedeki evde anan bekliyor. İçeri girip elini öpersen lanet kalkar, güneş doğar ve atkın adınla zirveye bağlanır. Öpmeden oyalanırsan evde de taş olursun.</p>
@@ -126,6 +133,12 @@
   <div class="sira"><button class="ana" id="kartP">Paylaş</button><button id="kartI">Resmi indir</button><button id="kartK">Kapat</button></div>
   <p class="kucuk" id="kartT" role="status"></p>
 </dialog>
+<div id="cevir" hidden role="alertdialog" aria-labelledby="cevB">
+  <svg viewBox="0 0 120 120" width="132" height="132" aria-hidden="true"><g class="tlf"><rect x="38" y="16" width="44" height="80" rx="7" fill="#14212d" stroke="#ffd27a" stroke-width="4"/><path d="M54 87h12" stroke="#ffd27a" stroke-width="4" stroke-linecap="round"/></g></svg>
+  <h2 id="cevB">Telefonu yan çevir</h2>
+  <p>Oyun yan ekranda oynanıyor. Dönmüyorsa telefonun döndürme kilidini kapat.</p>
+  <button class="ana" id="tamC" hidden>Tam ekran aç</button>
+</div>
 <div id="yukle"><h1 class="logo"><img src="logo.webp" alt="Daş Olasın" width="900" height="657"></h1><p id="yT">Fırtına toplanıyor…</p><div id="yB"><i></i></div></div>
 <script type="module" src="oyun.js"></script>
 </body>
