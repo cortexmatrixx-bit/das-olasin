@@ -1,5 +1,4 @@
 // Seviyeler: harita, yıldızlar, kayıt. İlerleme şimdilik tarayıcıda durur (cfg.sev).
-import { SONK, siraki, acikK } from './kademe.js';
 const $ = id => document.getElementById(id);
 export const SEV = [
   { ad: 'Daş Olasın', yazi: 'Fırtınada zirveye çık, ananın elini öp.', acik: 1, hedef: ['Zirveye var', '8 kalp topla', '3 dakika 30 saniyede çık'] },
@@ -22,6 +21,6 @@ export function yildizlar(el, n, y) { el.innerHTML = SEV[n - 1].hedef.map((h, i)
 export function haritaCiz(cfg, sec) {
   $('basamak').replaceChildren(...SEV.map((s, i) => {
     const n = i + 1, ac = acikMi(cfg, n), e = cfg.sev?.[n], li = document.createElement('li'), b = document.createElement('button'); li.className = 's' + n + (ac ? '' : ' kilit') + (ac && !(s.son ? cfg.sonsuz : e) ? ' yeni' : ''); b.disabled = !ac;
-    b.innerHTML = `<i class="res"></i><span class="no">${s.son ? '∞' : n}</span><b>${s.ad}</b><span class="yz">${s.yazi}</span><span class="alt2">${ac && s.son ? cfg.sonsuz ? `<span>Rekor ${Math.round(cfg.sonsuz.m).toLocaleString('tr-TR')} m</span><span>${cfg.sonsuz.tur}. dağa vardın</span>` : '<span>Oyna</span>' : ac ? `${n === 1 ? `<span class="kads">Kademe${Array.from({ length: SONK }, (_, k) => `<i data-kad="${acikK(cfg, k + 1) ? k + 1 : ''}">${k + 1}</i>`).join('')}</span>` : ''}<span class="yy" aria-label="${(e?.y || []).filter(Boolean).length} yıldız">${[0, 1, 2].map(k => yildiz(e?.y[k])).join('')}</span>${e ? `<span>${e.puan.toLocaleString('tr-TR')} puan</span>`  : n === 1 ? `<span>${siraki(cfg)}. kademe</span>` : '<span>Oyna</span>'}` : `<span>${s.acik ? `${n - 1}. seviyeyi bitir, açılsın` : 'Yakında'}</span>`}</span>`; b.onclick = e => { const k = e.target.closest('[data-kad]'); if (k && !k.dataset.kad) return; sec(n, k ? +k.dataset.kad : 0) }; /* 1. bölümde kademe seçilebilir */ li.append(b); return li
+    b.innerHTML = `<i class="res"></i><span class="no">${s.son ? '∞' : n}</span><b>${s.ad}</b><span class="yz">${s.yazi}</span><span class="alt2">${ac && s.son ? cfg.sonsuz ? `<span>Rekor ${Math.round(cfg.sonsuz.m).toLocaleString('tr-TR')} m</span><span>${cfg.sonsuz.tur}. dağa vardın</span>` : '<span>Oyna</span>' : ac ? `<span class="yy" aria-label="${(e?.y || []).filter(Boolean).length} yıldız">${[0, 1, 2].map(k => yildiz(e?.y[k])).join('')}</span>${e ? `<span>${e.puan.toLocaleString('tr-TR')} puan</span>` : '<span>Oyna</span>'}` : `<span>${s.acik ? `${n - 1}. seviyeyi bitir, açılsın` : 'Yakında'}</span>`}</span>`; b.onclick = () => sec(n); li.append(b); return li
   }));
 }
