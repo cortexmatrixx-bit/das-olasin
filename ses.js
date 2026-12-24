@@ -1,8 +1,8 @@
-// Sesler. Gök gürültüsü, yağmur, rüzgâr ve ayak sesleri gerçek kayıt; kaya düşmesi ve çarpması da dağda kaydedilmiş gerçek taşlar (kaya0-4, vurus0-5); taşlaşma sesi üretildi.
+// Sesler. Gök gürültüsü, yağmur, rüzgâr ve ayak sesleri gerçek kayıt; kaya düşmesi ve çarpması da dağda kaydedilmiş gerçek taşlar (kaya0-4, vurus0-5); kum canavarının sesi yaratık, viyolonsel ve kayan taş kayıtlarından kuruldu (canavar_*); taşlaşma sesi üretildi.
 let ac, master, sozY, buf = {}, loops = {}, vol = .8, rv;
 const SOZ = 1; // teyzenin fırtınaya göre yüksekliği
 const TEYZE = 8; // ses/teyzeN.mp3 sayısı
-const NAMES = ['yagmur', 'ruzgar', 'gok_crack_tail_a', 'gok_crack_tail_b', 'gok_deep_roll_a', 'gok_deep_roll_b', 'taslasma', 'taslasma_dongu', 'ates', 'kizak', ...['ot', 'tas', 'top', 'kar'].flatMap(k => [0, 1, 2, 3].map(i => 'adim_' + k + i)), 'kalp', 'dagilma', 'kalp_al', ...[0, 1, 2, 3, 4].map(i => 'kaya' + i), ...[0, 1, 2, 3, 4, 5].map(i => 'vurus' + i), 'buz0', 'buz1', 'hikaye', ...Array.from({ length: TEYZE }, (_, i) => 'teyze' + i)], raw = {};
+const NAMES = ['yagmur', 'ruzgar', 'gok_crack_tail_a', 'gok_crack_tail_b', 'gok_deep_roll_a', 'gok_deep_roll_b', 'taslasma', 'taslasma_dongu', 'ates', 'kizak', ...['ot', 'tas', 'top', 'kar'].flatMap(k => [0, 1, 2, 3].map(i => 'adim_' + k + i)), 'kalp', 'dagilma', 'kalp_al', 'canavar_yer', 'canavar_cik', 'canavar_kukre', 'canavar_firlat', 'canavar_bos', ...[0, 1, 2, 3, 4].map(i => 'kaya' + i), ...[0, 1, 2, 3, 4, 5].map(i => 'vurus' + i), 'buz0', 'buz1', 'hikaye', ...Array.from({ length: TEYZE }, (_, i) => 'teyze' + i)], raw = {};
 /* konuşmalar ve türkü oyunun açılışını bekletmez, arkadan iner */
 const EK = ['hik1', 'hik2', 'ana2', 'hik3', 'ana3', 'evlat3w', 'evlat3m', 'hik4', 'ana4', 'evlat4w', 'evlat4m', 'hik5', 'ana5', 'evlat5w', 'evlat5m', 'ana9', 'turku'];
 export async function ekler() { for (const n of EK) if (!raw[n]) try { const r = await fetch(`ses/${n}.mp3`); if (r.ok) { raw[n] = await r.arrayBuffer(); if (ac) await coz(n) } } catch { } }
@@ -15,7 +15,7 @@ async function ac0() {
   if (ac) { ac.resume?.(); return } try { ac = new (window.AudioContext || window.webkitAudioContext)() } catch { return }
   master = ac.createGain(); master.gain.value = vol; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; master.connect(cp).connect(ac.destination); sozY = ac.createGain(); sozY.gain.value = vol * SOZ; const sl = ac.createDynamicsCompressor(); sl.threshold.value = -6; sl.ratio.value = 12; sozY.connect(sl).connect(ac.destination); /* söz ayrı yoldan gider, fırtınayla birlikte ezilmez */
   yanki(ac); GUR ??= gurultu(ac); await Promise.all(Object.keys(raw).map(coz));
-  for (const [n, g] of [['yagmur', .5], ['ruzgar', .35], ['taslasma_dongu', 0], ['ates', 0], ['kizak', 0]]) if (buf[n]) { const s = ac.createBufferSource(), G = ac.createGain(), F = ac.createBiquadFilter(); s.buffer = loopable(buf[n]); s.loop = true; F.type = 'lowpass'; F.frequency.value = 9000; G.gain.value = g; s.connect(F).connect(G).connect(master); s.start(); loops[n] = { G, F, s } }
+  for (const [n, g] of [['yagmur', .5], ['ruzgar', .35], ['taslasma_dongu', 0], ['ates', 0], ['kizak', 0], ['canavar_yer', 0]]) if (buf[n]) { const s = ac.createBufferSource(), G = ac.createGain(), F = ac.createBiquadFilter(); s.buffer = loopable(buf[n]); s.loop = true; F.type = 'lowpass'; F.frequency.value = 9000; G.gain.value = g; s.connect(F).connect(G).connect(master); s.start(); loops[n] = { G, F, s } }
 }
 export function setVol(v) { vol = v; if (master) { master.gain.setTargetAtTime(v, ac.currentTime, .05); sozY.gain.setTargetAtTime(v * SOZ, ac.currentTime, .05) } }
 /* 'kaya' (yuvarlanıp düşme) ve 'vurus' (tek çarpma) her seferinde başka bir kayıt çalar, üst üste aynısı gelmez */
