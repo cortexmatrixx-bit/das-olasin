@@ -44,28 +44,32 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 @media(prefers-reduced-motion:reduce){#beden.uyari{animation:none}}
 
 /* çizgi roman sayfası */
-.acik.bekler:not(.iki) .balon{animation:none!important;opacity:0!important}
-#hikaye{position:fixed;inset:0;background:#0a0709;display:grid;place-items:center}
-#sayfa{align-self:start;width:min(100vw,154vh);height:min(calc(100dvh - 50px),72vw);padding:clamp(8px,1.4vw,22px);display:grid;gap:clamp(6px,.9vw,14px);grid-template-columns:repeat(12,1fr);grid-template-rows:1.08fr 1fr}
-.kare{margin:0;position:relative;overflow:hidden;border:clamp(3px,.35vw,6px) solid #f6ecd6;opacity:0;transform:scale(1.14) rotate(1.2deg)}.kare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.kare.acik{opacity:1;transform:none;transition:opacity .16s,transform .34s cubic-bezier(.2,1.5,.4,1)}.kare.acik img{animation:yaklas 6s ease-out both}@keyframes yaklas{from{transform:scale(1.02)}to{transform:scale(1.13)}}
-.k1{grid-column:span 7}.k2{grid-column:span 5}.k3{grid-column:span 3}.k4{grid-column:span 5}.k5{grid-column:span 4}.k2.acik{animation:sars .5s 1.4s}@keyframes sars{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(4px,3px)}}
-.kare figcaption{position:absolute;left:0;bottom:0;background:#f6ecd6;color:#1a0f12;font-weight:800;font-size:clamp(15px,1.55vw,25px);line-height:1.2;padding:.45em .7em;max-width:94%}.k2 figcaption{bottom:auto;top:0}
-.balon{position:absolute;background:#fffdf6;color:#1a0f12;font-weight:800;font-size:clamp(15px,1.6vw,26px);line-height:1.15;padding:.6em .9em;border:3px solid #1a0f12;border-radius:1.5em;opacity:0}.balon.sol{left:34%;top:6%}.balon.sol:after{content:"";position:absolute;left:12%;bottom:-17px;border:9px solid transparent;border-top-color:#1a0f12;border-left-color:#1a0f12}
-.balon.lanet{left:50%;bottom:7%;background:none;border:0;padding:0;color:#ffd84a;font:400 clamp(24px,min(3.1vw,5.1vh),56px)/1 "Dela Gothic One",Impact,sans-serif;white-space:nowrap;translate:-50% 0;-webkit-text-stroke:.14em #1a0f12;paint-order:stroke fill;rotate:-5deg}
-.acik .balon{opacity:1;animation:balon .3s var(--b,.45s) both cubic-bezier(.2,1.7,.4,1)}@keyframes balon{from{opacity:0;transform:scale(.3)}}
-#gec{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));background:none}
+#hikaye{position:fixed;inset:0;background:#0a0709;display:grid;place-items:center;cursor:pointer}
+#sayfa{--b:min(100vw,161dvh);width:var(--b);height:calc(var(--b)/1.61);padding:clamp(5px,.9vw,14px);display:grid;gap:clamp(5px,.8vw,12px);grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+#sayfa.s0,#sayfa.s3,#sayfa.s4{grid-template-rows:minmax(0,1fr)}
+.kare{margin:0;position:relative;overflow:hidden;border:clamp(3px,.35vw,6px) solid #f6ecd6;opacity:0;transform:scale(1.08) rotate(.8deg);container-type:size;line-height:1.2;color:#1a0f12;font-weight:800}.kare{--y:2.7cqw}.kare>*{font-size:var(--y)}
+.kare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.kare.acik{opacity:1;transform:none;transition:opacity .16s,transform .34s cubic-bezier(.2,1.5,.4,1)}.k0.acik img{animation:yaklas 15s ease-out both}@keyframes yaklas{from{transform:scale(1)}to{transform:scale(1.07)}}
+.k0,.k7,.k8,.k9{grid-column:span 12}.k1,.k4,.k5{grid-column:span 7}.k2,.k3,.k6{grid-column:span 5}.k2,.k3,.k6{--y:3.7cqw}.k0,.k8,.k9{--y:2.1cqw}
+.kare.sars{animation:sars .5s}@keyframes sars{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(4px,3px)}}
+.kare figcaption{position:absolute;left:0;bottom:0;background:#f6ecd6;padding:.45em .75em;max-width:88%;text-wrap:balance}.k0 figcaption{max-width:74%}.k9 figcaption{bottom:auto;top:0}
+.balon{position:absolute;margin:0;background:#fffdf6;padding:.6em .9em;border:max(2px,.22cqw) solid #1a0f12;border-radius:1.5em;animation:balon .3s both cubic-bezier(.2,1.7,.4,1)}.balon span{animation:belir .25s both}.balon span+span{display:block;margin-top:.3em}
+.balon:after{content:"";position:absolute;border:.42em solid transparent}@keyframes balon{from{opacity:0;transform:scale(.3)}}@keyframes belir{from{opacity:0}}
+.k1 .balon{left:32%;top:5%;max-width:36%}.k1 .balon:after{left:-.8em;top:55%;border-right-color:#1a0f12}.k2 .balon{left:3%;top:4%;max-width:40%}.k2 .balon:after{right:-.8em;top:62%;border-left-color:#1a0f12}.k3 .balon{left:3%;top:4%;max-width:43%}.k3 .balon:after{right:-.8em;top:62%;border-left-color:#1a0f12}.k4 .balon{left:3%;top:5%;max-width:31%}.k4 .balon:after{right:-.8em;top:55%;border-left-color:#1a0f12}
+.lanet{position:absolute;left:50%;bottom:6%;color:#ffd84a;font:400 7cqw/1 "Dela Gothic One",Impact,sans-serif;white-space:nowrap;translate:-50% 0;-webkit-text-stroke:.14em #1a0f12;paint-order:stroke fill;rotate:-5deg;animation:balon .3s both cubic-bezier(.2,1.7,.4,1)}.k8 .lanet{left:29%;bottom:auto;top:4.5%;font-size:8cqw}
+@font-face{font-family:Caveat;src:url(lib/yazi/caveat.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0-FF,U+131,U+2000-206F}@font-face{font-family:Caveat;src:url(lib/yazi/caveat-ext.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+100-130,U+132-2BA}
+.mektup{position:absolute;left:43.2%;top:4.6cqw;width:46.5%;margin:0;font:600 2.65cqw/3.225cqw Caveat,cursive;color:#2a1a3a;rotate:-1.15deg;transform-origin:0 0}.mektup span{animation:belir .5s both}.mektup span:first-child{display:block}
+.nur{position:absolute;width:22%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:radial-gradient(circle,#ffd86b 0,#ffb52e66 35%,#ffb52e00 68%);mix-blend-mode:screen;animation:nur 1.15s infinite both}.n1{left:15.6%;top:84%}.n2{left:86.3%;top:85%}@keyframes nur{0%,60%,to{opacity:.25;transform:scale(.8)}12%{opacity:.95;transform:scale(1.15)}24%{opacity:.45;transform:scale(.92)}36%{opacity:.8;transform:scale(1.08)}}
+/* alçak ekranda (telefon) her kare tek başına, ekranı doldurarak görünür */
+@media(max-height:600px){#sayfa:not(#x){display:grid;width:100vw;height:100dvh;padding:0;gap:0;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center}.kare{--o:1.645;grid-area:1/1;width:min(100vw,calc(100dvh*var(--o)));aspect-ratio:var(--o);--y:max(2.9cqw,16px)}.k1,.k4,.k5{--o:1.88}.k2,.k3,.k6{--o:1.385;--y:max(3.7cqw,16px)}.k7{--o:3.214}.kare:not(.son){visibility:hidden;opacity:0}}
+#gec{position:absolute;z-index:2;right:max(20px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));background:#0a0709b3;border-radius:99px;padding:.45em 1.1em;min-height:0}
 #tusB{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));margin:0;padding:0 16px;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:15px;pointer-events:none;text-shadow:0 1px 5px #05090e}#tusB li{display:flex;align-items:center;gap:6px}kbd{font:800 14px "Sofia Sans",system-ui,sans-serif;background:#f4efe8;color:#0c1620;border-radius:4px;padding:2px 7px;text-shadow:none}
-@media(orientation:portrait){#sayfa{width:100vw;height:100dvh;grid-template-columns:1fr 1fr;grid-template-rows:1.1fr 1fr .95fr 1fr;padding-bottom:78px}.k1,.k2,.k5{grid-column:span 2}.k3,.k4{grid-column:span 1}.balon.lanet{font-size:9vw}}
-@media(prefers-reduced-motion:reduce){.kare.acik,.kare.acik img,.k2.acik{animation:none;transition:opacity .2s}}
+@media(prefers-reduced-motion:reduce){.kare.acik,.kare.acik img,.kare.sars,.balon,.balon span,.lanet,.mektup span,.nur{animation:none;transition:opacity .2s}}
 @media(pointer:coarse){#ipucu{bottom:auto;top:22%}#aK,label[for=aK]{scroll-margin:0}}
 @media(pointer:coarse) and (max-height:560px){#ipucu{top:max(20px,env(safe-area-inset-top));left:22%;right:32%;font-size:18px;padding:0}#beden svg{width:46px}#tuslar{grid-template-columns:repeat(2,68px);gap:8px}#tuslar button{width:66px;height:66px}#can span{width:110px}}
-.kare img{object-position:50% 0;transform-origin:50% 0}.k3 img{object-position:50% 100%;transform-origin:50% 100%}
-@media(orientation:portrait){.k2 img{object-position:50% 52%;transform-origin:50% 50%}.balon.lanet{font-size:7.6vw;bottom:3%}}
 #perde{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50}
 /* telefon: dağ kurulurken kararan ekran donmuş gibi durmasın. Dönüşü ekran kartı sürdürür, hesap sürerken de durmaz */
 #perde>*{display:none}@media (pointer:coarse){#perde{display:grid;place-content:center;justify-items:center;gap:14px}#perde>*{display:block;opacity:0;margin:0}#perde[style*="opacity: 1"]>*{opacity:1;transition:opacity .3s .3s}#perde i{width:34px;height:34px;border-radius:50%;border:3px solid #ffffff2e;border-top-color:var(--kor);animation:don 1s linear infinite;will-change:transform}#perde p{color:#d9d5cc;font-size:15px}}@keyframes don{to{transform:rotate(360deg)}}
-@media(orientation:portrait){.k5 img{object-position:50% 42%;transform-origin:50% 45%}}
 
 #durB{position:fixed;left:calc(max(18px,env(safe-area-inset-left)) + 84px);top:max(16px,env(safe-area-inset-top));width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:#05090e73;border:2px solid #ffffff4d}
 #kutla{position:fixed;left:50%;top:26%;translate:-50% 0;text-align:center;pointer-events:none;text-shadow:0 2px 18px #05090e}#kutla b{display:block;font:400 clamp(44px,8vmin,92px)/1 "Dela Gothic One",Impact,sans-serif;color:var(--altin)}#kutla span{font-size:clamp(19px,2.6vmin,28px);font-weight:700}
