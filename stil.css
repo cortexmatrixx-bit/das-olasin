@@ -119,3 +119,5 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 #tamD{max-width:min(480px,92vw)}
 /* bölüm başında zorluk: yukarıda bir kere belirir, kendiliğinden söner */
 #zorluk{position:absolute;left:50%;top:max(20px,env(safe-area-inset-top));translate:-50% 0;text-align:center;opacity:0;text-shadow:0 2px 18px #05090e;animation:zor 4.2s .5s both}#zorluk[hidden]{display:none}#zorluk b{display:block;font:400 clamp(38px,9vmin,84px)/1 "Dela Gothic One",Impact,sans-serif;color:var(--altin)}#zorluk.z1 b{color:#8fe08a}#zorluk.z3 b{color:var(--kor)}#zorluk span{font-size:clamp(16px,2.4vmin,24px);font-weight:700}body:has(#zorluk:not([hidden])) :is(#etiket,#isaret){visibility:hidden}@keyframes zor{0%{opacity:0;transform:translateY(-14px)}10%,82%{opacity:1;transform:none}to{opacity:0}}
+/* küçük telefonda ipucu en üstte durur, zorluk yazısı onun altında */
+@media(pointer:coarse) and (max-height:560px){#zorluk{top:24%}#zorluk b{font-size:36px}}

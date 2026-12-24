@@ -407,7 +407,7 @@ function dersVer() {
     else if (D.cikti !== cik.n && cik.n > 0) { D.cikti = cik.n; hint(y.M ? 'Aferin, çıktın! Sıradaki ışığa yürü' : 'Aferin! Son ışık zirvede, ona yürü', 4) }
     else if (!D.kalp && !kalpN && stone > .1 && hintT <= 0) { D.kalp = 1; hint('Yavaş yavaş taş oluyorsun. Göğsü parlayan taşa yanaş, kalbini al', 5) }
     /* ışık görüş dışında kaldıysa ne yanda olduğunu söyler */
-    const a = Math.atan2(y.x - me.x, y.z - me.z) - view.yaw, s = Math.atan2(Math.sin(a), Math.cos(a)); D.ters = d > 5 && Math.abs(s) > .95 ? (D.ters || 0) + dt : 0; if (D.ters > 2 && hintT <= 0) { D.ters = -4; hint(Math.abs(s) > 2.3 ? 'Işık arkanda kaldı, geri dön' : s > 0 ? 'Işık solunda, o yana dön' : 'Işık sağında, o yana dön', 3) }
+    const a = Math.atan2(y.x - me.x, y.z - me.z) - view.yaw, s = Math.atan2(Math.sin(a), Math.cos(a)); D.ters = d > 5 && Math.abs(s) > .95 && !(y.M && Math.hypot(me.x, me.z) < Math.hypot(y.x, y.z)) /* eğimi çıkarken ışık zaten arkada kalır */ ? (D.ters || 0) + dt : 0; if (D.ters > 2 && hintT <= 0) { D.ters = -4; hint(Math.abs(s) > 2.3 ? 'Işık arkanda kaldı, geri dön' : s > 0 ? 'Işık solunda, o yana dön' : 'Işık sağında, o yana dön', 3) }
     return;
   } if (!D.son && W.peak.h - me.y < 5) { D.son = 1; hint('Az kaldı! Tepedeki direğe var', 4) }
 }
