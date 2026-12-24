@@ -1,0 +1,15 @@
+// Hikâyenin bölümleri: sıra, kilit, kapaklar ve kayıt (cfg.hik). Eski seviyeler seviye.js'te "Görevler" olarak durur.
+const $ = id => document.getElementById(id);
+/* sev: oyun.js'teki seviye numarası, kapak: {k} kız w, oğlan m. acik: yapımı bitti mi */
+export const BOLUM = [
+  { ad: 'Daş Olasın', sev: 1, kapak: 'hikaye/18{k}-yola-cikan.webp', yazi: 'Ananın ardından dağa çık, zirveye var.', acik: 1 },
+  { ad: 'Kuşlar', sev: 8, kapak: 'harita/4.jpg', yazi: 'Beyaz güvercinin peşinden çöle gir.', acik: 0 },
+  { ad: 'Yolcu Yolunda Gerek', sev: 9, kapak: 'hikaye/01-koy.webp', yazi: 'Sabah oldu, yol seni bekliyor.', acik: 0 }];
+/* bit: biten son bölüm, b: sıradaki ya da yarım kalan bölüm, k: 1. bölümün kademesi, var: hikâyeye başladı mı. Eskiden zirveye varmış olan 1. bölümü bitirmiş sayılır */
+export function hikKur(cfg) { return cfg.hik ||= cfg.sev?.[1] ? { bit: 1, b: 2, k: 1, var: 1 } : { bit: 0, b: 1, k: 1, var: 0 } }
+export function bolumCiz(cfg, sec) {
+  const h = hikKur(cfg); $('basamak').className = 'bolum'; $('basamak').replaceChildren(...BOLUM.map((s, i) => {
+    const n = i + 1, sira = n <= h.bit + 1, ac = sira && s.acik, yarim = ac && h.var && h.b === n, li = document.createElement('li'), b = document.createElement('button'); li.className = (ac ? '' : 'kilit') + (ac && n > h.bit ? ' yeni' : ''); b.disabled = !ac;
+    b.innerHTML = `<i class="res" style="background-image:url(${s.kapak.replace('{k}', cfg.who)})"></i><span class="no">${n}</span><b>${s.ad}</b><span class="yz">${s.yazi}</span><span class="alt2"><span>${ac ? yarim ? 'Devam et' : n <= h.bit ? 'Bitti, yeniden oyna' : 'Başla' : sira ? 'Hazırlanıyor' : `${n - 1}. bölümü bitir, açılsın`}</span></span>`; b.onclick = () => sec(n, !yarim); li.append(b); return li
+  }));
+}

@@ -1,7 +1,7 @@
 // Seviyeler: harita, yıldızlar, kayıt. İlerleme şimdilik tarayıcıda durur (cfg.sev).
 const $ = id => document.getElementById(id);
 export const SEV = [
-  { ad: 'Daş Olasın', yazi: 'Fırtınada zirveye çık, ananın elini öp.', acik: 1, hedef: ['Zirveye var', '8 kalp topla', '3 dakika 30 saniyede çık'] },
+  { ad: 'Daş Olasın', yazi: 'Fırtınada zirveye çık.', acik: 1, hedef: ['Zirveye var', '8 kalp topla', '3 dakika 30 saniyede çık'] },
   { ad: 'Uyandır Beni', yazi: 'Suyla taş olanları uyandır, dağ çökmeden köye in.', acik: 1, hedef: ['Köye var', '5 kişiyi de getir', '2 dakikada in'] },
   { ad: 'Buz Kesesin', yazi: 'Karlı dağdan anana kardelen getir. Ocakları yak, ısın.', acik: 1, hedef: ['Kardeleni yetiştir', '8 kalp topla', '3 dakikada dön'] },
   { ad: 'Kum Yutasın', yazi: 'Çölü geç, kuyulardan su iç, köyün çeşmesini aç. Durursan kuma batarsın.', acik: 1, hedef: ['Çeşmeyi aç', '5 kalp topla', '2 dakikada var'] },
@@ -19,8 +19,8 @@ const YOL = 'M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9
 export const yildiz = (dolu, boy = 22) => `<svg class="yl${dolu ? ' dolu' : ''}" width="${boy}" height="${boy}" viewBox="0 0 24 24" aria-hidden="true"><path d="${YOL}"/></svg>`;
 export function yildizlar(el, n, y) { el.innerHTML = SEV[n - 1].hedef.map((h, i) => `<li>${yildiz(y[i], 34)}<span>${h}</span></li>`).join(''); el.setAttribute('aria-label', `${y.filter(Boolean).length} yıldız`) }
 export function haritaCiz(cfg, sec) {
-  $('basamak').replaceChildren(...SEV.map((s, i) => {
-    const n = i + 1, ac = acikMi(cfg, n), e = cfg.sev?.[n], li = document.createElement('li'), b = document.createElement('button'); li.className = 's' + n + (ac ? '' : ' kilit') + (ac && !(s.son ? cfg.sonsuz : e) ? ' yeni' : ''); b.disabled = !ac;
-    b.innerHTML = `<i class="res"></i><span class="no">${s.son ? '∞' : n}</span><b>${s.ad}</b><span class="yz">${s.yazi}</span><span class="alt2">${ac && s.son ? cfg.sonsuz ? `<span>Rekor ${Math.round(cfg.sonsuz.m).toLocaleString('tr-TR')} m</span><span>${cfg.sonsuz.tur}. dağa vardın</span>` : '<span>Oyna</span>' : ac ? `<span class="yy" aria-label="${(e?.y || []).filter(Boolean).length} yıldız">${[0, 1, 2].map(k => yildiz(e?.y[k])).join('')}</span>${e ? `<span>${e.puan.toLocaleString('tr-TR')} puan</span>` : '<span>Oyna</span>'}` : `<span>${s.acik ? `${n - 1}. seviyeyi bitir, açılsın` : 'Yakında'}</span>`}</span>`; b.onclick = () => sec(n); li.append(b); return li
+  $('basamak').className = ''; $('basamak').replaceChildren(...SEV.slice(1).map((s, i) => {
+    const n = i + 2, ac = acikMi(cfg, n), e = cfg.sev?.[n], li = document.createElement('li'), b = document.createElement('button'); li.className = 's' + n + (ac ? '' : ' kilit') + (ac && !(s.son ? cfg.sonsuz : e) ? ' yeni' : ''); b.disabled = !ac;
+    b.innerHTML = `<i class="res"></i><span class="no">${s.son ? '∞' : n - 1}</span><b>${s.ad}</b><span class="yz">${s.yazi}</span><span class="alt2">${ac && s.son ? cfg.sonsuz ? `<span>Rekor ${Math.round(cfg.sonsuz.m).toLocaleString('tr-TR')} m</span><span>${cfg.sonsuz.tur}. dağa vardın</span>` : '<span>Oyna</span>' : ac ? `<span class="yy" aria-label="${(e?.y || []).filter(Boolean).length} yıldız">${[0, 1, 2].map(k => yildiz(e?.y[k])).join('')}</span>${e ? `<span>${e.puan.toLocaleString('tr-TR')} puan</span>` : '<span>Oyna</span>'}` : `<span>${s.acik ? n === 2 ? '1. bölümü bitir, açılsın' : `${SEV[n - 2].ad} bitince açılır` : 'Yakında'}</span>`}</span>`; b.onclick = () => sec(n); li.append(b); return li
   }));
 }

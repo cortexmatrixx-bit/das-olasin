@@ -3,10 +3,11 @@ import { clamp } from './dunya.js';
 const mix = (a, b, t) => a + (b - a) * t, us = t => t * t * (3 - 2 * t);
 /* her satır bir çekim. Sayılar o parçanın başladığı an (sn); ses eklenince kayda göre ayarlanır (ses: 'dosya adı') */
 export const TANIT = {
-  1: { ses: 'hik1', son: 16.1, satir: [
-    [[0, 'Zirvedeki evde anan seni bekliyor.'], [2.78, 'Çık, elini öp, lanet bozulsun.']],
-    [[5.79, 'Göğsü parlayan taşlar, senden önce taş olmuş insanlar.'], [10.09, 'Kalpleri hâlâ atıyor.']],
-    [[12, 'Yanına git, kalbini al.'], [14.04, 'Canın dolar, taşın geriler.']]] },
+  /* ilk çekim sessiz: kaydın başı zirvede bekleyen anayı anlatıyordu. Kayda gir saniyesinde, kay kadar ileriden girilir */
+  1: { ses: 'hik1', gir: 4.7, kay: .99, son: 15.11, satir: [
+    [[0, 'Anan bu dağdan geçmiş.'], [2.2, 'Zirveye çık, izini bul.']],
+    [[4.8, 'Göğsü parlayan taşlar, senden önce taş olmuş insanlar.'], [9.1, 'Kalpleri hâlâ atıyor.']],
+    [[11.01, 'Yanına git, kalbini al.'], [13.05, 'Canın dolar, taşın geriler.']]] },
   2: { ses: 'hik2', son: 13.6, satir: [
     [[0, 'Aşağıda köyün var.'], [1.52, 'Bu sefer inmen lazım, evler orada.']],
     [[4.08, 'Göğsü parlayanlar taş olmuş insanlar.'], [6.93, 'Su dök, uyansınlar. Uyanan sana can verir.']],

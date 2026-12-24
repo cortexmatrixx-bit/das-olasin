@@ -19,7 +19,7 @@
 <section class="ekran" id="menu" hidden>
   <header>
     <h1 class="logo"><img src="logo.webp" alt="Daş Olasın" width="900" height="657"></h1>
-    <nav aria-label="Menü"><button id="sevB">Seviyeler</button><button id="bul">Taşımı bul</button><button id="nasil">Nasıl oynanır</button><button id="ayarB">Ayarlar</button><button id="tamM" hidden>Tam ekran</button></nav>
+    <nav aria-label="Menü"><button id="sevB">Bölümler</button><button id="gorB">Görevler</button><button id="bul">Taşımı bul</button><button id="nasil">Nasıl oynanır</button><button id="ayarB">Ayarlar</button><button id="tamM" hidden>Tam ekran</button></nav>
   </header>
   <div class="alt">
     <form class="kol" id="giris">
@@ -28,7 +28,7 @@
       <div class="ikili">
         <div class="alan"><span id="lW">Karakter</span><div class="secim" role="group" aria-labelledby="lW"><button type="button" data-who="w">Kadın</button><button type="button" data-who="m">Erkek</button></div></div>
       </div>
-      <button class="ana" id="basla">Tırmanmaya başla</button>
+      <button class="ana" id="basla"><b>Başla</b><span></span></button>
       <button type="button" id="cok">Multiplayer<span>: arkadaşlarınla yarış</span></button>
     </form>
     <div class="dagB">
@@ -37,8 +37,8 @@
   </div>
 </section>
 
-<section class="ekran" id="harita" hidden aria-label="Seviyeler">
-  <header><div><h2>Seviyeler</h2><p>Bitirdikçe bir üst basamak açılır. Kalpler puanını yükseltir.</p></div><button id="hGeri">Geri dön</button></header>
+<section class="ekran" id="harita" hidden aria-labelledby="hB">
+  <header><div><h2 id="hB">Bölümler</h2><p id="hP"></p></div><button id="hGeri">Geri dön</button></header>
   <ol id="basamak"></ol>
 </section>
 
@@ -91,7 +91,7 @@
 <section class="ekran alta" id="son" hidden>
   <div><h2 id="sB"></h2><p id="sP"></p><ul id="yildizL" role="group" hidden></ul></div>
   <form id="sozF"><label for="soz">Son sözün. Taşına yaklaşan okur.</label><div class="yan"><input id="soz" maxlength="42" autocomplete="off" placeholder="Az kalmıştı be"><button>Taşa yaz</button></div><p class="kucuk" id="sozT" role="status"></p></form>
-  <div class="sira"><button class="ana" id="yine">Yeniden doğ</button><button id="tek" hidden>Yeniden tırman</button><button id="kartB">Kartını paylaş</button><button id="sevS">Seviyeler</button><button id="eve">Ana ekran</button></div>
+  <div class="sira"><button class="ana" id="yine">Yeniden doğ</button><button id="tek" hidden>Yeniden tırman</button><button id="kartB">Kartını paylaş</button><button id="sevS">Bölümler</button><button id="eve">Ana ekran</button></div>
 </section>
 
 <dialog id="ayar">
@@ -116,14 +116,15 @@
   <p><b>Taşlaşma (solda):</b> Taş ayaklarından yukarı yavaş yavaş dolar, dursan da yürüsen de. Başının üstüne kadar kaplarsa taş olursun.</p>
   <p><b>Can (sağda):</b> Hızlı inip düşersen, kaya çarparsa ya da taşa tırmanırsan azalır. Biterse taş olursun. Yavaşlayınca kendi dolar.</p>
   <p>Dağ kat kat. Kaya duvarına yürüyerek çıkılmaz, her katın geçidi başka yönde. Taş yığınına tutunup üstünden aşabilirsin ama canın azalır.</p>
-  <p>1. seviye kolaydan başlar, kazandıkça orta ve zor dağ kendiliğinden gelir. Kolay dağda ışığın yandığı yerler tırmanma yeridir. Ortada rüzgâr ve düşen kayalar başlar. Zor olan asıl dağdır, anan onun zirvesinde.</p>
+  <p><b>Bölümler</b> hikâyedir, biri bitmeden sıradaki açılmaz. Yarım bırakırsan “Devam et” kaldığın yerden sürer.</p>
+  <p>1. bölüm kolaydan başlar, kazandıkça orta ve zor dağ kendiliğinden gelir. Kolay dağda ışığın yandığı yerler tırmanma yeridir. Ortada rüzgâr ve düşen kayalar başlar. Zor olan asıl dağdır, zirvesinde yıkık bir ev var. Kapısından içeri bak.</p>
   <p>Rüzgâr bastırınca bir taşa yanaş, kendin tutunursun. Eğilirsen daha az sürüklenirsin.</p>
   <p><b>Göğsü parlayan taşlar</b> senden önce taş olmuş insanlar. Kalbini alırsan canın dolar, taşlaşman geriler. Zirveye varmak için yolda kalp toplaman gerekir. Yolu bulamazsan fenerin çıkış yoluna döner, birkaç taşın başında alevli ok yanar.</p>
-  <p>Zirvedeki evde anan bekliyor. İçeri girip elini öpersen lanet kalkar, güneş doğar ve atkın adınla zirveye bağlanır. Öpmeden oyalanırsan evde de taş olursun.</p>
-  <p>2. seviyede dağdan aşağı inersin. Göğsü parlayan taşlara su dökersen uyanır, sana yardım ederler. Suyun 5 kişiye yeter. Dağ arkandan çöker, çökmeden köye var.</p>
-  <p>3. seviyede buz kesersin. Meşalen seni korur ama tipide söner. Kırmızı bezli direklerin dibindeki ocakları yak, başında ısın. Zirvedeki kardeleni alınca kızağa atla, çığ yetişmeden köye in.</p>
-  <p>4. seviyede çöldesin. Durursan kum daha hızlı birikir. Mavi bezli direklerin dibindeki kuyulardan su iç, kumun dökülsün. Fırtınada bir kayanın arkasına sığın, bataktan zıplayarak çık, hortumdan uzak dur.</p>
-  <p>5. seviyede ananı sırtında taşırsın. Lav alttan yükselir, yer yarılmadan önce kızarır. Kızaran yerin üstünde durma, üstünden zıpla.</p>
+  <p><b>Görevler</b> hikâyeden ayrı oyunlardır, 1. bölüm bitince açılır.</p>
+  <p>Uyandır Beni: dağdan aşağı inersin. Göğsü parlayan taşlara su dökersen uyanır, sana yardım ederler. Suyun 5 kişiye yeter. Dağ arkandan çöker, çökmeden köye var.</p>
+  <p>Buz Kesesin: buz kesersin. Meşalen seni korur ama tipide söner. Kırmızı bezli direklerin dibindeki ocakları yak, başında ısın. Zirvedeki kardeleni alınca kızağa atla, çığ yetişmeden köye in.</p>
+  <p>Kum Yutasın: çöldesin. Durursan kum daha hızlı birikir. Mavi bezli direklerin dibindeki kuyulardan su iç, kumun dökülsün. Fırtınada bir kayanın arkasına sığın, bataktan zıplayarak çık, hortumdan uzak dur.</p>
+  <p>Yer Yarılsın: ananı sırtında taşırsın. Lav alttan yükselir, yer yarılmadan önce kızarır. Kızaran yerin üstünde durma, üstünden zıpla.</p>
   <p>Sonsuz Dağ'da zirveye varınca üstünde yeni bir dağ başlar, her dağda taş daha hızlı yükselir. Taş olana kadar çıktığın metre rekorun olur.</p>
   <p id="cokY">Multiplayer'da oda kurar, kodu arkadaşlarına verirsin. Zirveye ilk çıkan turu alır. Taş olan aşağıdan yeniden başlar.</p>
   <button class="ana" id="yardimK">Anladım</button>
