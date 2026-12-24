@@ -85,8 +85,8 @@ export class Ev {
     const dd = doku(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64) }); this.duman = Array.from({ length: 9 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dd, color: 0x8d97a3, transparent: true, depthWrite: false, opacity: 0 })); s.t = i / 9; G.add(s); return s });
     this.L = new THREE.PointLight(0xffb469, 7, 8.5, .8); scene.add(this.L); this.kare = kare;
   }
-  /* evladın fotoğrafı: hikâyenin ilk karesinden */
-  foto(who) { if (this.fw === who) return; this.fw = who; new THREE.TextureLoader().load(`hikaye/${who}1.jpg`, t => { t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(.345, .82); t.offset.set(.05, .06); this.resim.material.map = t; this.resim.material.needsUpdate = true }) }
+  /* evladın fotoğrafı: açılış filminden */
+  foto(who) { if (this.fw === who) return; this.fw = who; new THREE.TextureLoader().load(`hikaye/foto-${who}.jpg`, t => { t.colorSpace = THREE.SRGBColorSpace; this.resim.material.map = t; this.resim.material.needsUpdate = true }) }
   /* 3. seviyede zirvede ev yok */
   kapa(v) { this.kapali = v; this.g.visible = !v }
   yer(ev, y) { this.ev = ev; this.y = y; this.g.position.set(ev.x, y, ev.z); this.g.rotation.y = ev.yaw; this.s = Math.sin(ev.yaw); this.c = Math.cos(ev.yaw); this.L.position.copy(this.dunya(this.icL)) }
