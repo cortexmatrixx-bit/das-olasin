@@ -38,7 +38,7 @@ export class Col {
     /* köy çeşmesi, lülesini tıkayan taş, göl, hurmalar, yeşeren ot */
     this.tikac = new THREE.Mesh(kayaGeo, this.o.kayaMat); this.tikac.castShadow = this.tikac.receiveShadow = true; g.add(this.tikac); this.gol = new THREE.Mesh(new THREE.CircleGeometry(1, 56).rotateX(-Math.PI / 2), golMat(U)); this.gol.receiveShadow = true; g.add(this.gol);
     this.cesme = cesme(U); g.add(this.cesme);
-    const yakin = (L, x, z, p) => L.some(k => Math.hypot(k.x - x, k.z - z) < k.r + p); this.dev = new Canavar({ scene, U, W, me: this.o.me, snd, puff: this.o.puff, hint: this.o.hint, sars: this.o.sars, tumble: this.o.tumble, touch: this.o.touch, yol: () => this.yol, kumla: v => this.o.isit(-v * A4.kolay, 0),
+    const yakin = (L, x, z, p) => L.some(k => Math.hypot(k.x - x, k.z - z) < k.r + p); this.dev = new Canavar({ scene, ren: this.o.ren, U, W, me: this.o.me, snd, puff: this.o.puff, hint: this.o.hint, sars: this.o.sars, tumble: this.o.tumble, touch: this.o.touch, yol: () => this.yol, kumla: v => this.o.isit(-v * A4.kolay, 0),
       guvenli: (x, z) => yakin(this.kaya, x, z, 1.15) || this.kuyu.some(k => Math.hypot(k.x - x, k.z - z) < 3.4) || Math.hypot(x - this.o.s2.C.x, z - this.o.s2.C.z) < 17 || Math.hypot(x - PIN.x, z - PIN.z) < 13,
       dolu: (x, z) => yakin(this.kaya, x, z, .6) || yakin(this.batak, x, z, .6) || this.kuyu.some(k => Math.hypot(k.x - x, k.z - z) < 2) }); this.dev.yukle().catch(() => { }); /* dosya gelmezse bölüm canavarsız oynanır */
     this.hurma = hurmalar(); g.add(this.hurma); this.ot = otlar(220); g.add(this.ot); this.matara = matara(); scene.add(this.matara); this.isaret = levha(); scene.add(this.isaret);

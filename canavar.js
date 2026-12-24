@@ -5,6 +5,36 @@ import { HAFIF } from './telefon.js';
 import { clamp } from './dunya.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), mix = (a, b, t) => a + (b - a) * t, us = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t) };
 export const ELB = 1.75, BASB = 2.9;
+/* telefon: gövdenin çatlakları, tabakaları ve pürüzü bir kez resme pişirilir, her noktada yeniden hesaplanmaz.
+   4 birimde bir tekrar eder. rg eğim, b tabaka deseni, a koyuluk */
+function pisirKum(ren, tN) {
+  const N = 1024, sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), m = new THREE.ShaderMaterial({ uniforms: { tN: { value: tN } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `precision highp float;precision highp sampler3D;varying vec2 u;uniform sampler3D tN;
+float fb(vec3 p){return textureLod(tN,p*.125,0.).r;}
+float cat(vec3 p){return exp(-pow(abs(fb(p*6.+2.)-.5)/.022,2.))*smoothstep(.36,.53,fb(p*2.+7.));}
+float yuk(vec3 p){float t=fb(p*2.);return fb(p*8.)*.55+fb(p*24.)*.34+fb(p*62.)*.16-.5*cat(p)+.14*sin(p.y*51.8363+.3*t*52.)*smoothstep(.45,.7,fb(p*2.+5.));}
+void main(){vec3 p=vec3(u*4.,1.37);float e=.012,h=yuk(p);vec2 g=vec2(yuk(p+vec3(e,0.,0.)),yuk(p+vec3(0.,e,0.)))-h;g/=e;
+gl_FragColor=vec4(clamp(g/32.+.5,0.,1.),fb(vec3(p.x*2.,p.y*12.,1.6))*.7+fb(p*12.)*.3,(1.-.55*cat(p))*(.88+.24*fb(p*40.))*.88);}` });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; sc.add(q); const t = new THREE.WebGLRenderTarget(N, N, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }), eski = ren.getRenderTarget(); t.texture.anisotropy = 2; ren.setRenderTarget(t); ren.render(sc, cam); ren.setRenderTarget(eski); m.dispose(); q.geometry.dispose(); return t.texture;
+}
+const YAKIN = `{float cd=length(vViewPosition);if(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>smoothstep(1.3,3.,cd))discard;} /* kameraya değince görüşü kapatmaz */`;
+const EGIM = `vec3 dx=dFdx(rP),dy=dFdy(rP),vx=dFdx(-vViewPosition),vy=dFdy(-vViewPosition);vec2 hd=vec2(dot(g,dx),dot(g,dy))*.024*(1.-.6*ak);vec3 r1=cross(vy,normal),r2=cross(normal,vx);float dt=dot(vx,r1);vec3 vg=sign(dt)*(hd.x*r1+hd.y*r2);float so=clamp(1.6-length(vViewPosition)*.03,.25,1.);normal=normalize(abs(dt)*normal-vg*so*2.);`;
+const GOLGE = '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(.25,1.,vA);reflectedLight.directDiffuse*=mix(.45,1.,vA);';
+function kumHafif(U, duz, tC) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .96 }); m.customProgramCacheKey = () => 'canavarH' + !!duz; m.onBeforeCompile = s => {
+    s.uniforms.tN = U.tN; s.uniforms.uT = U.uT; s.uniforms.tC = { value: tC };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ao;varying vec3 rP,rN,wP,wN;varying float vA;').replace('#include <project_vertex>', '#include <project_vertex>\nrP=position;rN=normal;vA=ao;wP=(modelMatrix*vec4(transformed,1.)).xyz;wN=normalize(mat3(modelMatrix)*objectNormal);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 rP,rN,wP,wN;varying float vA;uniform highp sampler3D tN;uniform sampler2D tC;uniform float uT;float ak;vec3 g;')
+      .replace('#include <color_fragment>', duz ? `${YAKIN}
+{vec4 d=texture2D(tC,wP.xz*.22);vec2 e1=texture(tN,wP*.1125).rg;ak=0.;g=vec3(d.x-.5,0.,d.y-.5)*7.;vec3 co=mix(vec3(.47,.27,.125),vec3(.74,.49,.265),smoothstep(.25,.75,e1.r*.6+d.b*.4))*(.94+.08*sin((wP.x*.82+wP.z*.57+(e1.r-.5)*4.)*7.5));diffuseColor.rgb=co*mix(vec3(.30,.20,.16),vec3(1.),smoothstep(.05,.95,vA))*.76;}` : `${YAKIN}
+{vec3 a=normalize(rN);a*=a;a*=a;a/=a.x+a.y+a.z;vec4 x=texture2D(tC,rP.zy*.25,-1.3),y=texture2D(tC,rP.xz*.25,-1.3),z=texture2D(tC,rP.xy*.25+.37,-1.3),d=x*a.x+y*a.y+z*a.z;g=(vec3(0.,x.y-.5,x.x-.5)*a.x+vec3(y.x-.5,0.,y.y-.5)*a.y+vec3(z.xy-.5,0.)*a.z)*56.;
+vec2 f=texture(tN,rP*.3875).rg;float ny=normalize(wN).y;
+vec3 sa=mix(vec3(.47,.27,.125),vec3(.74,.49,.265),smoothstep(.25,.75,f.r*.5+d.b*.5)),ky=mix(vec3(.27,.125,.06),vec3(.62,.37,.19),smoothstep(.28,.72,d.b));
+/* akan kum: yer çekimiyle aşağı süzülen ince teller */
+ak=smoothstep(.60,.76,texture(tN,vec3(wP.x*3.4,wP.y*.55+uT*1.5,wP.z*3.4)*.35).r)*smoothstep(.9,.1,abs(ny))*.8;
+diffuseColor.rgb=mix(ky,sa,max(smoothstep(.15,.75,ny+(f.r-.5)*.7),ak*.85))*pow(min(d.a*1.136,1.05),1.9)*mix(vec3(.30,.20,.16),vec3(1.),smoothstep(.05,.95,vA))*.76;}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{${EGIM}}`).replace('#include <aomap_fragment>', GOLGE);
+  }; return m;
+}
 /* kum: çölle aynı renk, rüzgârın oyduğu tabakalar, üstünden aşağı akan ince kum */
 function kumMat(U, duz) { /* duz: yığınlar, çölün kendi kumu gibi, çatlaksız */
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .96 }); m.customProgramCacheKey = () => 'canavar' + !!duz; m.onBeforeCompile = s => {
@@ -61,7 +91,7 @@ export class Canavar {
   get tutuyor() { return this.hal === 'tut' || this.hal === 'uc' }
   async yukle() {
     if (this.is) return this.is; return this.is = oku().then(([el, bas]) => {
-      const m = kumMat(this.o.U); this.m = kumMat(this.o.U, 1); const g = this.g = new THREE.Group(); this.el = iskelet(el, m); this.el.scale.setScalar(ELB); this.sol = iskelet(el, m); this.sol.scale.set(-ELB, ELB, ELB); this.bas = iskelet(bas, m); this.bas.scale.setScalar(BASB); g.add(this.el, this.sol, this.bas);
+      const { U, ren } = this.o, tC = HAFIF && ren ? pisirKum(ren, U.tN.value) : null, mat = d => tC ? kumHafif(U, d, tC) : kumMat(U, d), m = mat(0); this.m = mat(1); const g = this.g = new THREE.Group(); this.el = iskelet(el, m); this.el.scale.setScalar(ELB); this.sol = iskelet(el, m); this.sol.scale.set(-ELB, ELB, ELB); this.bas = iskelet(bas, m); this.bas.scale.setScalar(BASB); g.add(this.el, this.sol, this.bas);
       this.goz = [-1, 1].map(y => { const e = new THREE.Mesh(new THREE.SphereGeometry(.05, 18, 12).scale(1.45, .62, .7).rotateZ(y * .32), new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 2.6, .45) })); e.position.set(y * .235, .13, .50).sub(V(0, -.75, -.25)); this.bas.K.b.add(e); return e });
       g.visible = false; this.o.scene.add(g); this.son(); this.gizle(); this.hazir = true;
     });
