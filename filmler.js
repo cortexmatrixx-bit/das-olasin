@@ -38,11 +38,11 @@ export const KOY_FILMI = [
   { ad: 'k14-can', sn: 5.4, yazi: [[1, 'Çan sustu.', 'dis'], [2.5, 'Ama ipi hâlâ sallanıyordu.', 'dis']], kam: [.5, .28, 1.3, .56, .62, 1.26], gur: [['o_gicirti', .45, .9], ['o_gicirti', .35, 3.2, .85]] },
   { ad: 'k15-kara', sn: 3.8, yazi: [[.5, '4. Bölüm: Üç Başlı Yılan', 'dis']], kam: [.5, .5, 1, .5, .5, 1], gur: [['o_can', .3, .8]] }];
 
-/* 4. bölüm: ışığı yanan evdeki aile. Sesler gelince ses ve bas eklenir (b4_), o zamana kadar alt yazı. {hitap} kız oyuncuda Abla, oğlanda Amca */
+/* 4. bölüm: ışığı yanan evdeki aile. Kız oyuncunun kaydı (b4_w1, b4_w2) gelmedi, o zamana kadar onunki yalnız alt yazı. {hitap} kız oyuncuda Abla, oğlanda Amca */
 export const AILE_FILMI = [
-  { ad: 'f1{k}-kapi', sn: 4.2, yazi: [[.6, 'Hoş geldin. Dışarısı soğuk, geç içeri.', 'adam']], kam: [.5, .5, 1.02, .52, .44, 1.2], gur: [['kapi_ac', .9, .1]] },
-  { ad: 'f2{k}-sofra', sn: 4.6, yazi: [[1, 'Uzun yoldan geliyorum. Anamı arıyorum.', 'evlat']], kam: [.5, .5, 1.03, .46, .46, 1.2], gur: [['d_tabak', .7, .2], ['d_ocak', .5, .1]] },
-  { ad: 'f3{k}-baba', sn: 5, yazi: [[.4, 'Yolun uzun belli. Önce karnını doyur, biraz dinlen.', 'adam']], kam: [.5, .5, 1.03, .5, .38, 1.24], gur: [['d_ocak', .4, .1]] },
-  { ad: 'f4{k}-emanet', sn: 7.4, yazi: [[.5, 'Al şu feneri, karanlıkta lazım olur.', 'adam'], [3.4, 'Bu kılıç da yanında dursun. Taş geçit tekin değildir.', 'adam']], kam: [.5, .5, 1.03, .5, .56, 1.3], gur: [['o_cakmak', .5, .9], ['d_cek', .5, 3.6]] },
-  { ad: 'f5{k}-kolye', sn: 5.4, yazi: [[.7, '{hitap}! Bunu sana vermek istiyoruz. Al, sana uğur getirsin!', 'kiz']], kam: [.5, .5, 1.02, .5, .42, 1.14], gur: [['adim_top0', .4, 0], ['adim_top1', .4, .22], ['adim_top2', .4, .44], ['d_kolye', .6, 3.4]] },
-  { ad: 'f6{k}-veda', sn: 5.6, yazi: [[.6, 'Çok teşekkür ederim. Bunu hep saklayacağım.', 'evlat']], kam: [.5, .5, 1.24, .5, .5, 1.02], gur: [['adim_top3', .3, 3.6], ['adim_top1', .28, 4.2], ['adim_top2', .24, 4.8]] }];
+  { ad: 'f1{k}-kapi', sn: 4.3, ses: 'b1', bas: .8, yazi: [[0, 'Hoş geldin. Dışarısı soğuk, geç içeri.', 'adam']], kam: [.5, .5, 1.02, .52, .44, 1.2], gur: [['kapi_ac', .9, .1]] },
+  { ad: 'f2{k}-sofra', sn: 4.6, ses: '{k}1', bas: 1, yazi: [[0, 'Uzun yoldan geliyorum. Anamı arıyorum.', 'evlat']], kam: [.5, .5, 1.03, .46, .46, 1.2], gur: [['d_tabak', .7, .2], ['d_ocak', .5, .1]] },
+  { ad: 'f3{k}-baba', sn: 4.9, ses: 'b2', bas: .5, yazi: [[0, 'Yolun uzun belli. Önce karnını doyur, biraz dinlen.', 'adam']], kam: [.5, .5, 1.03, .5, .38, 1.24], gur: [['d_ocak', .4, .1]] },
+  { ad: 'f4{k}-emanet', sn: 7, ses: 'b3', bas: .5, yazi: [[0, 'Al şu feneri, karanlıkta lazım olur.', 'adam'], [2.45, 'Bu kılıç da yanında dursun. Taş geçit tekin değildir.', 'adam']], kam: [.5, .5, 1.03, .5, .56, 1.3], gur: [['o_cakmak', .5, .9], ['d_cek', .4, 2.5]] },
+  { ad: 'f5{k}-kolye', sn: 6.4, ses: 'd{k}', bas: .8, yazi: [[0, '{hitap}! Bunu sana vermek istiyoruz. Al, sana uğur getirsin!', 'kiz']], kam: [.5, .5, 1.02, .5, .42, 1.14], gur: [['adim_top0', .4, 0], ['adim_top1', .4, .22], ['adim_top2', .4, .44], ['d_kolye', .5, 5.5]] },
+  { ad: 'f6{k}-veda', sn: 5.8, ses: '{k}2', bas: .7, yazi: [[0, 'Çok teşekkür ederim. Bunu hep saklayacağım.', 'evlat']], kam: [.5, .5, 1.24, .5, .5, 1.02], gur: [['adim_top3', .3, 3.6], ['adim_top1', .28, 4.2], ['adim_top2', .24, 4.8]] }];
