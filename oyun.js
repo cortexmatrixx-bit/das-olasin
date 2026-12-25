@@ -636,11 +636,12 @@ let kusT = 0, kuT = 0, kuV = -1, kuN = 0, kusBit = false; const kusOt = g => { k
 /* 1. bölümün sonu: yıkık evde güvercine uzanır, kuş kaçar, fırtına diner, gün ışır. kuT sahnenin saati, kuV kuşun yanına vardığı an */
 function guvercin() { if (mode !== 'oyun') return; mode = 'kus'; cur.set(son); snd.teyzeSus(); sakin(); kuT = 0; kuV = -1; kuN = 0; kusBit = false; best = Math.max(best, W.peak.h - 1.6); view.snap = true; kus.ilgi = .3; kusOt(1.2) }
 /* güvercinin yerini gösteren küçük işaret: ekrandaysa üstünde, değilse kenarda ona dönük */
-const kiV = V(); function kusIsaret() {
+const kiV = V(), kiY = {}; function kusIsaret() {
   const k = $('kusIm'), d = sev === 8 ? cam.position.distanceTo(kus.pos) : 0, v = mode === 'oyun' && sev === 8 && !paused && !peek && kus.g.visible && s8.sal < .05 && s8.bun < .3 && !s8.kapida; if (k.hidden === v) k.hidden = !v; if (!v) return;
   const w = innerWidth, h = innerHeight, bu = kus.boy * (kus.buyuk || 1); kiV.set(kus.pos.x, kus.pos.y + .34 * bu, kus.pos.z).applyMatrix4(cam.matrixWorldInverse); const arka = kiV.z > -.1, x0 = kiV.x, y0 = kiV.y; kiV.applyMatrix4(cam.projectionMatrix); let x = kiV.x, y = kiV.y; const icte = !arka && Math.abs(x) < .92 && Math.abs(y) < .84; let a = Math.PI;
   if (!icte) { const l = Math.hypot(x0 / cam.aspect, y0) || 1; let p = x0 / cam.aspect / l, q = y0 / l; if (arka) { q = Math.min(q, -.05); p = Math.abs(p) < .3 ? (p < 0 ? -.8 : .8) : p } const m = 1 / Math.max(Math.abs(p) / .90, Math.abs(q) / .55); x = p * m; y = q * m; a = Math.atan2(p * cam.aspect, q) }
-  k.style.transform = `translate(${(x * .5 + .5) * w | 0}px,${(.5 - y * .5) * h | 0}px)`; k.classList.toggle('icte', icte); k.style.opacity = icte ? clamp((d - 9) / 5) : 1; k.children[1].style.transform = `rotate(${a}rad)`;
+  let X = (x * .5 + .5) * w, Y = (.5 - y * .5) * h; if (hintT > 0) { /* ipucu yazısının üstüne binmez, altına iner */ const e = $('ipucu'), q = e.textContent + w + h; if (kiY.q !== q) { const r = document.createRange(); r.selectNodeContents(e); kiY.q = q; kiY.r = r.getBoundingClientRect() } const r = kiY.r, ust = icte ? 64 : 32; if (r.width && X > r.left - 30 && X < r.right + 30 && Y > r.top - 6 && Y - ust < r.bottom) Y = r.top > h / 2 ? r.top - 10 : r.bottom + ust }
+  k.style.transform = `translate(${X | 0}px,${Y | 0}px)`; k.classList.toggle('icte', icte); k.style.opacity = icte ? clamp((d - 9) / 5) : 1; k.children[1].style.transform = `rotate(${a}rad)`;
 }
 const KALKIS = 2.5, okV = V(); function stepKus(dt) {
   kuT += dt; const p = yik.nokta(-.12, .12), ox = me.x, oz = me.z, dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz), v = Math.min(1.5, d * 2.6), t = kuV < 0 ? -1 : kuT - kuV; if (d > .02) { me.x += dx / d * Math.min(d, v * dt); me.z += dz / d * Math.min(d, v * dt) } if (kuV < 0 && (d < .12 || kuT > 5)) kuV = kuT;
