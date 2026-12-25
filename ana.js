@@ -20,7 +20,7 @@ function yonel(J, a, yon, sirt) {
 export class Ana {
   constructor(scene, U, govde, doku) {
     this.f = new Float32Array(LEN); this.tex = new Float32Array(NB * 12); this.dt = new THREE.DataTexture(this.tex, NB * 3, 1, THREE.RGBAFormat, THREE.FloatType); this.yaw = 0; this.kok = new THREE.Matrix4(); this.uz = 0; this.pos = V();
-    const u = { ...U, tC: { value: doku.renk }, tK: { value: doku.kabart }, tS: { value: doku.sac }, tB: { value: this.dt }, uL: { value: -9 }, pal: { value: Array.from({ length: 8 }, () => new THREE.Color(0x222222)) } }, [m, d] = M.skinned(u, true); m.clearcoat = 0; m.roughness = .82;
+    const u = { ...U, tC: { value: doku.renk }, tK: { value: doku.kabart }, tS: { value: doku.sac }, tB: { value: this.dt }, uL: this.uL = { value: -9 }, pal: { value: Array.from({ length: 8 }, () => new THREE.Color(0x222222)) } }, [m, d] = M.skinned(u, true); m.clearcoat = 0; m.roughness = .82;
     govde.g.setIndex(govde.ix[0]); const e = this.e = new THREE.Mesh(govde.g, m); e.customDepthMaterial = d; e.castShadow = e.receiveShadow = true; e.frustumCulled = false; scene.add(e);
   }
   goster(v) { this.e.visible = v }

@@ -18,7 +18,9 @@ export const SOZLER4 = { ses: 'ana4', son: 14.35, cevap: { i: 1, sure: 3, yazi: 
   [[6.52, 'Ah, dilim kopsun...'], [8.38, 'Al şu matarayı, çölün ucundaki pınarı aç.']],
   [[11.1, 'Durma, durursan kum seni yutar.'], [13.51, 'Hadi yavrum!']]] };
 const SKY = 5, CA = Math.PI, PIN = { x: 57, z: 6 }, DUVAR = [{ x: -31, g: 40, w: 7 }, { x: -2, g: -40, w: 7 }, { x: 28, g: 38, w: 7 }];
-const kumul = (x, z) => { const d = (x * .82 + z * .36 + 9 * fbm(x * .035 + 4, z * .035 + 2, 2)) / 20, p = d - Math.floor(d), t = p < .7 ? p / .7 : (1 - p) / .3; return t * t * (3 - 2 * t) };
+export const kumul = (x, z) => { const d = (x * .82 + z * .36 + 9 * fbm(x * .035 + 4, z * .035 + 2, 2)) / 20, p = d - Math.floor(d), t = p < .7 ? p / .7 : (1 - p) / .3; return t * t * (3 - 2 * t) };
+/* canavarı olmayan çöl bölümleri için boş yer tutucu */
+const YOKDEV = { hal: 0, tutuyor: 0, yukle: () => Promise.resolve(), kur() { }, adim() { }, ciz() { }, gizle() { }, kam: () => 0 };
 export class Col {
   constructor(o) { this.o = o; this.kurulu = false; this.faz = ''; this.kuyu = []; this.kaya = []; this.batak = []; this.hortum = []; this.yavas = 1 }
   hazirla() {
@@ -38,7 +40,7 @@ export class Col {
     /* köy çeşmesi, lülesini tıkayan taş, göl, hurmalar, yeşeren ot */
     this.tikac = new THREE.Mesh(kayaGeo, this.o.kayaMat); this.tikac.castShadow = this.tikac.receiveShadow = true; g.add(this.tikac); this.gol = new THREE.Mesh(new THREE.CircleGeometry(1, 56).rotateX(-Math.PI / 2), golMat(U)); this.gol.receiveShadow = true; g.add(this.gol);
     this.cesme = cesme(U); g.add(this.cesme);
-    const yakin = (L, x, z, p) => L.some(k => Math.hypot(k.x - x, k.z - z) < k.r + p); this.dev = new Canavar({ scene, ren: this.o.ren, U, W, me: this.o.me, snd, puff: this.o.puff, hint: this.o.hint, sars: this.o.sars, tumble: this.o.tumble, touch: this.o.touch, yol: () => this.yol, kumla: v => this.o.isit(-v * A4.kolay, 0),
+    const yakin = (L, x, z, p) => L.some(k => Math.hypot(k.x - x, k.z - z) < k.r + p); this.dev = this.canavarsiz ? YOKDEV : new Canavar({ scene, ren: this.o.ren, U, W, me: this.o.me, snd, puff: this.o.puff, hint: this.o.hint, sars: this.o.sars, tumble: this.o.tumble, touch: this.o.touch, yol: () => this.yol, kumla: v => this.o.isit(-v * A4.kolay, 0),
       guvenli: (x, z) => yakin(this.kaya, x, z, 1.15) || this.kuyu.some(k => Math.hypot(k.x - x, k.z - z) < 3.4) || Math.hypot(x - this.o.s2.C.x, z - this.o.s2.C.z) < 17 || Math.hypot(x - PIN.x, z - PIN.z) < 13,
       dolu: (x, z) => yakin(this.kaya, x, z, .6) || yakin(this.batak, x, z, .6) || this.kuyu.some(k => Math.hypot(k.x - x, k.z - z) < 2) }); this.dev.yukle().catch(() => { }); /* dosya gelmezse bölüm canavarsız oynanır */
     this.hurma = hurmalar(); g.add(this.hurma); this.ot = otlar(220); g.add(this.ot); this.matara = matara(); scene.add(this.matara); this.isaret = levha(); scene.add(this.isaret);
@@ -105,11 +107,11 @@ export class Col {
     if (!this.kurulu) return; this.dev.ciz(dt, mode, uPx); const { me, gust, W } = this.o, U = this.kum.U, T = clamp(gust.k), ruz = V(1.6 + gust.x * 15 * T, 0, .8 + gust.z * 15 * T); U.uT.value = saat; U.uO.value.x += ruz.x * dt; U.uO.value.z += ruz.z * dt; U.uO.value.y -= .25 * dt; U.uH.value.set(ruz.x, -.3, ruz.z).sub(kam.hiz); U.uPx.value = uPx; U.uAm.value = mode === 'pinar' ? .05 : mix(.16, 1.0, T);
     this.kuyu.forEach((o, i) => { const B = this.bez[i], p = B.geometry.attributes.position, a = Math.atan2(ruz.x, ruz.z); B.position.copy(B.kok); B.rotation.y = a - Math.PI / 2; if (HAFIF && Math.hypot(o.x - this.o.me.x, o.z - this.o.me.z) > 16 && (saat + i * .2) % 1 > dt * 2) return; for (let q = 0; q < p.count; q++) { const u = (q % 13) / 12; p.setXYZ(q, u * 1.0, .2 - ((q / 13) | 0) * .14 * (1 - u * .4) - u * u * (.36 - .3 * T), .15 * u * Math.sin(saat * (6 + 5 * T) - u * 5 + i)) } p.needsUpdate = true; B.geometry.computeVertexNormals() });
     if (mode === 'tanit' || mode === 'anlat' || mode === 'tas') for (const h of this.hortum) { h.a += h.w * dt; h.x = h.cx + Math.cos(h.a) * h.r; h.z = h.cz + Math.sin(h.a) * h.r } this.hM.forEach((G, i) => { const h = this.hortum[i]; G.visible = !!h && mode !== 'pinar'; if (G.visible) { G.position.set(h.x, W.h(h.x, h.z) - .1, h.z); if (Math.random() < .5 && Math.hypot(h.x - kam.p.x, h.z - kam.p.z) < 30) this.o.puff(V(h.x, W.h(h.x, h.z) + .2, h.z), 2, 2.2, 0xc79a5c, 3, .8) } });
-    if (mode !== 'pinar') { const w = this.itme * .22 + (this.itme > 0 ? .02 * Math.sin(saat * 30) : 0); this.tikac.position.set(this.tik.x + Math.cos(this.yarik) * w, this.sinir, this.tik.z - Math.sin(this.yarik) * w) }
+    if (mode !== 'pinar' && this.tik) { const w = this.itme * .22 + (this.itme > 0 ? .02 * Math.sin(saat * 30) : 0); this.tikac.position.set(this.tik.x + Math.cos(this.yarik) * w, this.sinir, this.tik.z - Math.sin(this.yarik) * w) }
     /* başta her yerin adı üstünde yazar */
     { const I = this.isaret; I.visible = mode === 'tanit'; if (I.visible) { const yer = [V(this.pin.x, this.pin.y + 4.6, this.pin.z), ...this.kuyu.map(k => V(k.x, k.y + 3.4, k.z)), V(me.x, me.y + 2.7, me.z)]; I.children.forEach((e, i) => { const p = yer[i === 0 ? 0 : i === 1 ? yer.length - 1 : i - 1]; if (!(e.visible = !!p)) return; e.position.copy(p); const u = kam.p.distanceTo(p), b = u * (i < 2 ? .085 : .062); e.scale.set(b * 4, b, 1); e.material.opacity = clamp((u - 3) / 3) }) } }
     /* matara: önce anasının elinde, sonra evladın avucunda, en son kemerinde */
-    const M = this.matara, vt = this.o.verir(); M.visible = !!J && (mode === 'oyun' || mode === 'pinar' || mode === 'tas' || (mode === 'anlat' && vt > 6.7)); if (M.visible) {
+    const M = this.matara, vt = this.o.verir(); M.visible = !!J && !this.canavarsiz && (mode === 'oyun' || mode === 'pinar' || mode === 'tas' || (mode === 'anlat' && vt > 6.7)); if (M.visible) {
       const q = J.Q[0], kP = V(-.225, .0, .03).applyQuaternion(q).add(J.P[0]).applyMatrix4(root), kQ = new THREE.Quaternion().setFromRotationMatrix(root).multiply(q); if (vt >= 11) { M.position.copy(kP); M.quaternion.copy(kQ) } else {
         const sap = (j, a, m) => { const e = tutus(j, a).p.applyMatrix4(m); e.y -= SAP; return e }, ver = us(9.0, 9.35, vt), tak = us(10.35, 10.95, vt), sal = .10 * Math.sin(saat * 5) * (1 - tak); M.position.copy(sap(this.o.anaJ(), 11, this.o.anaKok())).lerp(sap(J, 11, root), ver).lerp(kP, tak); M.quaternion.setFromRotationMatrix(root).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(sal, Math.PI / 2, sal * .6))).slerp(kQ, tak) }
       M.scale.setScalar(us(6.7, 7.1, vt)) }

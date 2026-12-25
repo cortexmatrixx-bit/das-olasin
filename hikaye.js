@@ -3,7 +3,7 @@ import * as snd from './ses.js';
 /* ad: hikaye/<ad>.webp ({k} varsa kız w, oğlan m), sn: sahnenin boyu, ses: bu sahnede başlayan kayıt (ses/ac_*.mp3) ve bas: kaçıncı saniyede başladığı (yoksa önceki kayıt sürer),
    yazi: [kaydın başından sn, alt yazı, konuşan], kam: başta ve sonda görüntünün merkezi ve yakınlığı, gur: [ses, yükseklik, sahnenin kaçıncı saniyesi, hız], yagmur: 1 her yerde, 2 yalnız kapı aralığında,
    ilk: [kaçıncı saniyeye kadar, resim] sahnenin başındaki kısa resimler, cak: şimşek anı */
-const SAHNE = [
+const ACILIS = [
   { ad: '01-koy', sn: 7.2, ses: 'dis1', bas: 1.4, yazi: [[0, 'Dağın eteğinde bir köy varmış.', 'dis'], [2.2, 'Köyde bir ana, bir de söz dinlemez evladı yaşarmış.', 'dis']], kam: [.5, .44, 1.16, .5, .5, 1.02], gur: [['gok_deep_roll_a', .2, .2]] },
   { ad: '02{k}-ev-disi', sn: 8.05, yazi: [[-.05, 'Derler ki ana sözü ağızdan bir kere çıktı mı, dağ onu duyarmış.', 'dis'], [5.05, 'O akşam da duymuş…', 'dis']], kam: [.42, .5, 1.03, .65, .56, 1.34], gur: [['gok_deep_roll_b', .35, 6.6]], yagmur: 1 },
   { ad: '03{k}-evlat', sn: 5.5, ses: '{k}1', bas: .4, yazi: [[0, 'Ana, ben yarın gidecem, gezecem.', 'evlat'], [3.1, 'Kimse bana karışamaz!', 'evlat']], kam: [.5, .5, 1.02, .63, .38, 1.22] },
@@ -22,8 +22,9 @@ const SAHNE = [
   { ad: '16-ana-dokunan', sn: 6.7, ses: 'dis5', bas: .75, yazi: [[0, 'Ama anası, yol boyunca taş kesilmiş insanlara dokunmuş,', 'dis'], [3.75, 'sevgisini onların içine bırakmış.', 'dis']], kam: [.55, .5, 1.02, .65, .45, 1.26], gur: [['kalp', .3, 4.7], ['kalp', .3, 5.9]] },
   { ad: '17-kalp', sn: 6.35, yazi: [[.05, 'Göğsünde kalp atan bir heykel görürsen, durma, o kalbi al.', 'dis'], [3.9, 'Taşı ancak ana sevgisi geriletir.', 'dis']], kam: [.5, .5, 1.02, .56, .5, 1.28], gur: [.3, 1.45, 2.6, 3.75, 4.9].map(t => ['kalp', .36, t]) },
   { ad: '18{k}-yola-cikan', sn: 7.2, yazi: [[.05, 'Yol zorlu, gece karanlık. Ananı bul, helalliğini al.', 'dis'], [4.4, 'Yoksa… daş olursun.', 'dis']], kam: [.5, .6, 1.18, .5, .46, 1.02], gur: [['gok_deep_roll_a', .3, 5.2]], yagmur: 1 }];
-{ let t = 0; for (const s of SAHNE) { s.t = t; t += s.sn; for (const y of s.yazi) y.t = s.t + (s.bas || 0) + y[0] } }
-export const SURE = SAHNE.reduce((t, s) => t + s.sn, 0);
+export { ACILIS };
+/* oynayan film: sahneler ve toplam boyu. on: kayıt adlarının önü */
+let SAHNE = ACILIS, SURE = 0, on = 'ac_'; const kurFilm = L => { let t = 0; for (const s of L) { s.t = t; t += s.sn; for (const y of s.yazi) y.t = s.t + (s.bas || 0) + y[0] } SAHNE = L; SURE = t }; kurFilm(ACILIS);
 let bitir = null, who = 'w', no = -1, t = 0, gurN = 0, soz = null, onceki = 0, kare = {}, el = null; const $ = i => document.getElementById(i), yer = a => a.replace('{k}', who);
 const DAMLA = Array.from({ length: 150 }, () => [Math.random(), Math.random(), .6 + Math.random() * .8]);
 /* Bitince ekran yavaşça kararır, oyun karanlıkta kurulur, sonra gece açılır. Geçilirse kararma daha kısa. */
@@ -36,11 +37,11 @@ export function hikayeGec(e) {
 export function hikayeIleri() { if (!bitir || no < 0) return; if (no + 1 < SAHNE.length) sahne(no + 1, 1); else hikayeGec('bitti') }
 export const hikayeAn = () => ({ no, t, toplam: SAHNE.length, yazi: el?.alt.textContent || '' });
 /* bu sahnede duyulması gereken kayıt ve filmdeki başlangıcı */
-function kayit(i) { while (i > 0 && !SAHNE[i].ses) i--; return { ad: 'ac_' + yer(SAHNE[i].ses), t: SAHNE[i].t + SAHNE[i].bas } }
+function kayit(i) { while (i > 0 && !SAHNE[i].ses) i--; if (!SAHNE[i].ses) return null; return { ad: on + yer(SAHNE[i].ses), t: SAHNE[i].t + SAHNE[i].bas } }
 function resim(a) { return kare[a] ??= (() => { const r = new Image(); r.alt = ''; r.src = `hikaye/${yer(a)}.webp`; r.hazir = r.decode().catch(() => { }); return r })() }
 /* sahneyi aç. atla: dokunarak geçildi, ses de o yere atlar */
 function sahne(i, atla) {
-  no = i; gurN = 0; const s = SAHNE[i], k = kayit(i); if (atla) { t = s.t; soz = null; snd.anlatKes(.08); if (!s.ses) { if (snd.anlat(k.ad, t - k.t)) soz = k } }
+  no = i; gurN = 0; const s = SAHNE[i], k = kayit(i); if (atla) { t = s.t; soz = null; snd.anlatKes(.08); if (!s.ses && k) { if (snd.anlat(k.ad, t - k.t)) soz = k } }
   const eski = el.kutu.lastElementChild, r = resim(s.ad); r.className = ''; el.kutu.append(...(s.ilk || []).map(x => resim(x[1])).reverse(), r); if (s.ilk) for (const x of s.ilk) el.kutu.append(resim(x[1]));
   for (const c of [...el.kutu.children]) if (c !== eski && c !== r && !(s.ilk || []).some(x => resim(x[1]) === c)) c.remove(); if (eski && eski !== r) el.kutu.prepend(eski);
   r.style.opacity = 0; if (SAHNE[i + 1]) resim(SAHNE[i + 1].ad); for (const x of SAHNE[i + 1]?.ilk || []) resim(x[1]);
@@ -65,10 +66,11 @@ function kos(z) {
   while (s.gur && gurN < s.gur.length && t - s.t >= s.gur[gurN][2]) { const [a, g, , h] = s.gur[gurN++]; snd.play(a, g, h || 1) }
   ciz(dt);
 }
-export async function hikayeAc(w, son) {
-  bitir = son; who = w; no = -1; t = 0; soz = null; kare = {}; const E = (a, c) => { const e = document.createElement(a); if (c) e.className = c; return e }, film = E('div', 'film'), kutu = E('div', 'kutu'), yag = E('canvas'), cak = E('i', 'cak'), alt = E('p'); yag.width = 960; yag.height = 540; yag.hidden = true;
+/* liste: başka bir film, onu: kayıt adlarının önü */
+export async function hikayeAc(w, son, liste = ACILIS, onu = 'ac_') {
+  kurFilm(liste); on = onu; bitir = son; who = w; no = -1; t = 0; soz = null; kare = {}; const E = (a, c) => { const e = document.createElement(a); if (c) e.className = c; return e }, film = E('div', 'film'), kutu = E('div', 'kutu'), yag = E('canvas'), cak = E('i', 'cak'), alt = E('p'); yag.width = 960; yag.height = 540; yag.hidden = true;
   film.append(kutu, yag, cak, alt); film.style.opacity = 0; $('sayfa').replaceChildren(film); el = { kutu, yag, cak, alt, g: yag.getContext('2d'), w: null };
-  for (const i of [0, 1, 2]) resim(SAHNE[i].ad); await Promise.race([Promise.all([resim(SAHNE[0].ad).hazir, snd.hazir()]), new Promise(r => setTimeout(r, 6000))]); if (bitir !== son) return;
+  for (const i of [0, 1, 2]) if (SAHNE[i]) resim(SAHNE[i].ad); await Promise.race([Promise.all([resim(SAHNE[0].ad).hazir, snd.hazir()]), new Promise(r => setTimeout(r, 6000))]); if (bitir !== son) return;
   for (const s of SAHNE) for (const a of [s.ad, ...(s.ilk || []).map(x => x[1])]) if (!kare[a]) new Image().src = `hikaye/${yer(a)}.webp`;
   snd.level('ruzgar', .1, 2500); snd.level('yagmur', .05); onceki = performance.now(); sahne(0); requestAnimationFrame(kos);
 }

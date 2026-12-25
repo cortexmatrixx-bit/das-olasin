@@ -3,8 +3,8 @@ const $ = id => document.getElementById(id);
 /* sev: oyun.js'teki seviye numarası, kapak: {k} kız w, oğlan m. acik: yapımı bitti mi */
 export const BOLUM = [
   { ad: 'Daş Olasın', sev: 1, kapak: 'hikaye/18{k}-yola-cikan.webp', yazi: 'Ananın ardından dağa çık, zirveye var.', acik: 1 },
-  { ad: 'Kuşlar', sev: 8, kapak: 'harita/4.jpg', yazi: 'Beyaz güvercinin peşinden çöle gir.', acik: 0 },
-  { ad: 'Yolcu Yolunda Gerek', sev: 9, kapak: 'hikaye/01-koy.webp', yazi: 'Sabah oldu, yol seni bekliyor.', acik: 0 }];
+  { ad: 'Kuşlar', sev: 8, kapak: 'hikaye/b2{k}-kuslar.webp', yazi: 'Beyaz güvercinin peşinden çöle gir.', acik: 1 },
+  { ad: 'Yolcu Yolunda Gerek', sev: 9, kapak: 'hikaye/y2{k}-yol.webp', yazi: 'Sabah oldu, yol seni bekliyor.', acik: 1 }];
 /* bit: biten son bölüm, b: sıradaki ya da yarım kalan bölüm, k: 1. bölümün kademesi, var: hikâyeye başladı mı. Eskiden zirveye varmış olan 1. bölümü bitirmiş sayılır */
 export function hikKur(cfg) { return cfg.hik ||= cfg.sev?.[1] ? { bit: 1, b: 2, k: 1, var: 1 } : { bit: 0, b: 1, k: 1, var: 0 } }
 export function bolumCiz(cfg, sec) {
