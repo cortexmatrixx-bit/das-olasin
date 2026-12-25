@@ -36,4 +36,4 @@ export const KOY_FILMI = [
   { ad: 'k12{k}-anahtar', sn: 3.9, ses: 'y7', bas: .5, yazi: [[0, 'Al bunu.', 'adam'], [.9, 'Köydeki eski hanın anahtarı.', 'adam']], kam: [.5, .5, 1.03, .5, .6, 1.4], gur: [['o_anahtar', .7, .15], ['o_anahtar', .4, 2.9]] },
   { ad: 'k13{k}-yol', sn: 5.6, yazi: [], kam: [.42, .62, 1.24, .5, .5, 1.02], gur: [...[0, 1, 2, 3, 4, 5].map(i => ['adim_top' + i % 4, .4 - i * .04, .4 + i * .62]), ['o_can', .5, 1.6]] },
   { ad: 'k14-can', sn: 5.4, yazi: [[1, 'Çan sustu.', 'dis'], [2.5, 'Ama ipi hâlâ sallanıyordu.', 'dis']], kam: [.5, .28, 1.3, .56, .62, 1.26], gur: [['o_gicirti', .45, .9], ['o_gicirti', .35, 3.2, .85]] },
-  { ad: 'k15-kara', sn: 3.8, yazi: [[.5, '4. Bölüm: Terk Edilmiş Köy', 'dis']], kam: [.5, .5, 1, .5, .5, 1], gur: [['o_can', .3, .8]] }];
+  { ad: 'k15-kara', sn: 3.8, yazi: [[.5, '4. Bölüm: Üç Başlı Yılan', 'dis']], kam: [.5, .5, 1, .5, .5, 1], gur: [['o_can', .3, .8]] }];
