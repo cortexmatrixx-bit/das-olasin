@@ -67,7 +67,7 @@ vec3 al(vec2 d){vec3 c=texture2D(t,min(u*k+d*px,k-px*.5)).rgb;if(e>0.){c=saglam(
   ciz(m, t) { this.d.material = m; this.ren.setRenderTarget(t); if (t) this.ren.clear(true, false, false); this.ren.render(this.dS, this.dC) }
   render() {
     const { ren, w, h, sahne } = this, W = Math.round(w * this.s), H = Math.round(h * this.s), ac = ren.autoClear, gl = ren.getContext(), golge = ren.shadowMap.autoUpdate; sahne.viewport.set(0, 0, W, H); sahne.scissor.set(0, 0, W, H); sahne.scissorTest = this.s < 1; gokU.uR.value.set(1 / W, 1 / H);
-    this.cam.updateMatrixWorld(); ren.shadowMap.autoUpdate = false; ren.autoClear = false; ren.setRenderTarget(this.gokT); ren.render(this.gokS, this.cam); ren.shadowMap.autoUpdate = golge; ren.autoClear = true; ren.setRenderTarget(sahne); ren.render(this.scene, this.cam);
+    this.cam.updateMatrixWorld(); ren.shadowMap.autoUpdate = false; ren.autoClear = false; if (!this.gokAtla) { ren.setRenderTarget(this.gokT); ren.render(this.gokS, this.cam) } ren.shadowMap.autoUpdate = golge; ren.autoClear = true; ren.setRenderTarget(sahne); ren.render(this.scene, this.cam);
     ren.setRenderTarget(sahne); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]); /* derinlik belleğe boşa yazılmasın */ ren.autoClear = false; ren.shadowMap.autoUpdate = false; const kx = W / w, ky = H / h; this.uniforms.uP.value = this.parlama ? .42 : 0;
     if (this.parlama) {
       const A = this.mA.uniforms, B = this.mB.uniforms, K = this.kat, G = [0, .52, .6, .5, .94];
