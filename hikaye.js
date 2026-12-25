@@ -51,7 +51,7 @@ function ciz(dt) {
   r.style.transform = d; r.style.opacity = no ? Math.min(1, q / .3) : 1; for (const [n, a] of s.ilk || []) { const g = resim(a); g.style.transform = d; g.style.opacity = q < n ? 1 : 0; r.style.opacity = 1 }
   if (q > .35) while (el.kutu.firstElementChild !== r && !(s.ilk || []).some(x => resim(x[1]) === el.kutu.firstElementChild)) el.kutu.firstElementChild.remove();
   /* alt yazı */
-  let w = null; for (const a of s.yazi) if (t >= a.t) w = a; if (t > s.t + s.sn - .12) w = null; if (el.w !== w) { el.w = w; el.alt.textContent = w ? w[1] : ''; el.alt.className = w ? w[2] : '' }
+  let w = null; for (const a of s.yazi) if (t >= a.t) w = a; if (t > s.t + s.sn - .12) w = null; if (el.w !== w) { el.w = w; el.alt.textContent = w ? w[1].replace('{hitap}', who === 'w' ? 'Abla' : 'Amca') : ''; el.alt.className = w ? w[2] : '' }
   const c = s.cak ? q - s.cak : -1; el.cak.style.opacity = c >= 0 && c < .5 ? .7 * (1 - c / .5) : 0; el.kutu.parentElement.style.opacity = Math.min(1, t / .9);
   /* yağmur */
   const Y = el.yag, g = el.g; if (Y.hidden !== !s.yagmur) Y.hidden = !s.yagmur; if (!s.yagmur) return; const W = Y.width, H = Y.height; g.clearRect(0, 0, W, H); g.save();

@@ -1,0 +1,57 @@
+// Envanter: fener, kılıç, kolye. Üç küçük kutu (1 2 3 ya da dokunma), eldeki kılıç ve onun savruluşu, kılıç eldeyken sol ele geçen fener.
+// Kayıt cfg.env içinde durur: oyun kapansa da, sonraki bölümde de eşyalar oyuncuda kalır. Hiçbir eşya kendiliğinden kullanılmaz.
+import * as THREE from 'three';
+import { uzan, elCevir, tutus } from './insan.js';
+import { HAFIF } from './telefon.js';
+import * as snd from './ses.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), $ = i => document.getElementById(i), SAV = .44;
+const ESYA = [
+  ['fener', 'Fener', '<path d="M9 9h14M11 9l2-4h6l2 4M16 5V3M10 27h12M11 9c-2 5-2 13 0 18M21 9c2 5 2 13 0 18"/><path class="dolu" d="M16 13c3 3 4 5 4 7a4 4 0 0 1-8 0c0-2 1-4 4-7z"/>'],
+  ['kilic', 'Kılıç', '<path class="dolu" d="M27 4l-2 6-13 13-3-3L22 7z"/><path d="M27 4l-2 6-13 13-3-3L22 7zM6 18l8 8M10 22l-6 6"/>'],
+  ['kolye', 'Kolye', '<path d="M7 4c0 9 4 13 9 14 5-1 9-5 9-14"/><path class="dolu" d="M16 28c-5-3-6-5-6-7a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 2-1 4-6 7z"/>']];
+/* kılıç: kabzanın ortası sıfırda, ağzı +y */
+function kilicYap() {
+  const g = new THREE.Group(), celik = new THREE.MeshStandardMaterial({ color: 0xc3ccd4, metalness: .82, roughness: .26, emissive: 0x4a5a6c, emissiveIntensity: .8 }), pirinc = new THREE.MeshStandardMaterial({ color: 0x9a7436, metalness: .75, roughness: .4 }), deri = new THREE.MeshStandardMaterial({ color: 0x3a2115, roughness: .85 });
+  /* ağız: ortası sırtlı baklava kesit, uca doğru incelir */ const L = 14, P = [], I = [], en = t => t > .86 ? .026 * Math.sqrt(Math.max(0, 1 - ((t - .86) / .14) ** 1.6)) : .031 - .005 * t; for (let i = 0; i <= L; i++) { const t = i / L, w = en(t), k = .0065 * (1 - .5 * t), y = .11 + t * .80; P.push(w, y, 0, 0, y, k, -w, y, 0, 0, y, -k); if (i) for (let j = 0; j < 4; j++) { const a = (i - 1) * 4 + j, b = (i - 1) * 4 + (j + 1) % 4; I.push(a, b, a + 4, b, b + 4, a + 4) } }
+  let b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); b.setIndex(I); b = b.toNonIndexed(); b.computeVertexNormals(); const e = new THREE.Mesh(b, celik); celik.side = THREE.DoubleSide; g.add(e);
+  const bal = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-.115, .118, 0), V(-.06, .10, 0), V(0, .098, 0), V(.06, .10, 0), V(.115, .118, 0)]), 16, .0105, 8), pirinc); for (const x of [-.115, .115]) { const t = new THREE.Mesh(new THREE.SphereGeometry(.017, 10, 8), pirinc); t.position.set(x, .118, 0); g.add(t) }
+  const kab = new THREE.Mesh(new THREE.CylinderGeometry(.0155, .0175, .19, 10), deri); for (let i = 0; i < 8; i++) { const h = new THREE.Mesh(new THREE.TorusGeometry(.0172, .0028, 5, 12).rotateX(Math.PI / 2), deri); h.position.y = -.08 + i * .023; g.add(h) } const top = new THREE.Mesh(new THREE.SphereGeometry(.027, 14, 10), pirinc); top.position.y = -.112; top.scale.y = .8; g.add(bal, kab, top); g.traverse(m => { if (m.isMesh) m.castShadow = true }); return g
+}
+/* savuruş: elin yolu ve ağzın yönü, oyuncunun eksenlerinde (x negatif sağ el) */
+const YOL = [[[-.52, 1.62, -.02], [-.45, .80, -.55]], [[-.46, 1.66, .30], [-.30, .85, .45]], [[-.12, 1.32, .60], [.10, .18, 1]], [[.20, 1.02, .46], [.80, -.35, .42]], [[.26, .92, .26], [.90, -.42, -.10]]], DUR = [[-.30, .98, .30], [-.10, .66, .74]];
+const ara = (k, u) => { const x = Math.min(YOL.length - 1.0001, u * (YOL.length - 1)), i = x | 0, f = x - i; return V(...YOL[i][k]).lerp(V(...YOL[i + 1][k]), f) };
+export class Envanter {
+  constructor({ scene, cfg, kaydet, hint, touch }) {
+    Object.assign(this, { cfg, kaydet, hint, touch }); this.g = kilicYap(); this.g.visible = false; scene.add(this.g); this.k = 0; this.s = 0; this.acik = false; this.nT = 0; this.y = 1;
+    /* savrulan ağzın izi */ const n = this.n = HAFIF ? 10 : 16, G = new THREE.BufferGeometry(), I = []; for (let i = 1; i < n; i++) { const a = i * 2; I.push(a - 2, a - 1, a, a - 1, a + 1, a) } G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); const u = new Float32Array(n * 2); for (let i = 0; i < n; i++) u[i * 2] = u[i * 2 + 1] = 1 - i / (n - 1); G.setAttribute('a', new THREE.BufferAttribute(u, 1)); G.setIndex(I); this.iz = new THREE.Mesh(G, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'attribute float a;varying float v;void main(){v=a;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float v;uniform float k;void main(){gl_FragColor=vec4(vec3(.62,.78,.95)*v*v*k*.55,1.);}' })); this.iz.frustumCulled = false; this.iz.visible = false; scene.add(this.iz); this.izP = [];
+    const kutu = this.kutu = $('env'); kutu.replaceChildren(...ESYA.map(([id, ad, s], i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.e = id; b.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${s}</svg><kbd>${i + 1}</kbd>`; b.setAttribute('aria-label', ad); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.kullan(i) }); return b })); this.ciz()
+  }
+  get var() { return this.cfg.env ||= {} }
+  ver(...l) { for (const e of l) this.var[e] = 1; this.kaydet(); this.ciz() }
+  /* bölüm başı: v envanter bu sahnede var mı */
+  goster(v) { this.acik = v; if (!v) { this.kilicta = false; this.k = 0; this.g.visible = this.iz.visible = false } this.oner(null); this.ciz() }
+  oner(id) { if (this.on === id) return; this.on = id; this.ciz() }
+  ciz() { this.kutu.hidden = !this.acik; for (const b of this.kutu.children) { const e = b.dataset.e; b.disabled = !this.var[e]; b.classList.toggle('acik', e === 'fener' ? !!this.fener : e === 'kilic' && !!this.kilicta); b.classList.toggle('oner', this.on === e); b.setAttribute('aria-pressed', b.classList.contains('acik')) } const el = document.querySelector('#tuslar [data-k=KeyE]'); if (el) el.textContent = this.acik && this.kilicta ? 'Vur' : 'El' }
+  kullan(i) {
+    if (!this.acik || this.kilit) return; const e = ESYA[i]?.[0]; if (!e) return; if (!this.var[e]) return; if (this.on === e) this.on = null;
+    if (e === 'fener') { this.fener = !this.fener; snd.play('o_cakmak', .7, this.fener ? 1 : .8); this.hint(this.fener ? 'Fener yandı' : 'Fener söndü', 1.4) }
+    if (e === 'kilic') { this.kilicta = !this.kilicta; snd.play('d_cek', .8, this.kilicta ? 1 : .8); this.hint(this.kilicta ? this.touch ? 'Kılıç elinde. Vur ile savur' : 'Kılıç elinde. Sol tık ya da E ile savur' : 'Kılıcını kınına koydun', 2) }
+    if (e === 'kolye') { snd.play('d_kolye', .8); this.hint("Duru ile Dila'nın kolyesi. Avucunda hafifçe ısınıyor", 3) } this.ciz()
+  }
+  /* savur: vuruşun değdiği an bir kez isabet() çağrılır */
+  vur() { if (!this.kilicta || this.s > 0) return false; this.s = .0001; this.deg = false; snd.play('d_sav' + (Math.random() * 2 | 0), .8, .94 + Math.random() * .12); return true }
+  adim(dt, isabet) { this.k += ((this.kilicta ? 1 : 0) - this.k) * (1 - Math.exp(-dt * 11)); if (this.s > 0) { this.s += dt / SAV; if (!this.deg && this.s > .42) { this.deg = true; isabet?.() } if (this.s >= 1.25) this.s = 0 } }
+  /* kolları kılıca ve sol eldeki fenere göre koyar */
+  poz(J, me, saat) {
+    if (this.k < .02) return; const w = this.k, u = Math.min(1, this.s), v = Math.min(1, me.v / 4), sal = Math.sin(me.ph * 6.283) * .05 * v, g = this.s > 0 ? (this.s < .16 ? this.s / .16 : this.s > 1 ? 1 - (this.s - 1) / .25 : 1) : 0, h = V(...DUR[0]), d = V(...DUR[1]); h.y += J.P[3].y - 1.24 + sal + .008 * Math.sin(saat * 2); h.z += J.P[3].z; const h1 = ara(0, u), d1 = ara(1, u); h1.y += J.P[3].y - 1.24; h1.z += J.P[3].z; h.lerp(h1, g); d.normalize().lerp(d1.normalize(), g).normalize(); this.d = d;
+    uzan(J, 11, h, V(-.8, -.6, -.4), w, true); const n = V(1, 0, 0).addScaledVector(d, -d.x); if (n.lengthSq() < .06) n.set(0, 1, 0).addScaledVector(d, -d.y); n.normalize(); elCevir(J, 11, V().crossVectors(n, d), n, w);
+    if (this.fener) { uzan(J, 7, V(.34, J.P[3].y - .08 + sal, J.P[3].z + .36), V(.8, -.6, -.3), w, true); elCevir(J, 7, V(-.25, -.16, 1), V(-1, .12, -.25), w) }
+  }
+  /* ağzın ucu (dünya) */
+  gorunur(J, root, gorunsun) {
+    const v = this.k > .25 && gorunsun && J; this.g.visible = !!v; if (!v) { this.iz.visible = false; this.izP.length = 0; return } const p = tutus(J, 11).p.applyMatrix4(root), q = new THREE.Quaternion().setFromRotationMatrix(root), d = (this.d || V(0, 1, 0)).clone().applyQuaternion(q), yan = V(1, 0, 0).applyQuaternion(q); const z = V().crossVectors(yan, d).normalize(), x = V().crossVectors(d, z); this.g.position.copy(p); this.g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(z, d, x.negate())); this.uc = p.clone().addScaledVector(d, .9);
+    const o = this.izP; if (this.s > .12 && this.s < 1) { o.unshift([p.clone().addScaledVector(d, .3), this.uc.clone()]); if (o.length > this.n) o.pop() } else if (o.length) o.pop(); this.iz.visible = o.length > 2; if (this.iz.visible) { const a = this.iz.geometry.attributes.position; for (let i = 0; i < this.n; i++) { const e = o[Math.min(i, o.length - 1)]; e[0].toArray(a.array, i * 6); e[1].toArray(a.array, i * 6 + 3) } a.needsUpdate = true; this.iz.material.uniforms.k.value = 1 }
+  }
+  /* fenerin tutulduğu el: kılıç eldeyse sol */
+  el(J) { return tutus(J, this.k > .5 ? 7 : 11).p }
+}

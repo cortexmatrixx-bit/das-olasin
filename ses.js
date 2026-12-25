@@ -43,6 +43,18 @@ export const anlatAn = () => an && ac.state === 'running' ? ac.currentTime - an.
 export function anlatKes(sn = .25) { if (!an) return; const a = an, t = ac.currentTime; an = null; a.G.gain.setValueAtTime(a.G.gain.value, t); a.G.gain.linearRampToValueAtTime(0, t + sn); a.s.stop(t + sn + .05) }
 /* her karede çağrılır; olaylar birikmesin diye yalnız değer değişince yazar (en sık 0,1 sn, en geç 1 sn, sıfıra inerken hemen) */
 export function level(n, g, f) { const l = loops[n]; if (!l) return; const t = ac.currentTime, yaz = (p, k, v) => { const o = l[k]; if (o && v === o.v) return; if (o && !(v === 0) && (t - o.t < .1 || (Math.abs(v - o.v) < .02 * Math.max(Math.abs(o.v), .01) && t - o.t < 1))) return; p.cancelScheduledValues(t); p.setTargetAtTime(v, t, .15); l[k] = { v, t } }; yaz(l.G.gain, 'yg', g); if (f) yaz(l.F.frequency, 'yf', f) }
+/* bölümün kendi sesleri: ancak o bölüm açılınca iner */
+export async function paket(L) { await Promise.all(L.map(async n => { if (raw[n] || buf[n]) return; try { const r = await fetch(`ses/${n}.mp3`); if (r.ok) { raw[n] = await r.arrayBuffer(); if (ac) await coz(n) } } catch { } })) }
+/* sonradan inen döngüler: ilk çağrıda kurulur. dongu(null) hepsini susturur */
+const DN = {}; export function dongu(n, g = 0) {
+  if (!ac) return; if (n === null) { for (const k in DN) dongu(k, 0); return } let d = DN[n]; if (!d) { if (g <= 0 || !buf[n]) return; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = loopable(buf[n]); s.loop = true; G.gain.value = 0; s.connect(G).connect(master); s.start(); d = DN[n] = { s, G, g: 0 } }
+  if (Math.abs(g - d.g) < .012 && !(g === 0 && d.g)) return; if (g === d.g) return; d.g = g; d.G.gain.setTargetAtTime(g, ac.currentTime, g ? .3 : .15); if (g === 0) { d.s.stop(ac.currentTime + 1.2); delete DN[n] }
+}
+/* bölüm müziği: biri biterken öteki yavaşça girer. Döngüler başı sonu birleşik yazıldı */
+let mz = null; export function muzik(n, g = .35) {
+  if (!ac || (mz?.n === n && Math.abs(mz.g - g) < .01) || (!mz && !n)) return; const t = ac.currentTime; if (mz?.n === n) { mz.g = g; mz.G.gain.setTargetAtTime(g, t, .5); return } if (mz) { mz.G.gain.cancelScheduledValues(t); mz.G.gain.setTargetAtTime(0, t, .55); mz.s.stop(t + 3); mz = null } if (!n || !buf[n]) return
+  const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf[n]; s.loop = n === 'mz_savas'; G.gain.value = 0; G.gain.setTargetAtTime(g, t, n === 'mz_savas' ? .35 : 1.2); s.connect(G).connect(master); s.start(); mz = { n, g, s, G }
+}
 export function thunder(dist, pan) { const near = dist < 1, k = near ? ['gok_crack_tail_a', 'gok_crack_tail_b'] : ['gok_deep_roll_a', 'gok_deep_roll_b']; play(k[Math.random() * 2 | 0], near ? 1.5 : 1.1 - .15 * dist, .92 + Math.random() * .14, .15 + dist * 1.1, 0, pan * .5) }
 
 /* Teyze: rüzgârda uzaktan gelir, soldan sağa geçer ve uzaklaşır; taş olunca yakından söyler */
