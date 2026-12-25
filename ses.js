@@ -4,7 +4,7 @@ const SOZ = 1; // teyzenin fırtınaya göre yüksekliği
 const TEYZE = 8; // ses/teyzeN.mp3 sayısı. teyzea-c ananın kendi bedduaları: daş, buz, kum
 const NAMES = ['yagmur', 'ruzgar', 'gok_crack_tail_a', 'gok_crack_tail_b', 'gok_deep_roll_a', 'gok_deep_roll_b', 'taslasma', 'taslasma_dongu', 'ates', 'kizak', ...['ot', 'tas', 'top', 'kar'].flatMap(k => [0, 1, 2, 3].map(i => 'adim_' + k + i)), 'kalp', 'dagilma', 'kalp_al', 'canavar_yer', 'canavar_cik', 'canavar_kukre', 'canavar_firlat', 'canavar_bos', ...[0, 1, 2, 3, 4].map(i => 'kaya' + i), ...[0, 1, 2, 3, 4, 5].map(i => 'vurus' + i), 'buz0', 'buz1', ...['ana1', 'ana2', 'ana3', 'dis1', 'dis2', 'dis3', 'dis4', 'dis5', 'w1', 'w2', 'w3', 'm1', 'm2', 'm3'].map(n => 'ac_' + n), ...Array.from({ length: TEYZE }, (_, i) => 'teyze' + i), 'teyzea', 'teyzeb', 'teyzec'], raw = {};
 /* konuşmalar ve türkü oyunun açılışını bekletmez, arkadan iner */
-const EK = ['kus0', 'kus1', 'kus_ucus', 'kapi_cal', 'kapi_ac', 'sofra', ...['ad1', 'm1', 'w1', 'ad2', 'm2', 'w2', 'ad3', 'ad4', 'ad5'].map(n => 'ev_' + n), 'hik1', 'hik2', 'ana2', 'hik3', 'ana3', 'evlat3w', 'evlat3m', 'hik4', 'ana4', 'evlat4w', 'evlat4m', 'hik5', 'ana5', 'evlat5w', 'evlat5m', 'ana9', 'turku'];
+const EK = ['kus0', 'kus1', 'kus_ucus', 'kapi_cal', 'kapi_ac', 'sofra', ...['kus_m', 'kus_w', 'ad1', 'm1', 'w1', 'ad2', 'm2', 'w2', 'ad3', 'ad4', 'ad5'].map(n => 'ev_' + n), 'hik1', 'hik2', 'ana2', 'hik3', 'ana3', 'evlat3w', 'evlat3m', 'hik4', 'ana4', 'evlat4w', 'evlat4m', 'hik5', 'ana5', 'evlat5w', 'evlat5m', 'ana9', 'turku'];
 export async function ekler() { for (const n of EK) if (!raw[n]) try { const r = await fetch(`ses/${n}.mp3`); if (r.ok) { raw[n] = await r.arrayBuffer(); if (ac) await coz(n) } } catch { } }
 const coz = async n => { if (raw[n] && !buf[n]) { const d = raw[n]; raw[n] = true; try { buf[n] = await ac.decodeAudioData(d) } catch { } } };
 export const fetchAll = () => Promise.all(NAMES.map(async n => { try { const r = await fetch(`ses/${n}.mp3`); if (r.ok) raw[n] = await r.arrayBuffer() } catch { } }));
@@ -76,6 +76,15 @@ export function teyzeKur(c, b, cikis, yakin, t, yon, hal = { h: [1, 1], tt: 3.1,
   s.start(t); u.start(Math.max(0, t - .6)); o1.start(t); o2.start(t); for (const q of [u, o1, o2]) q.stop(son); return { G, P, s, u, son: n + 2.4, bitir() { P.disconnect(); try { cv.disconnect(ya) } catch { } } };
 }
 export function teyze(i, yakin, gec, yon) { const b = buf[TZ()[i]]; if (!ac || !b) return 0; ac.state === 'suspended' && ac.resume(); const g = Math.max(.65, gec), o = teyzeKur(ac, b, sozY, yakin, ac.currentTime + g, yon, HAL[i]); tz = o; kayit.push([+(ac.currentTime + g).toFixed(1), +o.son.toFixed(1), i]); setTimeout(() => { o.bitir(); if (tz === o) tz = null }, (g + o.son + .3) * 1000); return o.son }
+/* akıldan geçen ses: boğuk ve yankılı, bir kulaktan öbürüne geçer, arkasından iki soluk tekrarı gelir */
+export function zihin(n) {
+  if (!ac || !buf[n]) return 0; const t = ac.currentTime + .05, d = buf[n].duration, cv = yanki(ac), G = ac.createGain(); G.gain.value = .95; G.connect(sozY);
+  for (const [g, hiz, tiz, kuru, p0, p1, k] of [[0, .95, 2300, .42, -.55, .55, 1], [.62, .90, 1400, .16, .7, -.4, .55], [1.34, .85, 900, .06, -.7, .2, .34]]) {
+    const s = ac.createBufferSource(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), a = ac.createGain(), K = ac.createGain(), P = ac.createStereoPanner(), n2 = d / hiz; s.buffer = buf[n]; s.playbackRate.value = hiz; hp.type = 'highpass'; hp.frequency.value = 210; lp.type = 'lowpass'; lp.frequency.setValueAtTime(tiz * .5, t + g); lp.frequency.linearRampToValueAtTime(tiz, t + g + n2 * .4); lp.frequency.linearRampToValueAtTime(tiz * .4, t + g + n2);
+    a.gain.setValueAtTime(0, t + g); a.gain.linearRampToValueAtTime(k, t + g + n2 * .22); a.gain.setValueAtTime(k, t + g + n2 * .7); a.gain.linearRampToValueAtTime(0, t + g + n2); P.pan.setValueAtTime(p0, t + g); P.pan.linearRampToValueAtTime(p1, t + g + n2); K.gain.value = kuru; s.connect(hp).connect(lp).connect(a); a.connect(K).connect(P); a.connect(cv); P.connect(G); s.start(t + g);
+  }
+  const Y = ac.createGain(); Y.gain.value = .9; cv.connect(Y).connect(G); setTimeout(() => { try { cv.disconnect(Y); G.disconnect() } catch { } }, (d * 1.2 + 4.6) * 1000); return d + 1.4;
+}
 export const sure = n => buf[n]?.duration || 0, hazir = () => bekle;
 
 /* duraklatınca bütün sesler olduğu yerde bekler */

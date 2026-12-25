@@ -51,9 +51,14 @@ export class Guvercin {
   /* hedefe uçar; varınca konar. yol: [p0, p1, p2, p3] eğrisi, sure: saniye */
   uc(hedef, sure, tepe = 3, yan = 0, konsun = true) { const a = this.pos.clone(), b = hedef.clone(), d = b.clone().sub(a), s = V(-d.z, 0, d.x).normalize().multiplyScalar(yan); this.eg = new THREE.CubicBezierCurve3(a, a.clone().addScaledVector(d, konsun ? .22 : .03).add(V(0, tepe, 0)).add(s), a.clone().addScaledVector(d, .74).add(V(0, tepe * (konsun ? .9 : 1.6), 0)).add(s), b); this.sure = sure; this.t = 0; this.hal = 'uc'; this.konsun = konsun; this.g.visible = true }
   gizle() { this.g.visible = false; this.hal = 'yok' }
+  /* konduğu yerin üstünde kanat çırparak döner, uzaktan kuş olduğu belli olur. don(false) yerine indirir */
+  don(v) { if (v && this.hal === 'dur') { this.hal = 'don'; this.t = 0; this.e = 0; this.ev = this.pos.clone(); this.da = this.yaw - Math.PI / 2 } this.dn = v }
   adim(dt, saat) {
     if (!this.g.visible) return; this.t += dt; const m = x => 1 - Math.exp(-dt * x);
-    if (this.hal === 'uc') {
+    if (this.hal === 'don') {
+      this.e = clamp(this.e + (this.dn ? dt / 1.3 : -dt / 1.1)); const e = us(this.e); this.da += dt * 1.5 * (.35 + .65 * e); const r = 1.7 * e * (this.buyuk || 1); this.pos.set(this.ev.x + Math.cos(this.da) * r, this.ev.y + e * (1.5 + .35 * Math.sin(this.t * 1.3)) * (this.buyuk || 1), this.ev.z + Math.sin(this.da) * r);
+      this.yaw += wrap(-this.da - this.yaw) * m(6); this.rol = mix(this.rol || 0, .42 * e, m(4)); this.pit = mix(this.pit || 0, -.12 * (1 - e), m(6)); this.fren = 1 - e; this.k += ((this.dn || e > .1 ? 0 : 1) - this.k) * m(12); this.f += dt * 4.2; const c = this.f * 6.283; this.Ah = Math.sin(c); this.kur(.18 + Math.cos(c) * .85); if (!this.dn && this.e <= 0) { this.hal = 'dur'; this.t = 0; this.pos.copy(this.ev) }
+    } else if (this.hal === 'uc') {
       const u0 = Math.min(1, this.t / this.sure), u = this.konsun ? (u0 < .12 ? u0 * u0 / .24 : u0 > .85 ? 1 - (1 - u0) ** 2 / .3 : u0 - .06) : u0 * (.35 + .65 * u0), uu = this.konsun ? clamp(u / .985) : u, p = this.eg.getPoint(uu), t = this.eg.getTangent(Math.min(.999, uu + .001)), son = this.konsun ? clamp((this.sure - this.t) / .9) : 1, kal = clamp(this.t / .8);
       this.pos.copy(p); if (Math.hypot(t.x, t.z) > .05) { const h = Math.atan2(t.x, t.z), d = wrap(h - this.yaw); this.yaw += d * m(7); this.rol = mix(this.rol || 0, -d * 1.1, m(4)) } this.fren = Math.max(1 - son, (1 - kal) * .8); this.pit = mix(this.pit || 0, -Math.asin(clamp(t.y * .5 + .5) * 2 - 1) * .6 - (1 - son) * .75 - (1 - kal) * .5, m(8)); this.k += ((son < .06 ? 1 : 0) - this.k) * m(son < .06 ? 14 : 16);
       this.f += dt * mix(8.2, 6, kal) * (1 + .25 * (1 - son)); const c = this.f * 6.283, suz = this.konsun ? clamp((Math.sin(this.t * 1.7 - 1) - .72) * 5) * son * kal : 0, gen = mix(.98, .62, kal) * (1 + .35 * (1 - son)) * (1 - suz); this.Ah = Math.sin(c) * (1 - suz); this.kur(mix(.16 + Math.cos(c) * gen, .14, suz)); if (this.konsun && this.t >= this.sure) { this.hal = 'dur'; this.t = 0; this.pos.copy(this.eg.v3); this.vardi?.() }
@@ -61,6 +66,6 @@ export class Guvercin {
       this.k += (1 - this.k) * m(9); this.pit = mix(this.pit || 0, 0, m(10)); this.rol = mix(this.rol || 0, 0, m(10)); this.fren = mix(this.fren || 0, 0, m(5)); this.Ah = 0; /* başını sık sık, küçük hareketlerle çevirir */
       if ((this.bakT -= dt) <= 0) { this.bakT = .5 + Math.random() * 1.5; this.bakH = this.ilgi !== undefined && Math.random() < .6 ? Math.max(-1.3, Math.min(1.3, this.ilgi)) : (Math.random() - .5) * 2.0 } this.bak += (this.bakH - this.bak) * m(16); this.bob = this.ot > 0 ? .5 + .5 * Math.sin(saat * 9) : (this.bob || 0) * (1 - m(8)); this.ot = Math.max(0, (this.ot || 0) - dt); this.kur(.1 * (1 - this.k));
     }
-    this.g.position.copy(this.pos); this.g.position.y += this.taban; this.g.rotation.set(this.pit || 0, this.yaw, this.rol || 0, 'YXZ'); if (this.hal === 'dur') this.g.position.y += .0015 * Math.sin(saat * 5);
+    const by = this.buyuk || 1; this.g.scale.setScalar(this.boy * by); this.ak.emissiveIntensity = .05 + .42 * clamp((by - 1) / 1.5); this.g.position.copy(this.pos); this.g.position.y += this.taban * by; this.g.rotation.set(this.pit || 0, this.yaw, this.rol || 0, 'YXZ'); if (this.hal === 'dur') this.g.position.y += .0015 * Math.sin(saat * 5);
   }
 }

@@ -1,6 +1,7 @@
 // Bölümlerin filmleri. Alanlar hikaye.js'in başında anlatılır.
 /* 2. bölümün sonu: Tanrı misafiri */
 export const EV_FILMI = [
+  { ad: 'e0{k}-aksam', sn: 3.8, yazi: [[.5, 'Güneş batıyor, çöle akşam iniyor.', 'dis']], kam: [.44, .5, 1.02, .52, .48, 1.16] },
   { ad: 'e1{k}-kapi', sn: 3.3, ses: 'ad1', bas: 1.35, yazi: [[0, 'Hoş geldin, buyur.', 'adam']], kam: [.5, .5, 1.02, .56, .46, 1.24], gur: [['kapi_ac', .9, .1]] },
   { ad: 'e2{k}-misafir', sn: 3.2, ses: '{k}1', bas: .4, yazi: [[0, 'Tanrı misafiri kabul eder misin?', 'evlat']], kam: [.52, .5, 1.03, .56, .40, 1.26] },
   { ad: 'e3-buyur', sn: 2.5, ses: 'ad2', bas: .4, yazi: [[0, 'Geç, buyur içeri.', 'adam']], kam: [.48, .46, 1.16, .5, .5, 1.03], gur: [['adim_tas0', .35, 1.9]] },

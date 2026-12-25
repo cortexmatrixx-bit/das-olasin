@@ -16,7 +16,7 @@ export class Fenerler {
     this.t = []; const m = new THREE.MeshStandardMaterial({ color: 0x4b2f1a, roughness: .85 }), g = sekil(), lg = new THREE.SphereGeometry(.12, 12, 10), lm = this.lm = YOLR.map(r => new THREE.MeshBasicMaterial({ color: new THREE.Color(...r) })), hm = this.hm = ISIK.map(r => new THREE.SpriteMaterial({ map: isik, color: new THREE.Color(...r), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     for (let i = 0; i < 15; i++) { const G = new THREE.Group(), e = new THREE.Mesh(g, m), l = new THREE.Mesh(lg, lm[0]), h = new THREE.Sprite(hm[0]); e.castShadow = !HAFIF; e.receiveShadow = true; l.position.set(0, 2.21, .34); h.position.copy(l.position); h.scale.setScalar(2.3); G.add(e, l, h); G.scale.setScalar(1.28); G.visible = false; scene.add(G); this.t.push(G) }
   }
-  gizle() { if (this.D) { this.sifir(); for (const t of this.t) t.visible = false } }
+  gizle() { if (this.D || this.t[0].visible) { this.sifir(); for (const t of this.t) t.visible = false } } /* sifir D'yi boşaltmış olsa da direkler önceki dağdan görünür kalmış olabilir */
   /* yeni başlangıçta yerler yeniden seçilir, oyun sürerken fener yerinden oynamaz */
   sifir() { this.D = null; this.sec = false }
   /* yol haritası değişince zemine oturur. Yer: oyuncunun yolu her katın eğimine nereden giriyorsa orası */

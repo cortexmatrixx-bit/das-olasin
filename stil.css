@@ -117,3 +117,12 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 /* bölüm adı: bölüm açılırken bir kere görünür */
 #bolumAd{position:fixed;z-index:30;left:0;right:0;bottom:15%;text-align:center;pointer-events:none;text-shadow:0 2px 22px #1a0d05,0 0 3px #1a0d05;opacity:0}#bolumAd span{display:block;font-size:clamp(18px,3vmin,30px);font-weight:700}#bolumAd b{display:block;font:400 clamp(46px,11vmin,120px)/1.05 "Dela Gothic One",Impact,sans-serif;color:var(--altin)}
 #bolumAd.gel{animation:bolumAd 5s ease both}@keyframes bolumAd{0%{opacity:0;transform:translateY(12px)}16%,68%{opacity:1;transform:none}100%{opacity:0}}@media(prefers-reduced-motion:reduce){#bolumAd.gel{animation-name:bolumAdD}@keyframes bolumAdD{0%,100%{opacity:0}16%,68%{opacity:1}}}
+
+/* güvercinin yeri */
+#kusIm{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform}
+#kusIm svg{position:absolute;left:-21px;top:-21px;width:42px;height:42px;fill:#fff;filter:drop-shadow(0 0 1.500px #14202c) drop-shadow(0 2px 6px rgba(5,9,14,.75))}
+#kusIm i{position:absolute;left:-9px;top:-9px;width:18px;height:18px}
+#kusIm i::after{content:"";position:absolute;left:1px;top:-27px;border:8px solid transparent;border-bottom:11px solid var(--altin);border-top:0;filter:drop-shadow(0 1px 3px #05090e)}
+#kusIm.icte svg{left:-15px;top:-52px;width:30px;height:30px}
+#kusIm.icte i{transform:none!important}#kusIm.icte i::after{top:-13px;bottom:auto;border:6px solid transparent;border-top:8px solid var(--altin);border-bottom:0;left:3px}
+@media(prefers-reduced-motion:no-preference){#kusIm.icte svg{animation:kusIm 1.4s ease-in-out infinite}@keyframes kusIm{50%{translate:0 -5px}}}
