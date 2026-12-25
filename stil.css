@@ -128,3 +128,4 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 @media(prefers-reduced-motion:no-preference){#kusIm.icte svg{animation:kusIm 1.4s ease-in-out infinite}@keyframes kusIm{50%{translate:0 -5px}}}
 
 #kon9{position:fixed;left:50%;bottom:16%;translate:-50% 0;width:max-content;max-width:min(760px,calc(100vw - 32px));text-align:center;font-size:clamp(19px,2.4vw,26px);line-height:1.35;color:#fff;text-shadow:0 1px 3px #000,0 0 14px #000c;pointer-events:none;z-index:3}#kon9.yasli{color:#ffe2ae}@media (max-height:480px){#kon9{bottom:24%;font-size:17px}}
+@media(pointer:coarse) and (max-height:560px){#olcu.ad .buyuk{font-size:20px;line-height:1.3}#bolumAd b{font-size:34px}}
