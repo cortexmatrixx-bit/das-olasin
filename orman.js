@@ -3,7 +3,7 @@ import { kisi as agizKisi, icEkle } from './agiz.js';
 import * as THREE from 'three';
 import { HAFIF } from './telefon.js';
 import * as M from './golge.js';
-import { REST, LEN, NB, klip, joints, uzan, bones, egil, on, yaz } from './insan.js';
+import { REST, LEN, NB, klip, joints, uzan, elCevir, bones, egil, on, yaz } from './insan.js';
 import { clamp } from './dunya.js';
 import { alevMat } from './kar.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), YA = V(0, 1, 0), mix = (a, b, t) => a + (b - a) * t;
@@ -164,7 +164,7 @@ export class Yasli {
     if (this.konus > .01) on(J, [5], new THREE.Quaternion().setFromEuler(new THREE.Euler(.05 * Math.sin(saat * 5.1) * this.konus, .05 * Math.sin(saat * 2.3) * this.konus, 0)));
     if (bak) { const a = Math.atan2(bak.x - this.pos.x, bak.z - this.pos.z) - this.yaw, q = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.95, .95); this.bk = (this.bk || 0) + (q - (this.bk || 0)) * (1 - Math.exp(-dt * 4)); on(J, [4], new THREE.Quaternion().setFromAxisAngle(YA, this.bk * .35)); on(J, [5], new THREE.Quaternion().setFromAxisAngle(YA, this.bk * .85)) }
     /* baston: sağ elde, her iki adımda bir öne konur */ const p = this.ph * 6.283, y0 = this.v > .15 ? .28 + .20 * Math.sin(p) : .27, ka = this.v > .15 ? Math.max(0, Math.cos(p)) * .07 : 0, ust = V(-.27, .90 + n, .24 + .05 * o).lerp(V(-.05, .80, .30), o).lerp(V(-.12, .62, .62), kaldir), alt = V(-.30, ka, y0 + .08).lerp(V(-.02, 0, .56), o).lerp(V(-.12, .20, 1.35), kaldir);
-    if (cevir >= 0) { /* çıkrık kolu */ const a = cevir * 6.283; uzan(J, 11, V(-.06, 1.02 + .18 * Math.sin(a), .42 + .18 * Math.cos(a)), V(-.7, -.5, -.4), 1, true); uzan(J, 7, V(.10, 1.02 + .18 * Math.sin(a), .42 + .18 * Math.cos(a)), V(.7, -.5, -.4), 1, true) } else { uzan(J, 11, ust, V(-.8, -.4, -.5), 1, true); if (o > .3 || kaldir > .1) uzan(J, 7, ust.clone().add(V(.045, -.02, .0)), V(.8, -.4, -.5), Math.max(o, kaldir), true) }
+    if (cevir >= 0) { /* çıkrık kolu */ const a = cevir * 6.283; uzan(J, 11, V(-.06, 1.02 + .18 * Math.sin(a), .42 + .18 * Math.cos(a)), V(-.7, -.5, -.4), 1, true); uzan(J, 7, V(.10, 1.02 + .18 * Math.sin(a), .42 + .18 * Math.cos(a)), V(.7, -.5, -.4), 1, true) } else if (this.birak) { /* bastonsuz: iki el göğüs hizasında açılır (korku), sonra yanlara iner */ const k = this.el9 = (this.el9 || 0) + ((this.kork || 0) - (this.el9 || 0)) * (1 - Math.exp(-dt * 7)), ti = .012 * Math.sin(saat * 17) * k; for (const [a, s] of [[7, 1], [11, -1]]) { uzan(J, a, V(s * .30, .84, .08).lerp(V(s * .25, 1.30 + ti, .36), k), V(s * .8, -.5, -.5), 1, true); elCevir(J, a, V(s * .05, -1, .12).lerp(V(-s * .12, 1, .10), k), V(-s, -.05, -.05).lerp(V(-s * .15, .12, 1), k), 1) } } else { uzan(J, 11, ust, V(-.8, -.4, -.5), 1, true); if (o > .3 || kaldir > .1) uzan(J, 7, ust.clone().add(V(.045, -.02, .0)), V(.8, -.4, -.5), Math.max(o, kaldir), true) }
     this.kok.compose(this.pos, new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), this.yat || 0).multiply(new THREE.Quaternion().setFromAxisAngle(YA, this.yaw)), V(1, 1, 1)); bones(J, 'y', this.kok, this.tex); this.dt.needsUpdate = true; this.J = J; this.goz = yer(0, 1.62 - .46 * o, .12);
     if (this.birak) return; const A = yer(...(cevir >= 0 ? V(-1.24, 0, .22) : alt).toArray()), B = yer(...(cevir >= 0 ? V(-1.12, .88, .36) : ust).toArray()); this.baston.position.copy(A); this.baston.quaternion.setFromUnitVectors(YA, B.clone().sub(A).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(YA, this.yaw + Math.PI));
   }
