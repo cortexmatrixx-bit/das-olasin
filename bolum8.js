@@ -320,3 +320,4 @@ class Muhurlu extends Sahne4 {
   }
 }
 for (const k of [22, 23, 24, 25]) sahneEkle(k, Muhurlu);
+/* 9. ve 10. bölüm de kullanır */ export { kutle, disli, DOKU, tasYuz, kazi, izMat, kucukTas, kalpGeo };
