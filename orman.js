@@ -37,8 +37,8 @@ diffuseColor.rgb=co*mix(1.,.62,uIs*(1.-dkK*.5))*mix(.4,1.,vA);`,
 /* ağaç kabuğu: dipte yosun, duvarda ıslak koyuluk */
 export function kabukMat(T, U, UO, { yosun = 1 } = {}) {
   const m = new THREE.MeshStandardMaterial({ map: T.kabuk, roughness: .95, ...(HAFIF ? {} : { bumpMap: T.kabuk, bumpScale: 2.2 }) }); m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, UO); s.vertexShader = degis(s.vertexShader, '#include <common>', '#include <common>\nvarying vec3 lP;varying vec3 lN;', '#include <begin_vertex>', '#include <begin_vertex>\nlP=position;lN=normal;');
-    s.fragmentShader = degis(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec3 lP;varying vec3 lN;uniform float uIs;', '#include <map_fragment>', `#include <map_fragment>\n{float b=diffuseColor.g;float y=smoothstep(2.9,.1,lP.y+lN.x*.9)*${yosun.toFixed(2)};float k=smoothstep(.42,.62,y+b*1.2-.08);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.095,.022)*(.55+5.*b),k*.85)*mix(1.,.66,uIs);}`)
+    Object.assign(s.uniforms, UO); s.vertexShader = degis(s.vertexShader, '#include <common>', '#include <common>\nvarying vec3 lP;varying vec3 lN;varying float kY8;', '#include <begin_vertex>', '#include <begin_vertex>\nlP=position;lN=normal;', '#include <project_vertex>', '#include <project_vertex>\n{vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nkY8=(modelMatrix*wq).y;}');
+    s.fragmentShader = degis(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec3 lP;varying vec3 lN;varying float kY8;uniform float uIs,uKy;', '#include <map_fragment>', `#include <map_fragment>\n{float b=diffuseColor.g;float y=smoothstep(2.9,.1,lP.y+lN.x*.9)*${yosun.toFixed(2)};float k=smoothstep(.42,.62,y+b*1.2-.08);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.095,.022)*(.55+5.*b),k*.85)*mix(1.,.66,uIs);/* kar çizgisinin üstünde dipte yosun değil kar */ float kr=smoothstep(uKy-2.,uKy+1.5,kY8)*k;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.61,.72),kr*.92);}`)
   }; m.customProgramCacheKey = () => 'kabuk' + yosun; return m;
 }
 /* yaprak kartları: rüzgârda salınır, kameranın burnundakiler noktalanarak kaybolur */
