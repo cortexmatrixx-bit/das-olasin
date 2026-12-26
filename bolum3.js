@@ -11,7 +11,8 @@ export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), YA = V(0, 
 /* ayar: tas taşlaşma hızı (saniyede), dur dururken katı, kalp kalbin götürdüğü, dus düşmenin eklediği */
 export const A9 = { kolay: 1, tas: 1 / 105, dur: 1.25, kalp: .42, dus: .05 };
 export const GOREV = [null, ['Sisli Orman', 'Doğru yolu bul ve ormanı geç.'], ['Çökmüş Köprü', 'Köprüyü dikkatlice geç.'], ['Şiddetli Yağmur', 'Fırtınadan kaç, sığınak bul.'], ['Karanlık Mağara', 'Mağaranın içinden geç.'], ['Kayıp Yolcu', 'Çantayı bul, ormandan çıkın.'], ['Gözetleme Kulesi', 'Kuleye çık ve uzaklardaki köyü gör.'],
-  /* 4. bölüm (bolum4.js) */ ['Terk Edilmiş Köy', 'Köyü dolaş, birini ara.'], ['Taş Geçit', 'Ormanı geç, eski taş geçide ulaş.'], ['Eski Değirmen', 'Irmağı geç, değirmene ulaş.']];
+  /* 4. bölüm (bolum4.js) */ ['Terk Edilmiş Köy', 'Köyü dolaş, birini ara.'], ['Taş Geçit', 'Ormanı geç, eski taş geçide ulaş.'], ['Eski Değirmen', 'Irmağı geç, değirmene ulaş.'],
+  /* 5. bölüm (bolum5.js) */ ['Değirmenin Sırrı', 'Dişlileri tak, kapakları doğru sırayla aç.'], ['Yükselen Su', 'Su yetişmeden yukarıdaki kapıya tırman.'], ['Gizli Oda', 'Notu oku, haritayı uyandır.'], ['Rüzgârlı Eşik', 'Arka kapıdan çık.']];
 
 /* ---------- yol ağı: noktalar ve aralarındaki patikalar ---------- */
 export class Yollar {
@@ -115,7 +116,7 @@ export class Yolcu {
     /* elindeki gaz feneri */ { const G = this.gf, v = this.fk > .01 && J && mode !== 'son' && !this.sakli; if (v) { const p = (this.o.env.acik ? this.o.env.el(J) : this.o.el(J)).applyMatrix4(root); this.sl = this.sl || V(); const h = V(-me.vx, 0, -me.vz).multiplyScalar(.018); this.sl.lerp(h, 1 - Math.exp(-dt * 5)); G.g.position.copy(p).add(V(this.sl.x, -G.sap, this.sl.z)); G.g.quaternion.setFromUnitVectors(YA, V(-this.sl.x, G.sap, -this.sl.z).normalize()); G.g.visible = true; this.fp = G.g.position.clone(); this.fp.y += .14 } else if (!s.fenerYeri) G.g.visible = false; G.yak(s.fenerYeri ? 1 : this.fk * mix(.35, 1, this.gaz), s.egim || 0) }
   }
   /* oyuncunun yanındaki tek noktasal ışık: gaz feneri yanıyorsa ondan gelir */
-  dolgu(f, saat) { const s = this.s, k = s.fenerYeri ? 1 : this.sakli ? 0 : this.fk; if (k > .02 && (this.fp || s.fenerYeri)) { f.position.copy(s.fenerYeri ? s.fenerYeri.clone().add(V(0, .14, 0)) : this.fp); f.color.setHex(0xffa050); const g = s.fenerYeri ? 1 : mix(.22, 1, us(0, .55, this.gaz)); f.distance = mix(5, 19, g); f.decay = 1.35; f.intensity = k * mix(2.5, 15, g) * (1 + .05 * Math.sin(saat * 13) * Math.sin(saat * 7.7)) } else { f.color.setHex(0xffd9a8); f.distance = 3.2; f.decay = 1.6; f.intensity = 1.3 * s.lamba } }
+  dolgu(f, saat) { const s = this.s, k = s.fenerYeri ? 1 : this.sakli ? 0 : this.fk; if (k > .02 && (this.fp || s.fenerYeri)) { f.position.copy(s.fenerYeri ? s.fenerYeri.clone().add(V(0, .14, 0)) : this.fp); f.color.setHex(0xffa050); const g = s.fenerYeri ? 1 : mix(.22, 1, us(0, .55, this.gaz)); f.distance = mix(5, 19, g); f.decay = 1.35; f.intensity = k * (s.fenerK || 1) * mix(2.5, 15, g) * (1 + .05 * Math.sin(saat * 13) * Math.sin(saat * 7.7)) } else { f.color.setHex(0xffd9a8); f.distance = 3.2; f.decay = 1.6; f.intensity = 1.3 * s.lamba } }
 }
 const SIYAH = R3(0);
 
