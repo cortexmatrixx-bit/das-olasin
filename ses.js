@@ -47,6 +47,7 @@ export function anlatKes(sn = .25) { if (!an) return; const a = an, t = ac.curre
 /* her karede çağrılır; olaylar birikmesin diye yalnız değer değişince yazar (en sık 0,1 sn, en geç 1 sn, sıfıra inerken hemen) */
 export function level(n, g, f) { const l = loops[n]; if (!l) return; const t = ac.currentTime, yaz = (p, k, v) => { const o = l[k]; if (o && v === o.v) return; if (o && !(v === 0) && (t - o.t < .1 || (Math.abs(v - o.v) < .02 * Math.max(Math.abs(o.v), .01) && t - o.t < 1))) return; p.cancelScheduledValues(t); p.setTargetAtTime(v, t, .15); l[k] = { v, t } }; yaz(l.G.gain, 'yg', g); if (f) yaz(l.F.frequency, 'yf', f) }
 /* bölümün kendi sesleri: ancak o bölüm açılınca iner */
+/* sözler sahne açılmadan inmiş olsun; çok yavaş bağlantıda en çok 12 sn beklenir */ export const sozPaket = L => Promise.race([paket(L), new Promise(r => setTimeout(r, 12000))]);
 export async function paket(L) { await Promise.all(L.map(async n => { if (raw[n] || buf[n]) return; try { const r = await fetch(`ses/${n}.mp3`); if (r.ok) { raw[n] = await r.arrayBuffer(); if (ac) await coz(n) } } catch { } })) }
 /* sonradan inen döngüler: ilk çağrıda kurulur. dongu(null) hepsini susturur */
 const DN = {}; export function dongu(n, g = 0) {

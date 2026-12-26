@@ -15,7 +15,7 @@ const TABLET5 = 'Önce Ay suyu boşaltır. Balık çarkı uyandırır. Ay uyuyun
 /* takastaki iç ses: oyuncunun kendi kaydı */
 const KAYIT5 = ['b5_w', 'b5_m'];
 const SES5 = ['dis', 'kapak', 'sel', 'citir', 'tas', 'cark', 'kagit'].map(n => 'e_' + n).concat('d_cark', 'd_nehir', 'd_yaprak', 'd_kilit', 'd_kolye', 'd_carp', 'mz_takas', KAYIT5);
-export const yukle5 = () => { snd.paket(SES5); return Promise.resolve() };
+export const yukle5 = () => { return snd.sozPaket(KAYIT5).then(() => { snd.paket(SES5) }) };
 
 /* ---------- ölçüler: hepsi dünya koordinatı ---------- */
 const Y = 4, IC = { x0: 3.94, x1: 11.06, z0: 26.94, z1: 33.06 }, SA = { x0: 12.06, x1: 23.94, z0: 26.4, z1: 37.6, y0: -1, y1: 13 }, OD = { x0: 24.46, x1: 31.5, z0: 26.5, z1: 33.5, y0: 9, y1: 13.6 };

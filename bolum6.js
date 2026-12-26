@@ -24,7 +24,7 @@ export const KAPI6 = [
   { kim: 'evlat', ses: 'b6_{k}3', s: 3.4, y: 'Nereye doğru gitti peki teyze?' },
   { kim: 'kadin', ses: 'b6_k3', s: 6, y: 'Şu tepeye doğru tırmandı, rüzgâr oradan esiyor.' }];
 const SES6 = ['d_nehir', 'd_yaprak', 'e_kagit', 'e_sel', 'd_carp', 'mz_sakin', 'mz_takas', ...KAYIT6]; let kadinM = null;
-export const yukle6 = async o => { snd.paket(SES6); kadinM ||= await o.kadinYukle() };
+export const yukle6 = async o => { const s = snd.sozPaket(KAYIT6).then(() => { snd.paket(SES6) }); kadinM ||= await o.kadinYukle(); await s };
 
 /* ---------- ölçüler ---------- */
 const SY = 2.95, DIP = 2.15, ZIR = V(0, 56, 77), ir = x => -34 + 2.2 * Math.sin(x * .06) - 16 * us(44, 100, Math.abs(x)) * Math.sign(x);
@@ -130,7 +130,7 @@ class KirikKopru extends Sahne4 {
   }
   sahne(ad) { const { me } = this.o; me.vx = me.vz = 0; haritaGoster(false); this.sn = { ad, t: 0, a: V(me.x, me.y, me.z), i: -1, bas: 0 }; if (this.o.env.kilicta && ad !== 'kopru') this.o.env.kullan(1); this.o.env.kilit = 1; this.o.bolumModu('sahne9') }
   /* bir sözü yazıyla (varsa kaydıyla) söyler, süresini döndürür */
-  soz(L) { const w = this.o.me.who, ad = L.ses.replace('{k}', w); this.o.konus(L.kim, typeof L.y === 'function' ? L.y(w) : L.y); if (KAYIT6.includes(ad)) { snd.anlat(ad); return snd.kayitBoyu(ad) + .5 } return L.s }
+  soz(L) { const w = this.o.me.who, ad = L.ses.replace('{k}', w); this.o.konus(L.kim, typeof L.y === 'function' ? L.y(w) : L.y); if (KAYIT6.includes(ad)) { if (snd.anlat(ad)) return snd.kayitBoyu(ad) + .5 } return L.s }
   /* ---------- kısa sahneler ---------- */
   sahneAdim(dt) {
     const S = this.sn, { me, konus, hint, env, puff, W } = this.o; if (!S) return; S.t += dt; const t = S.t, K = this.kd, bir = (k, z, g) => { if (t > z && !S[k]) { S[k] = 1; g() } }, don = (a, h = 5) => { me.yaw += wrap(a - me.yaw) * son(h, dt) }, yuru = (x, z, v) => { const dx = x - me.x, dz = z - me.z, d = Math.hypot(dx, dz); if (d < .07) { this.o.yurudu(dt, 0); return true } don(Math.atan2(dx, dz), 6); me.x += dx / d * Math.min(d, v * dt); me.z += dz / d * Math.min(d, v * dt); this.o.yurudu(dt, v); return false }, bitir = () => { this.sn = null; env.kilit = 0; konus(null); this.o.bolumModu('oyun') };
