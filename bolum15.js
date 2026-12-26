@@ -38,7 +38,7 @@ function incelik(x, z) {
 }
 /* yüzen kütleler: orta x, salınım, z0, z1, yarım en, ince mi. 4 yavrunun kaldığı parça, çekilince CEK kadar yaklaşır */
 const KUT = [[0, 0, -18.2, -15.4, 2], [-.4, 1.2, -13.9, -11.6, 1.5], [.5, 0, -10.2, -8.4, 1.3, 1], [0, 0, -6.9, -2.6, 2.9], [.2, 0, 1, 4, 1.7], [0, 1.4, 3.2, 5.3, 1.45], [-.4, 0, 6.8, 8.6, 1.3, 1], [0, 1.3, 10, 12.3, 1.6]], CEK = 2.3;
-const ATES = [-3, 59.5], DAL = [[5, 55.5], [-8, 58], [6.6, 62.4]], ELD = [2.2, 69], /* vedada oyuncu: kurda göre yan, ön; baktığı yer */ VD = [.56, .80, .40], AG = [0, .862, .845], SURU = [[-12.6, 78.5], [-14.8, 80.5], [-11, 82]];
+const ATES = [-3, 59.5], DAL = [[5, 55.5], [-8, 58], [6.6, 62.4]], ELD = [2.2, 69], /* vedada oyuncu: kurda göre yan, ön; baktığı yer */ VD = [.56, .80, .40], AG = [0, .806, .845], SURU = [[-12.6, 78.5], [-14.8, 80.5], [-11, 82]];
 /* 16. bölüm buradan başlar: gölün karşı kıyısı, dağa çıkan yol. Oyuncu artık yalnız */ export const ESIK15 = { x: 1, z: 76, yaw: 0 };
 
 /* ---------- parçalar ---------- */
@@ -225,7 +225,7 @@ class Gol extends Karli {
   /* Boz Kurt oturur, oyuncu boynunun yanına iki dizinin üstüne çöker, kulağının arkasından boynuna okşar; yavrular gelip sürtünür. Sonra kurtlar ağır ağır sürüsüne döner */
   veda(dt, S, t, bir, ayak) {
     const { me, hint } = this.o, K = this.bz, git = S.g && t > S.g; this.lamba = 0; if (!S.yer) { S.kx = K.x; S.kz = K.z; S.yer = 1; S.ky = K.yaw } const s = Math.sin(S.ky), c = Math.cos(S.ky), /* yamaçta kurdun omzu eğim kadar kayar */ eg = Math.sin(K.h.egim || 0), yk = me.who === 'w' ? .16 : .06, v0 = VD[0] * (1 - yk), v2 = VD[2] + eg, v1 = v2 + (VD[1] - VD[2]) * (1 - yk), px = S.kx + c * v0 + s * v1, pz = S.kz - s * v0 + c * v1, hed = S.hy = Math.atan2(S.kx + s * v2 - px, S.kz + c * v2 - pz), B = K.h.u.uBa.value, N = K.h.u.uBo.value, w = us(2.4, 3.8, t) * (S.g ? us(S.g + .9, S.g, t) : 1), ok = .5 - .5 * Math.cos(this.t * 2.2);
-    /* başını oyuncuya verir, ele yaslanır, gözlerini kısar */ N.set(.16 * w, -.06 * w, .05 * w, w > 0 ? 1 : 0); B.set((.08 + .05 * ok) * w, -.02 * w, (.22 + .08 * ok) * w, -.10 * w); K.h.u.uGk.value = .85 * w;
+    /* başını oyuncuya verir, ele yaslanır, gözlerini kısar */ N.set(.16 * w, -.06 * w, .05 * w, w > 0 ? 1 : 0); B.set((.08 + .05 * ok) * w, -.02 * w, (.22 + .08 * ok) * w, -.03 * w); K.h.u.uGk.value = .85 * w;
     if (!git) {
       K.v = 0; K.x = S.kx; K.z = S.kz; K.yaw = S.ky; K.h.oyna('otur', .7); K.h.hiz = .55; if (t < 1.5) this.yuru(dt, px, pz, 1.3); else { me.x += (px - me.x) * son(6, dt); me.z += (pz - me.z) * son(6, dt); this.o.yurudu(dt, 0) } if (t > .8) this.don(dt, hed, 7); ayak();
       if (t < 3.4) this.yv.forEach(q => { q.v *= 1 - son(6, dt); q.h.hiz = 1; q.h.oyna('dur', .5); this.bakK(q, dt, me, 3) }); else this.yv.forEach((q, i) => this.surt(q, i, dt, t - 3.4 - i * .7));
