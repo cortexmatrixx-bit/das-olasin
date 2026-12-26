@@ -151,3 +151,10 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 @media(max-width:1120px) and (min-width:621px){#uc7 .mz{width:270px}}
 @media(max-width:620px){#uc7{top:calc(max(16px,env(safe-area-inset-top)) + 118px);width:64vw}#uc7 .mz span{font-size:13px;padding:4px 9px}}
 @media(pointer:coarse) and (max-height:560px){#uc7{top:calc(max(20px,env(safe-area-inset-top)) + 30px)}#uc7 .mz span{font-size:13px;padding:3px 9px}#uc7 .gc{font-size:12px}#uc7 .gc>span{width:150px}}
+#uc8{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));translate:-50% 0;display:grid;gap:8px;justify-items:center;font-weight:700}#uc8[hidden],#uc8 [hidden]{display:none!important}
+#uc8 .mz{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#uc8 .mz span{padding:5px 11px;border-radius:99px;background:#0a1118a6;font-size:15px;white-space:nowrap}#uc8 .mz b{font-weight:600}#uc8 .mz i{font-style:normal;color:var(--altin)}#uc8 .mz .tam{background:#33512acc}#uc8 .mz .tam i{color:#c9f0a4}#uc8 .mz .eksik{background:#8f2f14e6}#uc8 .mz .eksik i{color:#fff}
+#uc8 .cn{display:grid;justify-items:center;gap:5px;font-size:17px;text-shadow:0 1px 5px #000}#uc8 .cn>span{display:block;width:min(340px,60vw);height:11px;border-radius:11px;background:#0a1118c7;overflow:hidden}#uc8 .cn i{display:block;height:100%;border-radius:11px;background:linear-gradient(90deg,#b8451c,#f0a04a);transform-origin:0 50%;transition:transform .25s}
+#uc8 .sr{padding:12px 20px;border-radius:14px;background:#0a1118d9;font-size:18px;line-height:1.4;max-width:min(520px,86vw)}#uc8 .sr p{margin:4px 0}
+@media(max-width:1120px) and (min-width:621px){#uc8 .mz{width:290px}#uc8 .sr{margin-top:96px}#uc8 .cn>span{width:230px}}
+@media(max-width:620px){#uc8{top:calc(max(16px,env(safe-area-inset-top)) + 118px);width:78vw}#uc8 .mz span{font-size:13px;padding:4px 9px}#uc8 .sr{font-size:15px}}
+@media(pointer:coarse) and (max-height:560px){#uc8{top:calc(max(20px,env(safe-area-inset-top)) + 56px)}#uc8 .mz span{font-size:13px;padding:3px 9px}#uc8 .cn{font-size:13px}#uc8 .cn>span{width:200px;height:9px}#uc8 .sr{font-size:14px;padding:8px 14px}}

@@ -14,7 +14,8 @@ export const GOREV = [null, ['Sisli Orman', 'Doğru yolu bul ve ormanı geç.'],
   /* 4. bölüm (bolum4.js) */ ['Terk Edilmiş Köy', 'Köyü dolaş, birini ara.'], ['Taş Geçit', 'Ormanı geç, eski taş geçide ulaş.'], ['Eski Değirmen', 'Irmağı geç, değirmene ulaş.'],
   /* 5. bölüm (bolum5.js) */ ['Değirmenin Sırrı', 'Dişlileri tak, kapakları doğru sırayla aç.'], ['Yükselen Su', 'Su yetişmeden yukarıdaki kapıya tırman.'], ['Gizli Oda', 'Notu oku, haritayı uyandır.'], ['Rüzgârlı Eşik', 'Arka kapıdan çık.'],
   /* 6. bölüm (bolum6.js) */ ['Kırık Köprü', 'Köprüye git, vadiye inecek bir yol bul.'], ['Dereden Geçiş', 'Akıntıya karşı dereyi geç.'], ['Kopan İpler', 'İpten ipe atla, tepeye çık. Işığı yanan evin kapısını çal.'], ['Zirve', 'Rüzgârın estiği zirveye tırman.'],
-  /* 7. bölüm (bolum7.js) */ ['Kanatların Peşinde', 'Malzemeleri topla, kendine bir kanat yap.'], ['Süzülüş', 'Uçurumdan atla, halkalardan geç.'], ['Kaya Çıkıntısı', 'Dengeni koru, kayanın tepesine tırman.'], ['Taş Kapı', 'Vadinin sonundaki kapıya git.']];
+  /* 7. bölüm (bolum7.js) */ ['Kanatların Peşinde', 'Malzemeleri topla, kendine bir kanat yap.'], ['Süzülüş', 'Uçurumdan atla, halkalardan geç.'], ['Kaya Çıkıntısı', 'Dengeni koru, kayanın tepesine tırman.'], ['Taş Kapı', 'Vadinin sonundaki kapıya git.'],
+  /* 8. bölüm (bolum8.js) */ ['Mühürlü Eşik', 'Kapıyı arala, içeri sız.'], ['Kırık Kanat Mekanizması', 'Çıtalarınla mekanizmayı onar, kapıyı kaldır.'], ['Kalp Yuvaları', 'Üç kalbi doğru yuvaya koy.'], ['Taş Muhafız', 'Salonun sonundaki kemere ulaş.']];
 
 /* ---------- yol ağı: noktalar ve aralarındaki patikalar ---------- */
 export class Yollar {
