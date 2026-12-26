@@ -2,7 +2,7 @@
 import { kisi as agizKisi, icEkle } from './agiz.js';
 import * as THREE from 'three';
 import * as M from './golge.js';
-import { NB, LEN, REST, klip, joints, uzan, egil, on, bones } from './insan.js';
+import { NB, LEN, REST, klip, joints, uzan, elCevir, egil, on, bones } from './insan.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), YA = V(0, 1, 0), us = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x) }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export class Kadin {
   constructor(scene, U, { govde, doku }) {
@@ -18,6 +18,6 @@ export class Kadin {
     /* yürürken etek altında küçük adımlar, gövde hafifçe sallanır */ if (this.v > .05) { this.ph += dt * this.v * 5.2; for (const [a, y] of [[14, 1], [18, -1]]) uzan(J, a, V(y * .10, .11 + .05 * Math.max(0, Math.cos(this.ph + (y > 0 ? 0 : Math.PI))), .02 + .16 * Math.sin(this.ph + (y > 0 ? 0 : Math.PI))), V(0, .3, 1), 1) }
     egil(J, .05 + .02 * k * Math.sin(saat * 3.1), 0, .5); const nod = .06 * k * Math.sin(saat * 4.3) + .02 * s; on(J, [5], new THREE.Quaternion().setFromEuler(new THREE.Euler(nod, .05 * Math.sin(saat * .8) + this.bas, .03 * k * Math.sin(saat * 2.1)))); on(J, [4], new THREE.Quaternion().setFromEuler(new THREE.Euler(0, this.bas * .5, 0)));
     /* eller önlükte kavuşur; konuşurken sol el hafifçe açılır */ const o = J.P[3], hz = o.z + .26; uzan(J, 7, V(.05 + .11 * k * us(-.2, 1, Math.sin(saat * 1.9)), o.y - .25 + .07 * k * us(-.2, 1, Math.sin(saat * 1.9)), hz + .03), V(.9, -.5, -.25), 1, true);
-    const sag = V(-.045, o.y - .27, hz + .01), kutup = V(-.9, -.5, -.25); if (this.w > .01 && this.is) { const h = this.is.clone().applyMatrix4(this.kok.clone().invert()), q = J.P[11], d = h.sub(q).normalize(); sag.lerp(q.clone().addScaledVector(d, .55), us(0, 1, this.w)) } uzan(J, 11, sag, kutup, 1, true); this.J = J; bones(J, 'k', this.kok, this.tex); this.dt.needsUpdate = true
+    const sag = V(-.045, o.y - .27, hz + .01), kutup = V(-.9, -.5, -.25); if (this.w > .01 && this.is) { const h = this.is.clone().applyMatrix4(this.kok.clone().invert()), q = J.P[11], d = h.sub(q).normalize(); sag.lerp(q.clone().addScaledVector(d, .55), us(0, 1, this.w)) } uzan(J, 11, sag, kutup, 1, true); /* tepsi: iki el önde, tepsinin iki yanında */ if (this.tepsi > .01) { const w = us(0, 1, this.tepsi), y = o.y - .24 + .006 * s; uzan(J, 7, V(.215, y, o.z + .40), V(.8, -.7, -.3), w, true); uzan(J, 11, V(-.215, y, o.z + .40), V(-.8, -.7, -.3), w, true); elCevir(J, 7, V(-.25, .05, 1), V(-.35, 1, 0), w); elCevir(J, 11, V(.25, .05, 1), V(.35, 1, 0), w); this.tepsiP = V(0, y + .035, o.z + .46).applyMatrix4(this.kok) } this.J = J; bones(J, 'k', this.kok, this.tex); this.dt.needsUpdate = true
   }
 }
