@@ -16,7 +16,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 - **`sev` numarası**: 1-5 eski seviyeler, 6 Sonsuz Dağ, 7 yarış (çok oyunculu), 8 = 2. bölüm, 9 = 3. bölüm ve sonrası (sahne numarası `k` ile ayrılır).
 - **Bölüm sahneleri**: `bolum3.js` içindeki `Yolcu` yönetir, bellekte tek sahne durur. Bölüm dosyası `sahneEkle(k, Sınıf)` ile kaydolur, `yukleN` ile kaynaklarını yükler.
 - **Kayıt**: localStorage, anahtar `das-olasin-v3` (`dunya.js` `store`). `cfg.hik` = {bit: biten son bölüm, b: sıradaki, k: aşama, var}, `cfg.env` = eşyalar, `cfg.sev` = eski seviyeler.
-- **Çok oyunculu**: `oda.js` Supabase Realtime (tablo yok) + WebRTC, `yaris.js` tur ve skor. not: dag-oyunu-multiplayer.md
+- **Çok oyunculu**: `oda.js` Supabase Realtime (tablo yok) + WebRTC, `yaris.js` tur ve skor, `sohbet.js` sesli konuşma (odada V mikrofon, kamera K; ses yalnız doğrudan WebRTC'den gider, TURN yok). not: dag-oyunu-multiplayer.md
 - **Telefon**: `telefon.js` `HAFIF` hafif yolu seçer (`?hafif` / `?tam` zorlar). Yeni sahne telefonda yaklaşık 240 bin üçgeni geçmesin. not: dag-oyunu-telefon-hiz.md
 - **Yayın**: `main`e giden her şey Vercel'de canlıya çıkar (`vercel.json`). Canlı adres: https://dasolasinemi.vercel.app/
 - **Android**: aynı dosyalar uygulamanın içine kopyalanıp yalnız kopyada uyarlanır, reklam kodu bu depoya girmez. not: dag-oyunu-android.md
@@ -43,7 +43,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | `ev.js`, `koyev.js`, `yikik.js`, `cesme.js` | zirvedeki ev; köy evi; yıkık ev; çeşme |
 | `ipler.js`, `kanat.js`, `yapim7.js`, `sihir.js` | kopan ipler; kanat; kanat yapımı; sihirli harita |
 | `kalp.js`, `fener.js`, `kar.js`, `kart.js` | altın kalp; yol fenerleri; kar, çam, alev, kızak; paylaşım kartı |
-| `oda.js`, `yaris.js`, `yarishava.js` | bağlantı; yarış; yarış dağlarının havası |
+| `oda.js`, `yaris.js`, `sohbet.js`, `yarishava.js` | bağlantı; yarış; sesli konuşma; yarış dağlarının havası |
 | `model/`, `ses/`, `hikaye/`, `orman/` | gövde ve hayvan modelleri; ses kayıtları; film kareleri ve kapaklar; dokular |
 | `harita/`, `kademe/`, `yaris/`, `simge/` | seviye resimleri; hazır kademe dağları; hazır yarış dağları; simgeler |
 

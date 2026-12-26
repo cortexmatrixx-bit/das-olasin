@@ -5,6 +5,7 @@ import { clamp, HALF } from './dunya.js';
 import { Atki } from './atki.js';
 import { HAFIF } from './telefon.js';
 import { Oda, EN_COK, kodYap, kodTemiz, kimlik } from './oda.js';
+import { Sohbet } from './sohbet.js';
 import * as snd from './ses.js';
 const $ = id => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z), YA = V(0, 1, 0), mix = (a, b, t) => a + (b - a) * t, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /* sıraya göre renkler: mont, atkı, pantolon, çanta */
@@ -19,7 +20,7 @@ const secimi = d => DAGLAR[d?.secim - 1] ? d.secim : 0, dagi = d => DAGLAR[d?.da
 const hex = c => '#' + c.toString(16).padStart(6, '0');
 
 export class Yaris {
-  constructor(o) { this.o = o; this.oda = null; this.k = new Map(); this.havuz = {}; this.dagV = {}; this.tur = 0; this.atkilar = []; this.gonT = 0; this.hazirlar = new Set(); this.kur() }
+  constructor(o) { this.o = o; this.oda = null; this.k = new Map(); this.havuz = {}; this.dagV = {}; this.tur = 0; this.atkilar = []; this.gonT = 0; this.hazirlar = new Set(); this.sohbet = new Sohbet({ oda: () => this.icte ? this.oda : null, fareBirak: o.fareBirak }); this.kur() }
   get acik() { return !!this.oda }
   get D() { return this.oda?.D }
   /* ---------- ekran ---------- */
@@ -40,8 +41,8 @@ export class Yaris {
     let id; try { const e = JSON.parse(sessionStorage.getItem('das-oda') || '{}'); id = e.kod === kod && e.id || kimlik(); sessionStorage.setItem('das-oda', JSON.stringify({ kod, id })) } catch { id = kimlik() }
     this.id = id; this.tur = 0; this.yuklu = 0; this.sonDag = 0; this.yaz('Bağlanıyor…'); $('oKur').disabled = $('oGirB').disabled = true;
     this.oda = new Oda({ id, ad: this.o.cfg.ad, who: this.o.cfg.who }, {
-      ad: a => this.o.temizAd(a) || 'Oyuncu', durum: d => this.durum(d), uyeler: () => this.uyeler(), saat: () => this.saat(), paket: (i, u) => this.paket(i, u), haber: (i, p) => this.haber(i, p),
-      baglanti: (v, n) => { if (v) { $('oKop').hidden = true; if (!this.icte) { this.icte = true; this.yaz(''); this.bekleme() } } else if (this.icte) $('oKop').hidden = false; else this.yaz(navigator.onLine === false ? 'İnternet yok. Bağlanınca kendi girer.' : 'Bağlanılamadı, yeniden deniyorum…') },
+      ad: a => this.o.temizAd(a) || 'Oyuncu', durum: d => this.durum(d), uyeler: () => this.uyeler(), saat: () => { this.sohbet.saat(this.oda.uye, this.id, i => this.oda.es.get(i)?.dc?.readyState === 'open'); this.saat() }, ses: (i, t, a) => this.sohbet.gelen(i, t, a), paket: (i, u) => this.paket(i, u), haber: (i, p) => this.haber(i, p),
+      baglanti: (v, n) => { if (v) { $('oKop').hidden = true; if (!this.icte) { this.icte = true; this.sohbet.goster(true); this.yaz(''); this.bekleme() } } else if (this.icte) $('oKop').hidden = false; else this.yaz(navigator.onLine === false ? 'İnternet yok. Bağlanınca kendi girer.' : 'Bağlanılamadı, yeniden deniyorum…') },
       dolu: () => this.at(`Oda dolu. En çok ${EN_COK} kişi girebilir.`), yok: () => this.at('Bu kodla açık oda yok. Kodu bir daha kontrol et.')
     }, this.o.adres); this.oda.gir(kod, kur);
   }
@@ -145,5 +146,5 @@ export class Yaris {
   }
   sahneTemiz() { for (const k of this.k.values()) this.sil(k); this.k.clear() }
   /* odadan çık. menu: ana ekrana da dön */
-  cik(menu) { if (this.oda) { this.oda.cik(); this.oda = null } this.icte = false; this.tur = this.yuklu = 0; this.basT = this.zT = 0; $('oKur').disabled = $('oGirB').disabled = false; $('oKop').hidden = true; this.buyuk(); this.sahneTemiz(); $('skorT').hidden = true; this.carkKapa(); this.o.birak(); if (menu) this.o.menu() }
+  cik(menu) { this.sohbet.bitir(); if (this.oda) { this.oda.cik(); this.oda = null } this.icte = false; this.tur = this.yuklu = 0; this.basT = this.zT = 0; $('oKur').disabled = $('oGirB').disabled = false; $('oKop').hidden = true; this.buyuk(); this.sahneTemiz(); $('skorT').hidden = true; this.carkKapa(); this.o.birak(); if (menu) this.o.menu() }
 }

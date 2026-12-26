@@ -17,7 +17,9 @@ async function ac0() {
   yanki(ac); GUR ??= gurultu(ac); await Promise.all(Object.keys(raw).map(coz));
   for (const [n, g] of [['yagmur', .5], ['ruzgar', .35], ['taslasma_dongu', 0], ['ates', 0], ['kizak', 0], ['canavar_yer', 0]]) if (buf[n]) { const s = ac.createBufferSource(), G = ac.createGain(), F = ac.createBiquadFilter(); s.buffer = loopable(buf[n]); s.loop = true; F.type = 'lowpass'; F.frequency.value = 9000; G.gain.value = g; s.connect(F).connect(G).connect(master); s.start(); loops[n] = { G, F, s } }
 }
-export function setVol(v) { vol = v; if (master) { master.gain.setTargetAtTime(v * kisK, ac.currentTime, .05); sozY.gain.setTargetAtTime(v * SOZ, ac.currentTime, .05) } }
+export function setVol(v) { vol = v; if (master) { master.gain.setTargetAtTime(v * kisK * sohK, ac.currentTime, .05); sozY.gain.setTargetAtTime(v * SOZ * sohK, ac.currentTime, .05) } }
+/* yarışta biri mikrofondan konuşurken oyunun bütün sesi kısılır (sohbet.js) */
+let sohK = 1; export function sohbetKis(v) { const k = v ? .35 : 1; if (k === sohK) return; sohK = k; if (!master) return; const t = ac.currentTime; for (const [g, d] of [[master.gain, vol * kisK * k], [sozY.gain, vol * SOZ * k]]) { g.cancelScheduledValues(t); g.setTargetAtTime(d, t, v ? .1 : .5) } }
 /* 'kaya' (yuvarlanıp düşme) ve 'vurus' (tek çarpma) her seferinde başka bir kayıt çalar, üst üste aynısı gelmez */
 const CESIT = { kaya: 5, vurus: 6 }, sonC = {}; let vurT = 0;
 function cesit(n) { const k = CESIT[n]; let i = Math.random() * (k - 1) | 0; if (i >= (sonC[n] ?? k)) i++; sonC[n] = i; return n + i }
@@ -35,7 +37,7 @@ export function yurek(g, lp, pan) { if (ac && buf.kalp) yurekKur(ac, buf.kalp, m
 /* ananın konuşması: söz yolundan çalar, alt yazı bu saate bakar. bas: kaydın neresinden başlayacağı */
 let an = null;
 export function anlat(n, bas = 0) { anlatKes(.05); if (!ac || !buf[n] || bas >= buf[n].duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf[n]; G.gain.value = KONUS; s.connect(G).connect(sozY); s.start(0, bas); an = { s, G, ad: n, t0: ac.currentTime - bas }; kis(.5); s.onended = () => { if (!an || an.s === s) kis(1) }; return true }
-/* konuşma sürerken müzik, su ve rüzgâr geri çekilir */ function kis(k) { kisK = k; mzY && mzY.gain.setTargetAtTime(k < 1 ? .45 : 1, ac.currentTime, k < 1 ? .12 : .7); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(vol * k, ac.currentTime, k < 1 ? .12 : .5) } let kisK = 1, mzY = null; /* müzik kendi yolundan geçer: söz sürerken öteki seslerden de çok kısılır */ const mzYol = () => { if (!mzY) { mzY = ac.createGain(); mzY.gain.value = kisK < 1 ? .45 : 1; mzY.connect(master) } return mzY };
+/* konuşma sürerken müzik, su ve rüzgâr geri çekilir */ function kis(k) { kisK = k; mzY && mzY.gain.setTargetAtTime(k < 1 ? .45 : 1, ac.currentTime, k < 1 ? .12 : .7); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(vol * k * sohK, ac.currentTime, k < 1 ? .12 : .5) } let kisK = 1, mzY = null; /* müzik kendi yolundan geçer: söz sürerken öteki seslerden de çok kısılır */ const mzYol = () => { if (!mzY) { mzY = ac.createGain(); mzY.gain.value = kisK < 1 ? .45 : 1; mzY.connect(master) } return mzY };
 /* finalin türküsü */
 let tu = null; export function turku(bas = 0) { turkuKes(.05); if (!ac || !buf.turku || bas >= buf.turku.duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf.turku; G.gain.value = 1.1; s.connect(G).connect(sozY); s.start(0, bas); tu = { s, G, t0: ac.currentTime - bas }; return true }
 export const turkuAn = () => tu && ac.state === 'running' ? ac.currentTime - tu.t0 : -1;

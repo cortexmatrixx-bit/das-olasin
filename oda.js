@@ -70,18 +70,20 @@ export class Oda {
   }
   /* ---------- doğrudan bağlantı ---------- */
   esYap(id) {
-    this.esSil(id); if (typeof RTCPeerConnection !== 'function') return null; const e = { pc: new RTCPeerConnection({ iceServers: STUN }), dc: null, bas: performance.now(), dene: this.yeniden?.get(id) || 0, gor: new Set() }; this.es.set(id, e);
+    this.esSil(id); if (typeof RTCPeerConnection !== 'function') return null; const e = { pc: new RTCPeerConnection({ iceServers: STUN, bundlePolicy: 'max-bundle' }), dc: null, bas: performance.now(), dene: this.yeniden?.get(id) || 0, gor: new Set() }; this.es.set(id, e);
     e.pc.onconnectionstatechange = () => { if (e.pc.connectionState === 'failed' || e.pc.connectionState === 'closed') { if (this.es.get(id) === e) { try { e.dc?.close() } catch { } e.dc = null; e.bas = Math.min(e.bas, performance.now() - 6000) } } };
-    e.tak = dc => { e.dc = dc; dc.binaryType = 'arraybuffer'; dc.onmessage = m => this.kanal(id, e, m.data) }; e.pc.ondatachannel = x => e.tak(x.channel); return e;
+    e.tak = dc => { e.dc = dc; dc.binaryType = 'arraybuffer'; dc.onmessage = m => this.kanal(id, e, m.data) }; e.pc.ondatachannel = x => e.tak(x.channel); e.pc.ontrack = x => { if (x.track.kind === 'audio') this.olay.ses?.(id, x.track, x.receiver) }; return e;
   }
-  esSil(id) { const e = this.es.get(id); if (!e) return; this.es.delete(id); if (e.dc) e.dc.onmessage = null; e.pc.onconnectionstatechange = e.pc.ondatachannel = null; try { e.pc.close() } catch { } }
+  esSil(id) { const e = this.es.get(id); if (!e) return; this.es.delete(id); if (e.dc) e.dc.onmessage = null; e.pc.onconnectionstatechange = e.pc.ondatachannel = e.pc.ontrack = null; this.olay.ses?.(id, null); try { e.pc.close() } catch { } }
   /* adaylar tek tek değil toplu gider: mesaj sayısı az kalsın */
   hazir(pc) { return new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); const t = setTimeout(r, 1800); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r() } }) }) }
   async teklif() {
     const l = [...this.uye.values()].filter(o => o.id !== this.ben.id && this.once(o) && this.es.get(o.id)?.dc?.readyState !== 'open'), o = {}; if (!l.length) return;
-    await Promise.all(l.map(async u => { const e = this.esYap(u.id); if (!e) return; try { e.tak(e.pc.createDataChannel('h', { ordered: false, maxRetransmits: 0 })); await e.pc.setLocalDescription(await e.pc.createOffer()); await this.hazir(e.pc); if (this.es.get(u.id) === e) o[u.id] = { type: 'offer', sdp: e.pc.localDescription.sdp } } catch { } })); if (Object.keys(o).length) this.yay('t', { o });
+    await Promise.all(l.map(async u => { const e = this.esYap(u.id); if (!e) return; try { e.tak(e.pc.createDataChannel('h', { ordered: false, maxRetransmits: 0 })); e.ses = e.pc.addTransceiver(this.mik || 'audio', { direction: 'sendrecv' }); await e.pc.setLocalDescription(await e.pc.createOffer()); await this.hazir(e.pc); if (this.es.get(u.id) === e) o[u.id] = { type: 'offer', sdp: e.pc.localDescription.sdp } } catch { } })); if (Object.keys(o).length) this.yay('t', { o });
   }
-  async cevap(id, s) { if (!this.uye.has(id)) return; const e = this.esYap(id); if (!e) return; try { await e.pc.setRemoteDescription(s); await e.pc.setLocalDescription(await e.pc.createAnswer()); await this.hazir(e.pc); if (this.es.get(id) === e) this.yay('c', { k: id, s: { type: 'answer', sdp: e.pc.localDescription.sdp } }) } catch { } }
+  async cevap(id, s) { if (!this.uye.has(id)) return; const e = this.esYap(id); if (!e) return; try { await e.pc.setRemoteDescription(s); const t = e.pc.getTransceivers().find(t => t.receiver.track.kind === 'audio'); if (t) { t.direction = 'sendrecv'; e.ses = t; if (this.mik) await t.sender.replaceTrack(this.mik) } await e.pc.setLocalDescription(await e.pc.createAnswer()); await this.hazir(e.pc); if (this.es.get(id) === e) this.yay('c', { k: id, s: { type: 'answer', sdp: e.pc.localDescription.sdp } }) } catch { } }
+  /* konuşma (sohbet.js): ses yolu baştan boş açılır, mikrofon açılınca iz takılır. Yeniden anlaşma gerekmez */
+  mikKoy(iz) { this.mik = iz; for (const e of this.es.values()) e.ses?.sender.replaceTrack(iz).catch(() => { }) }
   kutu(tur, u, kim = this.ben.id) { const b = new Uint8Array(EK + u.length); b[0] = tur; for (let i = 0; i < 8; i++) b[1 + i] = kim.charCodeAt(i); b.set(u, EK); return b }
   at(e, b) { if (e?.dc?.readyState !== 'open' || e.dc.bufferedAmount > 20000) return false; try { e.dc.send(b); return true } catch { return false } }
   /* tür 1: hareket, 2: kimlere ulaştığı, 3: başkasına iletilecek hareket (sonunda alıcı) */

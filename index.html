@@ -82,13 +82,15 @@
 </div>
 <div id="bolumAd" hidden role="status"><span></span><b></b></div>
 <div id="kutla" hidden role="status"><b id="tasE"></b><span></span></div>
-<ul id="tusB" hidden aria-label="Tuşlar"><li><kbd>W A S D</kbd>Yürü</li><li><kbd>Space</kbd>Zıpla, tırman</li><li><kbd>C</kbd>Eğil</li><li><kbd>E</kbd><span data-e>Kalbi al, el öp</span></li><li><kbd>T</kbd><span data-t>Zirveye bak</span></li><li><kbd>V</kbd>Kamera</li><li><kbd>Esc</kbd>Ayarlar</li><li id="tusF" hidden><kbd>F</kbd>Tam ekran</li><li><kbd>H</kbd>Gizle</li></ul>
+<ul id="tusB" hidden aria-label="Tuşlar"><li><kbd>W A S D</kbd>Yürü</li><li><kbd>Space</kbd>Zıpla, tırman</li><li><kbd>C</kbd>Eğil</li><li><kbd>E</kbd><span data-e>Kalbi al, el öp</span></li><li><kbd>T</kbd><span data-t>Zirveye bak</span></li><li data-mik hidden><kbd>V</kbd>Mikrofon</li><li><kbd data-kam>V</kbd>Kamera</li><li><kbd>Esc</kbd>Ayarlar</li><li id="tusF" hidden><kbd>F</kbd>Tam ekran</li><li><kbd>H</kbd>Gizle</li></ul>
 <div id="kon9" hidden role="status"></div>
 <div id="altyazi" hidden role="status"><b>Anan</b><span></span><small></small></div>
 <div id="isaret" hidden><span hidden></span></div>
 <div id="etiket" hidden><b></b><span></span></div>
 <button id="durB" hidden aria-label="Duraklat, ayarlar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
 <button id="tamB" hidden aria-label="Tam ekran"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="ac" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="kp" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+<button id="mik" type="button" hidden aria-label="Mikrofon" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/><path class="kp" d="M4 3l16 18" stroke="#ff8a6b" stroke-width="2.800"/></svg></button>
+<div id="mikY" hidden role="status"></div>
 <div id="cubuk" hidden><i></i></div>
 <div id="tuslar" hidden><button data-k="KeyT">Zirve</button><button data-k="KeyC">Eğil</button><button data-k="KeyE">El</button><button data-k="Space" class="b">Zıpla</button></div>
 
@@ -100,7 +102,7 @@
 
 <dialog id="ayar">
   <h2>Ayarlar</h2>
-  <label for="aK">Kamera açısı (oyunda V)</label><select id="aK"></select>
+  <label for="aK">Kamera açısı (oyunda V, multiplayer'da K)</label><select id="aK"></select>
   <label for="aH">Bakış hassasiyeti</label><input type="range" id="aH" min="0.3" max="2.5" step="0.1">
   <label for="aS">Ses</label><input type="range" id="aS" min="0" max="1" step="0.05">
   <label for="aQ">Görüntü kalitesi</label><select id="aQ"><option value="2">Yüksek</option><option value="1">Orta</option><option value="0">Düşük</option></select>
@@ -130,7 +132,7 @@
   <p>Kum Yutasın: çöldesin. Durursan kum daha hızlı birikir. Mavi bezli direklerin dibindeki kuyulardan su iç, kumun dökülsün. Fırtınada bir kayanın arkasına sığın, bataktan zıplayarak çık, hortumdan uzak dur.</p>
   <p>Yer Yarılsın: ananı sırtında taşırsın. Lav alttan yükselir, yer yarılmadan önce kızarır. Kızaran yerin üstünde durma, üstünden zıpla.</p>
   <p>Sonsuz Dağ'da zirveye varınca üstünde yeni bir dağ başlar, her dağda taş daha hızlı yükselir. Taş olana kadar çıktığın metre rekorun olur.</p>
-  <p id="cokY">Multiplayer'da oda kurar, kodu arkadaşlarına verirsin. Zirveye ilk çıkan turu alır. Taş olan aşağıdan yeniden başlar.</p>
+  <p id="cokY">Multiplayer'da oda kurar, kodu arkadaşlarına verirsin. Zirveye ilk çıkan turu alır. Taş olan aşağıdan yeniden başlar. V tuşu ya da mikrofon düğmesi sesini açar, odadakiler seni duyar.</p>
   <button class="ana" id="yardimK">Anladım</button>
 </dialog>
 <dialog id="kart">

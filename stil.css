@@ -159,3 +159,8 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 @media(max-width:1120px) and (min-width:621px){#uc8 .mz{width:290px}#uc8 .sr{margin-top:96px}#uc8 .cn>span{width:230px}}
 @media(max-width:620px){#uc8{top:calc(max(16px,env(safe-area-inset-top)) + 118px);width:78vw}#uc8 .mz span{font-size:13px;padding:4px 9px}#uc8 .sr{font-size:15px}}
 @media(pointer:coarse) and (max-height:560px){#uc8{top:calc(max(20px,env(safe-area-inset-top)) + 56px)}#uc8 .mz span{font-size:13px;padding:3px 9px}#uc8 .cn{font-size:13px}#uc8 .cn>span{width:200px;height:9px}#uc8 .sr{font-size:14px;padding:8px 14px}}
+/* yarışta mikrofon (sohbet.js): duraklat ve tam ekran düğmelerinin altında */
+#mik{position:fixed;left:calc(max(18px,env(safe-area-inset-left)) + 96px);top:calc(max(16px,env(safe-area-inset-top)) + 112px);width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:#05090e99;border:2px solid #ffffff4d}#mik.acik{background:#1f8f4d;border-color:#8ff0b4}#mik.acik .kp{display:none}
+#mikY{position:fixed;left:calc(max(18px,env(safe-area-inset-left)) + 152px);top:calc(max(16px,env(safe-area-inset-top)) + 118px);max-width:min(320px,45vw);padding:6px 12px;border-radius:6px;background:#05090ee0;font-size:15px;pointer-events:none}#mik[hidden],#mikY[hidden]{display:none}
+/* bekleme ekranında "Geri dön"ün solunda */
+#oda:not([hidden])~#mik{left:auto;right:calc(max(34px,env(safe-area-inset-right)) + 114px);top:max(17px,env(safe-area-inset-top))}#oda:not([hidden])~#mikY{left:auto;right:calc(max(34px,env(safe-area-inset-right)) + 172px);top:max(23px,env(safe-area-inset-top))}
