@@ -21,7 +21,7 @@ export const GOREV = [null, ['Sisli Orman', 'Doğru yolu bul ve ormanı geç.'],
   /* 11. bölüm (bolum11.js) */ ['Sırttan İniş', 'Uzaktaki ışığa doğru in.'], ['Sisli Sazlık', 'Kütükleri it, turkuaz ışığı izle.'], ['Boz Kurt', 'Işığa doğru ilerle, dikkatli ol.'], ['Kasaba', 'Evlerin kapısını çal.'],
   /* 12. bölüm (bolum12.js) */ ['Orman Yolu', 'Tuzaklara dikkat et.'], ['Ağ Tuzağı', 'Boz Kurt\'un peşinden git.'], ['Eşkıya Kampı', 'Görünmeden çantanı ve yavruları al.'], ['Kafes', 'Yaşlı adamı kurtar.'],
   /* 13. bölüm (bolum13.js) */ ['Kaçış', 'Atı çöz, arabaya atla.'], ['Dağ Yolu', 'Engellerden kaç, atlılara yakalanma.'], ['Atlılar', 'Arabaya atlayanları kılıçla düşür.'], ['Yıkık Köprü', 'Hızlan ve köprüden atla.'],
-  /* 14. bölüm (bolum14.js) */ ['Tipi', 'Dal topla, ateşleri yak, donma.'], ['Buzlu Kayalık', 'Buz basamaklarından tepeye tırman.'], ['Çığ', 'Kızakla çığdan kaç.'], ['Çoban Kulübesi', 'Ananın izlerini izle.']];
+  /* 14. bölüm (bolum14.js) */ ['Kurt Kızağı', 'Boz Kurt\'u kızağa bağla, çığdan kaç.'], ['Tipi', 'Dal topla, ateşleri yak, donma.'], ['Buzlu Kayalık', 'Buz basamaklarından tepeye tırman.'], ['Çoban Kulübesi', 'Ananın izlerini izle.']];
 
 /* ---------- yol ağı: noktalar ve aralarındaki patikalar ---------- */
 export class Yollar {

@@ -30,7 +30,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | `insan.js`, `atki.js`, `sac.js` | insan pozları ve hareketleri; atkı; saç tutamları |
 | `golge.js` | malzemeler, gökyüzü, yağmur, son görüntü |
 | `telefon.js` | telefon için hafif çizim |
-| `ses.js`, `agiz.js` | sesler ve müzik; konuşan ağızlar |
+| `ses.js`, `agiz.js` | sesler ve müzik; konuşan ağızlar, `gulumse(who, 0..1.8)` (yalnız w, m) |
 | `env.js` | çanta: fener, kılıç, kolye, harita |
 | `bolum.js` | bölüm listesi, kilitler, `DENEME` |
 | `hikaye.js`, `filmler.js`, `tanit.js` | film oynatıcı ve açılış; bölüm filmleri; seviye tanıtımı |
@@ -38,7 +38,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | `bolum2.js` ... `bolum14.js` | bölümler (3'ün son üç sahnesi `bolum3b.js`) |
 | `orman.js`, `yapi9.js` | 3. bölümden beri ortak orman, zemin, gök, yaşlı yolcu; su, basamak, kenara tutunma, `aksiyon()` müziği |
 | `ana.js`, `kadin.js`, `eskiya.js`, `cadi.js` | ana; kadınlar; eşkıya, atlı ve kervancı (`Adam`); cadı |
-| `hayvan.js`, `at.js`, `kus.js` | geyik, ayı, kurt; at; güvercin |
+| `hayvan.js`, `at.js`, `kus.js` | geyik, ayı, kurt (`deri`/`nokta`: gövdedeki noktanın yeri; kurt koşumu `Kosum` bolum14.js'te); at; güvercin |
 | `canavar.js`, `yilan.js`, `muhafiz.js` | kum canavarı; üç başlı yılan; Taş Muhafız |
 | `ev.js`, `koyev.js`, `yikik.js`, `cesme.js` | zirvedeki ev; köy evi; yıkık ev; çeşme |
 | `ipler.js`, `kanat.js`, `yapim7.js`, `sihir.js` | kopan ipler; kanat; kanat yapımı; sihirli harita |

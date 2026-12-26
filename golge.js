@@ -75,7 +75,7 @@ diffuseColor.rgb=co*mix(mix(mix(.35,.62,uKar),.72,uKum),1.,vA);`,
   }; return m;
 }
 /* konuşan ağız (agiz.js): köşenin numarası doku satırındaki kaymasını seçer, uAg biçimlerin ağırlığı */
-const AGZ = 'attribute float ag;uniform highp sampler2D tAg;uniform float uAg[9];vec3 agz(){vec3 a=vec3(0.);if(ag>.5)for(int i=0;i<9;i++)if(uAg[i]>.004)a+=uAg[i]*texelFetch(tAg,ivec2(int(ag+.5),i),0).xyz;return a;}';
+const AGZ = 'attribute float ag;uniform highp sampler2D tAg;uniform float uAg[10];vec3 agz(){vec3 a=vec3(0.);if(ag>.5)for(int i=0;i<10;i++)if(uAg[i]>.004)a+=uAg[i]*texelFetch(tAg,ivec2(int(ag+.5),i),0).xyz;return a;}';
 /* İnsan malzemesi. live: renkli oyuncu, değilse taş. tg.x: 0 beden+baş atlası, 1 saç, 2 çanta, 3 atkı, 4 çanta kapağı, 5 mat, 6 kayış, 7 lamba */
 export function skinned(U, live) {
   const m = live && HAFIF ? new THREE.MeshStandardMaterial({ roughness: .56, side: THREE.DoubleSide }) : live ? new THREE.MeshPhysicalMaterial({ roughness: .62, clearcoat: .35, clearcoatRoughness: .4, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ roughness: .45, side: THREE.DoubleSide });
