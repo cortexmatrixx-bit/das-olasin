@@ -28,7 +28,7 @@ import { Yaris, palet } from './yaris.js';
 import { Hava } from './yarishava.js';
 import { Yikik, KUS_YER } from './yikik.js';
 import { Guvercin } from './kus.js';
-import { BOLUM, bolumCiz, hikKur } from './bolum.js';
+import { BOLUM, DENEME, bolumCiz, hikKur } from './bolum.js';
 import { Kuslar, A8, TUTAK } from './bolum2.js';
 import { Yolcu, A9, GOREV } from './bolum3.js';
 import './bolum3b.js';
@@ -268,11 +268,11 @@ function begin(e, gec) {
 }
 /* ---------- bölümler ve görevler ---------- */
 /* bastan: 1. bölüm filmle açılır; değilse kaldığı kademeden sürer */
-function bolumAc(b, bastan) { const h = hikKur(cfg); if (!BOLUM[b - 1]?.acik) { bolumler(); return } if (b === 1) seviyeye(1, bastan ? 0 : h.b === 1 ? h.k : 1); else { basK = !bastan && h.b === b ? h.k : 1; if (b > 2) { b9 = b; yeni9 = 1 } seviyeye(BOLUM[b - 1].sev) } }
+function bolumAc(b, bastan, k = 0) { const h = hikKur(cfg); if (!BOLUM[b - 1]?.acik) { bolumler(); return } if (b === 1) seviyeye(1, k || bastan ? k : h.b === 1 ? h.k : 1); else { basK = k || (!bastan && h.b === b ? h.k : 1); if (b > 2) { b9 = b; yeni9 = 1 } seviyeye(BOLUM[b - 1].sev) } }
 function hikYaz(b, k = 1) { const h = hikKur(cfg); if (h.b === b && h.k === k && h.var) return; Object.assign(h, { b, k, var: 1 }); saveCfg() }
 function bolumBitti(b) { const h = hikKur(cfg); h.bit = Math.max(h.bit, b); Object.assign(h, { b: b + 1, k: 1, var: 1 }); saveCfg() }
 function sonrakiB(b) { const n = BOLUM[b]; $('yine').textContent = n?.acik ? `${b + 1}. bölüm: ${n.ad}` : 'Bölümler'; $('yine').dataset.git = 'b' + (b + 1); $('sevS').hidden = !n?.acik }
-function bolumler() { mode = 'bolumler'; show('harita'); $('hB').textContent = 'Bölümler'; $('hP').textContent = 'Biri bitince sıradaki açılır.'; bolumCiz(cfg, bolumAc) }
+function bolumler() { mode = 'bolumler'; show('harita'); $('hB').textContent = 'Bölümler'; $('hP').textContent = DENEME ? 'Deneme için bütün bölümler ve sahneler açık.' : 'Biri bitince sıradaki açılır.'; bolumCiz(cfg, bolumAc) }
 function harita() { mode = 'harita'; show('harita'); $('hB').textContent = 'Görevler'; $('hP').textContent = 'Hikâyeden ayrı oyunlar. Bitirdikçe sıradaki açılır, kalpler puanını yükseltir.'; haritaCiz(cfg, seviyeye) }
 /* k: 1. bölümün hangi kademesi. Menüden kademesiz gelen önce filmi izler */
 function seviyeye(n, k) { $('bolumAd').hidden = true; const bas = menude(); if (n === 1 && (k || bas)) kad = k || 1; if (bas) zorS = 0; if (sonV && n !== 6 && !(n === 1 && kad < SONK)) sonsuzBit(); snd.start(); snd.setVol(cfg.vol); sev = n; if (n === 1 && bas && !k) { eskiDag(); hikayeAc(cfg.who, basla); mode = 'hikaye'; show('hikaye'); return } basla() }

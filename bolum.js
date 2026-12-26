@@ -6,11 +6,15 @@ export const BOLUM = [
   { ad: 'Kuşlar', sev: 8, kapak: 'hikaye/b2{k}-kuslar.webp', yazi: 'Beyaz güvercinin peşinden çöle gir.', acik: 1 },
   { ad: 'Kayıp Yolcu', sev: 9, kapak: 'hikaye/k3{k}-orman.webp', yazi: 'Sisli ormanı geç, kayıp yolcuya yoldaş ol.', acik: 1 },
   { ad: 'Üç Başlı Yılan', sev: 9, kapak: 'hikaye/f0{k}-yilan.webp', yazi: 'Issız köyü geç, taş geçidin bekçisiyle dövüş.', acik: 1 }];
+/* DENEME 1 iken bütün bölümler açık durur ve her bölümün altından sahne seçilir. Mağazaya çıkmadan ve kilitler geri istenince 0 yapılır; Android kopyasında hazirla.py kapatır. Kayda dokunmaz */
+export const DENEME = 1;
+const BOL = [['Kolay', 'Orta', 'Zor'], ['Çöl', 'Kum fırtınası', 'Son yol'], ['Sisli orman', 'Köprü', 'Fırtına', 'Mağara', 'Kayıp yolcu', 'Kule'], ['Köy', 'Yılan', 'Değirmen']]; /* sahne adları */
 /* bit: biten son bölüm, b: sıradaki ya da yarım kalan bölüm, k: 1. bölümün kademesi, var: hikâyeye başladı mı. Eskiden zirveye varmış olan 1. bölümü bitirmiş sayılır */
 export function hikKur(cfg) { return cfg.hik ||= cfg.sev?.[1] ? { bit: 1, b: 2, k: 1, var: 1 } : { bit: 0, b: 1, k: 1, var: 0 } }
 export function bolumCiz(cfg, sec) {
   const h = hikKur(cfg); $('basamak').className = 'bolum'; $('basamak').replaceChildren(...BOLUM.map((s, i) => {
-    const n = i + 1, sira = n <= h.bit + 1, ac = sira && s.acik, yarim = ac && h.var && h.b === n, li = document.createElement('li'), b = document.createElement('button'); li.className = (ac ? '' : 'kilit') + (ac && n > h.bit ? ' yeni' : ''); b.disabled = !ac;
-    b.innerHTML = `<i class="res" style="background-image:url(${s.kapak.replace('{k}', cfg.who)})"></i><span class="no">${n}</span><b>${s.ad}</b><span class="yz">${s.yazi}</span><span class="alt2"><span>${ac ? yarim ? 'Devam et' : n <= h.bit ? 'Bitti, yeniden oyna' : 'Başla' : sira ? 'Hazırlanıyor' : `${n - 1}. bölümü bitir, açılsın`}</span></span>`; b.onclick = () => sec(n, !yarim); li.append(b); return li
+    const n = i + 1, sira = DENEME || n <= h.bit + 1, ac = sira && s.acik, yarim = ac && h.var && h.b === n, li = document.createElement('li'), b = document.createElement('button'); li.className = (ac ? '' : 'kilit') + (ac && n > h.bit ? ' yeni' : ''); b.disabled = !ac;
+    b.innerHTML = `<i class="res" style="background-image:url(${s.kapak.replace('{k}', cfg.who)})"></i><span class="no">${n}</span><b>${s.ad}</b><span class="yz">${s.yazi}</span><span class="alt2"><span>${ac ? yarim ? 'Devam et' : n <= h.bit ? 'Bitti, yeniden oyna' : 'Başla' : sira ? 'Hazırlanıyor' : `${n - 1}. bölümü bitir, açılsın`}</span></span>`; b.onclick = () => sec(n, !yarim); li.append(b);
+    if (DENEME && ac) { const d = document.createElement('div'); d.className = 'sahneler'; d.append(...BOL[i].map((a, j) => { const q = document.createElement('button'); q.textContent = `${j + 1}. ${a}`; q.onclick = () => sec(n, true, j + 1); return q })); li.append(d) } return li
   }));
 }

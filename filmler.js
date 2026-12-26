@@ -38,7 +38,7 @@ export const KOY_FILMI = [
   { ad: 'k14-can', sn: 5.4, yazi: [[1, 'Çan sustu.', 'dis'], [2.5, 'Ama ipi hâlâ sallanıyordu.', 'dis']], kam: [.5, .28, 1.3, .56, .62, 1.26], gur: [['o_gicirti', .45, .9], ['o_gicirti', .35, 3.2, .85]] },
   { ad: 'k15-kara', sn: 3.8, yazi: [[.5, '4. Bölüm: Üç Başlı Yılan', 'dis']], kam: [.5, .5, 1, .5, .5, 1], gur: [['o_can', .3, .8]] }];
 
-/* 4. bölüm: ışığı yanan evdeki aile. Kız oyuncunun kaydı (b4_w1, b4_w2) gelmedi, o zamana kadar onunki yalnız alt yazı. {hitap} kız oyuncuda Abla, oğlanda Amca */
+/* 4. bölüm: ışığı yanan evdeki aile. {hitap} kız oyuncuda Abla, oğlanda Amca */
 export const AILE_FILMI = [
   { ad: 'f1{k}-kapi', sn: 4.3, ses: 'b1', bas: .8, yazi: [[0, 'Hoş geldin. Dışarısı soğuk, geç içeri.', 'adam']], kam: [.5, .5, 1.02, .52, .44, 1.2], gur: [['kapi_ac', .9, .1]] },
   { ad: 'f2{k}-sofra', sn: 4.6, ses: '{k}1', bas: 1, yazi: [[0, 'Uzun yoldan geliyorum. Anamı arıyorum.', 'evlat']], kam: [.5, .5, 1.03, .46, .46, 1.2], gur: [['d_tabak', .7, .2], ['d_ocak', .5, .1]] },
