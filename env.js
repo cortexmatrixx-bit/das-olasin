@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { uzan, elCevir, tutus } from './insan.js';
 import { HAFIF } from './telefon.js';
+import { haritaBos } from './sihir.js';
 import * as snd from './ses.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), $ = i => document.getElementById(i), SAV = .44;
 const ESYA = [
@@ -30,18 +31,20 @@ export class Envanter {
   get var() { return this.cfg.env ||= {} }
   ver(...l) { for (const e of l) this.var[e] = 1; this.kaydet(); this.ciz() }
   /* k numaralı sahnenin başında yanında ne varsa o: kolye 5. bölümün takasında kalıcı olarak bırakılır, sonrasında yalnız harita vardır */
-  sahne(k) { const v = this.var; if (k === 7) for (const a in v) delete v[a]; if (k > 7) { v.fener = v.kilic = 1; if (k < 13) { v.kolye = 1; delete v.harita } } if (k > 8) { v.kalp ??= 2; v.tas ??= 5 } if (k > 12) { delete v.kolye; v.harita = 1 } this.kaydet(); this.ciz() }
+  sahne(k) { const v = this.var; if (k === 7) for (const a in v) delete v[a]; if (k > 7) { v.fener = v.kilic = 1; if (k < 13) { v.kolye = 1; delete v.harita } } if (k > 8) { v.kalp ??= 2; v.tas ??= 5 } if (k > 12) { delete v.kolye; v.harita = 1 } if (k > 15) v.bos = 1; else delete v.bos; haritaBos(v.bos); this.kaydet(); this.ciz() }
   takas() { delete this.var.kolye; this.var.harita = 1; this.kaydet(); this.ciz() }
+  /* 6. bölümün deresi: harita ıslanır, geriye boş kâğıt kalır */
+  islan() { this.var.bos = 1; haritaBos(1); this.kaydet(); this.ciz() }
   taslar(kalp, tas) { this.var.kalp = kalp; this.var.tas = tas; this.kaydet(); this.ciz() }
   /* bölüm başı: v envanter bu sahnede var mı */
   goster(v) { this.acik = v; if (!v) { this.kilicta = false; this.k = 0; this.g.visible = this.iz.visible = false } this.oner(null); this.ciz() }
   oner(id) { if (this.on === id) return; this.on = id; this.ciz() }
-  ciz() { this.kutu.hidden = !this.acik; { const v = this.var; this.say.hidden = !(v.kalp || v.tas); this.say.innerHTML = `<b>♥</b> ${v.kalp || 0}<br><i>◆</i> ${v.tas || 0}`; this.say.title = `${v.kalp || 0} kalp taşı, ${v.tas || 0} taş parçası` } for (const b of this.kutu.querySelectorAll('button')) { const e = b.dataset.e; b.hidden = e === 'harita' ? !this.var.harita : e === 'kolye' && !!this.var.harita; b.disabled = !this.var[e]; b.classList.toggle('acik', e === 'fener' ? !!this.fener : e === 'kilic' && !!this.kilicta); b.classList.toggle('oner', this.on === e); b.setAttribute('aria-pressed', b.classList.contains('acik')) } const el = document.querySelector('#tuslar [data-k=KeyE]'); if (el) el.textContent = this.acik && this.kilicta ? 'Vur' : 'El' }
+  ciz() { this.kutu.hidden = !this.acik; { const v = this.var; this.say.hidden = !(v.kalp || v.tas); this.say.innerHTML = `<b>♥</b> ${v.kalp || 0}<br><i>◆</i> ${v.tas || 0}`; this.say.title = `${v.kalp || 0} kalp taşı, ${v.tas || 0} taş parçası` } for (const b of this.kutu.querySelectorAll('button')) { const e = b.dataset.e; if (e === 'harita') { b.classList.toggle('bos', !!this.var.bos); b.setAttribute('aria-label', this.var.bos ? 'Silinmiş harita, boş kâğıt' : 'Sihirli harita') } b.hidden = e === 'harita' ? !this.var.harita : e === 'kolye' && !!this.var.harita; b.disabled = !this.var[e]; b.classList.toggle('acik', e === 'fener' ? !!this.fener : e === 'kilic' && !!this.kilicta); b.classList.toggle('oner', this.on === e); b.setAttribute('aria-pressed', b.classList.contains('acik')) } const el = document.querySelector('#tuslar [data-k=KeyE]'); if (el) el.textContent = this.acik && this.kilicta ? 'Vur' : 'El' }
   kullan(i) {
     if (!this.acik || this.kilit) return; let e = ESYA[i]?.[0]; if (e === 'kolye' && this.var.harita) e = 'harita'; if (!e) return; if (!this.var[e]) return; if (this.on === e) this.on = null;
     if (e === 'fener') { this.fener = !this.fener; snd.play('o_cakmak', .7, this.fener ? 1 : .8); this.hint(this.fener ? 'Fener yandı' : 'Fener söndü', 1.4) }
     if (e === 'kilic') { this.kilicta = !this.kilicta; snd.play('d_cek', .8, this.kilicta ? 1 : .8); this.hint(this.kilicta ? this.touch ? 'Kılıç elinde. Vur ile savur' : 'Kılıç elinde. Sol tık ya da E ile savur' : 'Kılıcını kınına koydun', 2) }
-    if (e === 'kolye') { snd.play('d_kolye', .8); this.hint("Duru ile Dila'nın kolyesi. Avucunda hafifçe ısınıyor", 3) } if (e === 'harita') this.haritaAc?.(); this.ciz()
+    if (e === 'kolye') { snd.play('d_kolye', .8); this.hint("Duru ile Dila'nın kolyesi. Avucunda hafifçe ısınıyor", 3) } if (e === 'harita') { if (this.var.bos) this.hint('Silinmiş harita. Boş bir kâğıttan başka bir şey değil', 3); this.haritaAc?.() } this.ciz()
   }
   /* savur: vuruşun değdiği an bir kez isabet() çağrılır */
   vur() { if (!this.kilicta || this.s > 0) return false; this.s = .0001; this.deg = false; snd.play('d_sav' + (Math.random() * 2 | 0), .8, .94 + Math.random() * .12); return true }

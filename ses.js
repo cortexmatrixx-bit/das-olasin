@@ -17,7 +17,7 @@ async function ac0() {
   yanki(ac); GUR ??= gurultu(ac); await Promise.all(Object.keys(raw).map(coz));
   for (const [n, g] of [['yagmur', .5], ['ruzgar', .35], ['taslasma_dongu', 0], ['ates', 0], ['kizak', 0], ['canavar_yer', 0]]) if (buf[n]) { const s = ac.createBufferSource(), G = ac.createGain(), F = ac.createBiquadFilter(); s.buffer = loopable(buf[n]); s.loop = true; F.type = 'lowpass'; F.frequency.value = 9000; G.gain.value = g; s.connect(F).connect(G).connect(master); s.start(); loops[n] = { G, F, s } }
 }
-export function setVol(v) { vol = v; if (master) { master.gain.setTargetAtTime(v, ac.currentTime, .05); sozY.gain.setTargetAtTime(v * SOZ, ac.currentTime, .05) } }
+export function setVol(v) { vol = v; if (master) { master.gain.setTargetAtTime(v * kisK, ac.currentTime, .05); sozY.gain.setTargetAtTime(v * SOZ, ac.currentTime, .05) } }
 /* 'kaya' (yuvarlanıp düşme) ve 'vurus' (tek çarpma) her seferinde başka bir kayıt çalar, üst üste aynısı gelmez */
 const CESIT = { kaya: 5, vurus: 6 }, sonC = {}; let vurT = 0;
 function cesit(n) { const k = CESIT[n]; let i = Math.random() * (k - 1) | 0; if (i >= (sonC[n] ?? k)) i++; sonC[n] = i; return n + i }
@@ -31,9 +31,11 @@ export function yurekKur(c, b, cikis, g, lp, pan, t) {
   s.buffer = b; s.playbackRate.value = 1.5; w.curve = yurekEgri; F.type = 'lowpass'; F.frequency.value = lp; P.pan.value = Math.max(-1, Math.min(1, pan)); G.gain.value = g * .8; s.connect(w).connect(F).connect(P).connect(G).connect(cikis); s.start(t);
 }
 export function yurek(g, lp, pan) { if (ac && buf.kalp) yurekKur(ac, buf.kalp, master, g, lp, pan, ac.currentTime) }
+/* konuşmaların ortak yüksekliği: bütün bölümlerin sözleri ve anlatıcı buradan (beddualar teyze() yolundan gelir, buna bağlı değildir) */ const KONUS = 1.7;
 /* ananın konuşması: söz yolundan çalar, alt yazı bu saate bakar. bas: kaydın neresinden başlayacağı */
 let an = null;
-export function anlat(n, bas = 0) { anlatKes(.05); if (!ac || !buf[n] || bas >= buf[n].duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf[n]; G.gain.value = 1.3; s.connect(G).connect(sozY); s.start(0, bas); an = { s, G, t0: ac.currentTime - bas }; return true }
+export function anlat(n, bas = 0) { anlatKes(.05); if (!ac || !buf[n] || bas >= buf[n].duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf[n]; G.gain.value = KONUS; s.connect(G).connect(sozY); s.start(0, bas); an = { s, G, t0: ac.currentTime - bas }; kis(.5); s.onended = () => { if (!an || an.s === s) kis(1) }; return true }
+/* konuşma sürerken müzik, su ve rüzgâr geri çekilir */ function kis(k) { kisK = k; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(vol * k, ac.currentTime, k < 1 ? .12 : .5) } let kisK = 1;
 /* finalin türküsü */
 let tu = null; export function turku(bas = 0) { turkuKes(.05); if (!ac || !buf.turku || bas >= buf.turku.duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf.turku; G.gain.value = 1.1; s.connect(G).connect(sozY); s.start(0, bas); tu = { s, G, t0: ac.currentTime - bas }; return true }
 export const turkuAn = () => tu && ac.state === 'running' ? ac.currentTime - tu.t0 : -1;
@@ -90,7 +92,7 @@ export function teyzeKur(c, b, cikis, yakin, t, yon, hal = { h: [1, 1], tt: 3.1,
 export function teyze(i, yakin, gec, yon) { const b = buf[TZ()[i]]; if (!ac || !b) return 0; ac.state === 'suspended' && ac.resume(); const g = Math.max(.65, gec), o = teyzeKur(ac, b, sozY, yakin, ac.currentTime + g, yon, HAL[i]); tz = o; kayit.push([+(ac.currentTime + g).toFixed(1), +o.son.toFixed(1), i]); setTimeout(() => { o.bitir(); if (tz === o) tz = null }, (g + o.son + .3) * 1000); return o.son }
 /* akıldan geçen ses: boğuk ve yankılı, bir kulaktan öbürüne geçer, arkasından iki soluk tekrarı gelir */
 export function zihin(n) {
-  if (!ac || !buf[n]) return 0; const t = ac.currentTime + .05, d = buf[n].duration, cv = yanki(ac), G = ac.createGain(); G.gain.value = .95; G.connect(sozY);
+  if (!ac || !buf[n]) return 0; const t = ac.currentTime + .05, d = buf[n].duration, cv = yanki(ac), G = ac.createGain(); G.gain.value = .95 * KONUS / 1.3; G.connect(sozY);
   for (const [g, hiz, tiz, kuru, p0, p1, k] of [[0, .95, 2300, .42, -.55, .55, 1], [.62, .90, 1400, .16, .7, -.4, .55], [1.34, .85, 900, .06, -.7, .2, .34]]) {
     const s = ac.createBufferSource(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), a = ac.createGain(), K = ac.createGain(), P = ac.createStereoPanner(), n2 = d / hiz; s.buffer = buf[n]; s.playbackRate.value = hiz; hp.type = 'highpass'; hp.frequency.value = 210; lp.type = 'lowpass'; lp.frequency.setValueAtTime(tiz * .5, t + g); lp.frequency.linearRampToValueAtTime(tiz, t + g + n2 * .4); lp.frequency.linearRampToValueAtTime(tiz * .4, t + g + n2);
     a.gain.setValueAtTime(0, t + g); a.gain.linearRampToValueAtTime(k, t + g + n2 * .22); a.gain.setValueAtTime(k, t + g + n2 * .7); a.gain.linearRampToValueAtTime(0, t + g + n2); P.pan.setValueAtTime(p0, t + g); P.pan.linearRampToValueAtTime(p1, t + g + n2); K.gain.value = kuru; s.connect(hp).connect(lp).connect(a); a.connect(K).connect(P); a.connect(cv); P.connect(G); s.start(t + g);
