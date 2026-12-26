@@ -5,7 +5,7 @@ import { clamp } from './dunya.js';
 import { us, tahtaGeo, ipMat } from './orman.js';
 import { A9 } from './bolum3.js';
 import { Sahne4 } from './bolum4.js';
-import { kutle } from './bolum8.js';
+import { kutle, kalpGeo } from './bolum8.js';
 import { uzan } from './insan.js';
 import * as snd from './ses.js';
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), mix = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), R3 = h => new THREE.Color(h), son = (h, dt) => 1 - Math.exp(-dt * h), YA = V(0, 1, 0), PI = Math.PI;
@@ -71,6 +71,8 @@ export class Basamakli extends Sahne4 {
   /* son sağlam yere döner */
   geri(yer, yazi, is) { const { me } = this.o; if (this.ge) return; this.ge = 1; this.o.karart(() => { this.ge = 0; this.cik9 = null; this.tutar = false; this.o.tasla(A9.dus * .7); this.yenileCuruk(); Object.assign(me, { x: yer[0], z: yer[1], vx: 0, vy: 0, vz: 0, fly: false, tumble: 0 }); me.y = yer[2] ?? this.zemin(yer[0], yer[1]) ?? me.y; if (yer[3] !== undefined) { me.yaw = yer[3]; this.o.bak(yer[3]) } is?.(); if (yazi) this.o.hint(yazi, 3.4) }) }
   /* basılı tutup dolan iş */
+  kalpKoy(x, y, z) { const e = new THREE.Mesh(this.kgeo ||= kalpGeo(), this.kM ||= gecici(new THREE.MeshStandardMaterial({ map: this.B.T.kaya, color: 0xff4a26, emissive: 0xd8300e, emissiveIntensity: .55, roughness: .5 }))); e.scale.setScalar(.62); e.position.set(x, y + .8, z); e.castShadow = true; this.g.add(e); this.kt.push({ e, x, y, z }) }
+  kalpler() { const { me, hint, puff } = this.o; for (const k of this.kt) if (!k.al) { k.e.position.y = k.y + .82 + .06 * Math.sin(this.t * 2 + k.x); k.e.rotation.y = this.t * .8; if (Math.hypot(me.x - k.x, me.z - k.z) < .85 && Math.abs(me.y - k.y) < 1.2) { k.al = 1; k.e.visible = false; this.o.kalpTas(); snd.play('kalp_al', .8); puff(V(k.x, k.y + .8, k.z), 22, 1.8, 0xff7a40, 1, 1); hint('Kalp taşı buldun, taşın geriledi', 2.4) } } }
   tut(ad, E, dt, sn, yon) { const { me } = this.o; if (!E) { this.tt = null; return false } if (this.tt?.ad !== ad) this.tt = { ad, u: 0 }; if (this.tt.bit) return false; this.elde = 1; me.vx = me.vz = 0; if (yon) me.yaw += wrap(Math.atan2(yon.x - me.x, yon.z - me.z) - me.yaw) * son(9, dt); this.tt.u += dt / sn; if (this.tt.u >= 1) { this.tt.bit = 1; return true } return false }
   /* sıradaki iş ekranda ara ara yinelenir */
   anlat(dt, s) { if (s !== this.anS) { this.anS = s; this.anT = .8 } if ((this.anT -= dt) < 0 && !this.mes && !this.o.ipucuVar()) { this.anT = 15; this.o.hint(s, 4.6) } }

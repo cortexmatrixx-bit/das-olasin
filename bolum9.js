@@ -6,7 +6,7 @@ import { clamp, fbm } from './dunya.js';
 import { us, rasgele, tahtaGeo, kirisE } from './orman.js';
 import { sahneEkle, A9 } from './bolum3.js';
 import { Tas, kayaOlsun } from './bolum4.js';
-import { kutle, DOKU, kucukTas, kalpGeo } from './bolum8.js';
+import { kutle, DOKU, kucukTas } from './bolum8.js';
 import { V, mix, rnd, wrap, R3, son, YA, PI, gecici, suM, perdeM, tasUV, kirikTas, Basamakli, IpAgi } from './yapi9.js';
 import { uzan } from './insan.js';
 import * as snd from './ses.js';
@@ -77,7 +77,6 @@ class Kemer extends Basamakli {
     /* kirişleri taşıyan dikmeler ve payandalar */ const P = new THREE.Group(), kr = (a, b, e) => P.add(kirisE(a, b, e, B.tk, R)); for (const [x, z, y] of [[26.4, TZ, 7.9], [16, -68.9, 7.05]]) { for (const s of [1, -1]) { kr(V(x + s * .1, SU - 3, z + s * 1.1), V(x, y - .1, z + s * .30), .22); } kr(V(x, y - 2.6, z - .75), V(x, y - 2.5, z + .75), .16); kr(V(x + .05, y - 5.4, z - 1.1), V(x - .05, y - 3, z + .9), .12) } kr(V(30.8, 6.0, TZ - .3), V(27.6, 7.95, TZ - .1), .18); for (const [x, z, a, b, c] of [[25, -66, 27, 9.8, -63], [6.4, -65, 5, 5, -61], [17, -58, 14.6, 5.5, -56.5]]) kr(V(x, SU - 3, z), V(a, b, c), .24); birlestir(P); this.bg[0].add(P);
     this.kalpKoy(10.6, 6.6, -57)
   }
-  kalpKoy(x, y, z) { const e = new THREE.Mesh(this.kgeo ||= kalpGeo(), this.kM ||= gecici(new THREE.MeshStandardMaterial({ map: this.B.T.kaya, color: 0xff4a26, emissive: 0xd8300e, emissiveIntensity: .55, roughness: .5 }))); e.scale.setScalar(.62); e.position.set(x, y + .8, z); e.castShadow = true; this.g.add(e); this.kt.push({ e, x, y, z }) }
   /* ---------- 2. kapalı kanal ---------- */
   kanal(T, R) {
     const [a, b] = KN, L = b - a, M = (x, y, z, r) => new THREE.Matrix4().makeRotationY(r).setPosition(x, y, z), B = this.B; for (const s of [1, -1]) { const D = NIS.filter(n => n.s === s).map(n => s > 0 ? [b - n.z - .74, b - n.z + .74] : [n.z - a - .74, n.z - a + .74]); /* iç yüz kanala bakar */ T.duvar(L, 2.55, { M: s > 0 ? M(1.3, Y, b, PI / 2).multiply(new THREE.Matrix4().makeRotationY(PI)).multiply(new THREE.Matrix4().makeTranslation(-L, 0, 0)) : M(-1.3, Y, b, PI / 2), k: .6, alt: -.1, dal: .025, ust: () => 2.24, delik: NIS.filter(n => n.s === s).map(n => s > 0 ? [n.z - a - .74, n.z - a + .74, -.2, 2.08, true] : [b - n.z - .74, b - n.z + .74, -.2, 2.08, true]) }) }
@@ -141,7 +140,6 @@ class Kemer extends Basamakli {
     if (me.y > Y - .2 && me.y < Y + .3 && !me.fly && me.v > 1 && (this.shT = (this.shT || 0) - dt * me.v) < 0 && !NIS.some(n => Math.abs(me.x) > 1.2)) { this.shT = 1.1; puff(V(me.x, Y + .25, me.z), 5, .9, 0xcfe0e4, 8, .5); if (Math.random() < .3) snd.play('o_su', .16, rnd(1.3, 1.7)) }
   }
   icte() { const { me } = this.o; return !this.cikti && (me.z > KN[0] + .5 && me.z < KN[1] - 1.5 && me.y > Y - 1 && Math.abs(me.x) < 3 || me.z > UC + 1) }
-  kalpler() { const { me, hint, puff } = this.o; for (const k of this.kt) if (!k.al) { k.e.position.y = k.y + .82 + .06 * Math.sin(this.t * 2 + k.x); k.e.rotation.y = this.t * .8; if (Math.hypot(me.x - k.x, me.z - k.z) < .85 && Math.abs(me.y - k.y) < 1.2) { k.al = 1; k.e.visible = false; this.o.kalpTas(); snd.play('kalp_al', .8); puff(V(k.x, k.y + .8, k.z), 22, 1.8, 0xff7a40, 1, 1); hint('Kalp taşı buldun, taşın geriledi', 2.4) } } }
   a26(dt) { const { me } = this.o; if (me.x < 1.5 && me.y > Y - .3 && !me.fly) this.soyle('kn', 'Kanala çıktın. Su yukarıdan geliyor, akıntıya karşı ilerle', 4); else this.anlat(dt, me.x < 8.3 && me.z > -62 ? 'Taşlara tırmanıp kanala çık' : 'Kirişlerden atlayıp su kemerine ulaş'); this.akinti(dt); if (me.z > KN[0] - .2 && me.y > Y - .5) { this.faz = 27; this.o.asama(27); this.sel.t = 5; this.o.hint('Kapalı kanal. Suyun uğultusuna kulak ver', 3.4) } }
   /* kanaldaki su oyuncuyu geri iter */
   akinti(dt) { const { me } = this.o; if (Math.abs(me.x) < 1.25 && me.y < Y + .35 && me.y > Y - .3 && me.z < UC && !me.fly) { const k = this.cok === null || this.faz !== 28 ? 1 : .3; me.z -= .55 * k * dt; this.yavas = Math.min(this.yavas, 1 - .16 * k) } }

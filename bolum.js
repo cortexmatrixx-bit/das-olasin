@@ -10,10 +10,11 @@ export const BOLUM = [
   { ad: 'Kırık Köprü', sev: 9, kapak: 'hikaye/h0{k}-kopru.webp', yazi: 'Taştan taşa in, kopan iplerle tırman, zirveye çık.', acik: 1 },
   { ad: 'Kanatların Peşinde', sev: 9, kapak: 'hikaye/i0{k}-kanat.webp', yazi: 'Dallardan kanat yap, halkalardan geç, taş kapıya var.', acik: 1 },
   { ad: 'Mühürlü Eşik', sev: 9, kapak: 'hikaye/j0{k}-esik.webp', yazi: 'Tuzakları aş, mührü çöz, Taş Muhafızı yen.', acik: 1 },
-  { ad: 'Çöken Su Kemeri', sev: 9, kapak: 'hikaye/l0{k}-kemer.webp', yazi: 'Kemere tırman, su baskınından kaç, kanyona çık.', acik: 1 }];
+  { ad: 'Çöken Su Kemeri', sev: 9, kapak: 'hikaye/l0{k}-kemer.webp', yazi: 'Kemere tırman, su baskınından kaç, kanyona çık.', acik: 1 },
+  { ad: 'Rüzgâr Köprüsü ve Kamp Ateşi', sev: 9, kapak: 'hikaye/l1{k}-kopru.webp', yazi: 'Köprüyü ger, Yel Devini yen, ateşi bul.', acik: 1 }];
 /* DENEME 1 iken bütün bölümler açık durur ve her bölümün altından sahne seçilir. Mağazaya çıkmadan ve kilitler geri istenince 0 yapılır; Android kopyasında hazirla.py kapatır. Kayda dokunmaz */
 export const DENEME = 1;
-const BOL = [['Kolay', 'Orta', 'Zor'], ['Çöl', 'Kum fırtınası', 'Son yol'], ['Sisli orman', 'Köprü', 'Fırtına', 'Mağara', 'Kayıp yolcu', 'Kule'], ['Köy', 'Yılan', 'Değirmen'], ['Kuru çark', 'Yükselen su', 'Gizli oda', 'Eşik'], ['Kırık köprü', 'Dere', 'İpler', 'Zirve'], ['Kanat yapımı', 'Süzülüş', 'Kaya çıkıntısı', 'Taş kapı'], ['Aralık kapı', 'Mekanizma', 'Kalp yuvaları', 'Taş Muhafız'], ['Kırık kirişler', 'Su baskını', 'Çöken gözler', 'Tahliye bacası']]; /* sahne adları */
+const BOL = [['Kolay', 'Orta', 'Zor'], ['Çöl', 'Kum fırtınası', 'Son yol'], ['Sisli orman', 'Köprü', 'Fırtına', 'Mağara', 'Kayıp yolcu', 'Kule'], ['Köy', 'Yılan', 'Değirmen'], ['Kuru çark', 'Yükselen su', 'Gizli oda', 'Eşik'], ['Kırık köprü', 'Dere', 'İpler', 'Zirve'], ['Kanat yapımı', 'Süzülüş', 'Kaya çıkıntısı', 'Taş kapı'], ['Aralık kapı', 'Mekanizma', 'Kalp yuvaları', 'Taş Muhafız'], ['Kırık kirişler', 'Su baskını', 'Çöken gözler', 'Tahliye bacası'], ['Rüzgâr köprüsü', 'Yel Devi', 'Kopan halatlar', 'Kamp ateşi']]; /* sahne adları */
 /* bit: biten son bölüm, b: sıradaki ya da yarım kalan bölüm, k: 1. bölümün kademesi, var: hikâyeye başladı mı. Eskiden zirveye varmış olan 1. bölümü bitirmiş sayılır */
 export function hikKur(cfg) { return cfg.hik ||= cfg.sev?.[1] ? { bit: 1, b: 2, k: 1, var: 1 } : { bit: 0, b: 1, k: 1, var: 0 } }
 export function bolumCiz(cfg, sec) {

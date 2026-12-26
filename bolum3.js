@@ -16,7 +16,8 @@ export const GOREV = [null, ['Sisli Orman', 'Doğru yolu bul ve ormanı geç.'],
   /* 6. bölüm (bolum6.js) */ ['Kırık Köprü', 'Köprüye git, vadiye inecek bir yol bul.'], ['Dereden Geçiş', 'Akıntıya karşı dereyi geç.'], ['Kopan İpler', 'İpten ipe atla, tepeye çık. Işığı yanan evin kapısını çal.'], ['Zirve', 'Rüzgârın estiği zirveye tırman.'],
   /* 7. bölüm (bolum7.js) */ ['Kanatların Peşinde', 'Malzemeleri topla, kendine bir kanat yap.'], ['Süzülüş', 'Uçurumdan atla, halkalardan geç.'], ['Kaya Çıkıntısı', 'Dengeni koru, kayanın tepesine tırman.'], ['Taş Kapı', 'Vadinin sonundaki kapıya git.'],
   /* 8. bölüm (bolum8.js) */ ['Mühürlü Eşik', 'Kapıyı arala, içeri sız.'], ['Kırık Kanat Mekanizması', 'Çıtalarınla mekanizmayı onar, kapıyı kaldır.'], ['Kalp Yuvaları', 'Üç kalbi doğru yuvaya koy.'], ['Taş Muhafız', 'Salonun sonundaki kemere ulaş.'],
-  /* 9. bölüm (bolum9.js) */ ['Çöken Su Kemeri', 'Kirişlerden atla, su kemerine çık.'], ['Su Baskını', 'Baskında nişlere gir, vanaları çevir.'], ['Çöken Gözler', 'Kemer çökmeden karşıya koş.'], ['Tahliye Bacası', 'Suyla yüksel, kanyona çık.']];
+  /* 9. bölüm (bolum9.js) */ ['Çöken Su Kemeri', 'Kirişlerden atla, su kemerine çık.'], ['Su Baskını', 'Baskında nişlere gir, vanaları çevir.'], ['Çöken Gözler', 'Kemer çökmeden karşıya koş.'], ['Tahliye Bacası', 'Suyla yüksel, kanyona çık.'],
+  /* 10. bölüm (bolum10.js) */ ['Rüzgâr Köprüsü', 'Halatları ger, köprüden geç.'], ['Yel Devi', 'Saldırılardan kaç, kalbine vur.'], ['Kopan Halatlar', 'Sağlam halata tutun, karşıya geç.'], ['Kamp Ateşi', 'Kuledeki ateşe bak.']];
 
 /* ---------- yol ağı: noktalar ve aralarındaki patikalar ---------- */
 export class Yollar {
