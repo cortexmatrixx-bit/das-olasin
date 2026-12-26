@@ -1,5 +1,5 @@
 // 8. bölüm, Mühürlü Eşik. Aralanan kapı, çöken zemin, ok ve tokmak tuzakları (22), kanat çıtalarıyla çalışan mekanizma (23), kalp taşı nişleri (24), Taş Muhafız ve arka kemer (25).
-// Dördü aynı yerdedir: koridor +z'den -z'ye uzanır, kapı 7. bölümün kapısıdır. 9. bölüm ESIK8'den başlayacak. Bu bölümde söz ve beddua yoktur.
+// Dördü aynı yerdedir: koridor +z'den -z'ye uzanır, kapı 7. bölümün kapısıdır. 9. bölüm ESIK8'den başlayacak. Bu bölümde söz yoktur; ananın bedduası arada rüzgârla gelir.
 import * as THREE from 'three';
 import { HAFIF, birlestir } from './telefon.js';
 import { clamp, fbm } from './dunya.js';
@@ -81,6 +81,7 @@ class Muhurlu extends Sahne4 {
   /* birleşik taş kütleyi dört bölgeye ayırır, uzaktaki bölge çizilmez: telefon için */
   bolgele(L) { this.blg = [[], [], [], []]; const v = V(); for (const e of L) { const g = e.geometry, p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count, I = [[], [], [], []], K = I.map(() => new THREE.Box3()); for (let i = 0; i < n; i += 3) { const q = [0, 1, 2].map(j => ix ? ix.getX(i + j) : i + j), z = (p.getZ(q[0]) + p.getZ(q[1]) + p.getZ(q[2])) / 3, b = z > 19 ? 0 : z > -6 ? 1 : z > -32.5 ? 2 : 3; for (const w of q) { I[b].push(w); K[b].expandByPoint(v.fromBufferAttribute(p, w)) } } I.forEach((d, b) => { if (!d.length) return; const h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); h.setIndex(d); h.boundingBox = K[b]; h.boundingSphere = K[b].getBoundingSphere(new THREE.Sphere()); const m = new THREE.Mesh(h, e.material); m.castShadow = e.castShadow; m.receiveShadow = e.receiveShadow; m.renderOrder = e.renderOrder; this.g.add(m); this.blg[b].push(m) }); this.g.remove(e) } }
   kur() {
+    this.sessiz = false; /* ananın bedduası arada duyulur */
     const { W, me, env } = this.o, B = this.B, k = B.k, R = rasgele(808); this.R8 = R; this.golge = 26; this.rad = 99.5; this.faz = k; this.ses2 = 'tas'; env.goster(true); this.muz = null; this.mG = .3; const m = B.mY || {};
     this.od = [{ x0: -3, x1: 3, z0: 72.75, z1: 82, h: 9, r: 0, dis: 1 }, { ...ARA, ac: () => this.kapi > .9 }, A, { x0: -1.1, x1: 1.1, z0: 17, z1: 21, h: 2.7, r: 0 }, B8, { x0: -1.1, x1: 1.1, z0: -9, z1: -3, h: 2.65, r: 0, ac: () => this.f.gate > .8 }, C, { x0: -11.6, x1: -7, z0: -19.65, z1: -18.35, h: 1.42, r: 0 }, HC, { x0: -1.2, x1: 1.2, z0: -36, z1: -29, h: 2.9, r: 0, ac: () => this.f.muhur > .8 && !this.kilitli }, D, { x0: -1.55, x1: 1.55, z0: -75.5, z1: -61, h: 3.7, r: 0, ac: () => this.f.kemer > .8 }];
     this.f = { gate: k > 23 ? 1 : 0, muhur: k > 24 ? 1 : 0, kemer: 0 }; this.kapi = 0; this.icer = k > 22 || m.g ? 1 : 0; this.kor = 0; this.mes = 0; this.itme = 0; this.arka = 0;

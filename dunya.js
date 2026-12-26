@@ -112,7 +112,7 @@ export class World {
   avluYeri() { const e = this.ev, y = Math.atan2(e.nx, e.nz); let b = -1, o = null; for (let i = 0; i < 40; i++) { const a = y + (i & 1 ? -1 : 1) * (.62 + (i >> 1) * .125), x = e.cx + Math.sin(a) * 6.7, z = e.cz + Math.cos(a) * 6.7, d = Math.min(3, ...this.st.map(s => Math.hypot(s.x - x, s.z - z))) - i * .02; if (d > b) { b = d; o = { x, z, yaw: a } } } return o }
   top(s) { return s.y + s.tall * (1 - .8 * s.wear) }
   /* toprak değişince taşlar iner; tamamen gömülen kaybolur */
-  settle() { for (const s of [...this.st]) { const g = this.h(s.x, s.z); let ch = false; if (s.y > g + .02 + (s.kalk || 0)) { s.y = g - .06; s.kalk = 0; ch = true } if (this.top(s) < g + .1) { this.remove(s); continue } if (ch) this.rows(s) } }
+  settle() { for (const s of [...this.st]) { if (s.sabit) continue; const g = this.h(s.x, s.z); let ch = false; if (s.y > g + .02 + (s.kalk || 0)) { s.y = g - .06; s.kalk = 0; ch = true } if (this.top(s) < g + .1) { this.remove(s); continue } if (ch) this.rows(s) } }
   /* örnek kalabalık: dağınık taşlar ve yolu kesen barikatlar */
   crowd(n, seed = 7) {
     let sd = seed; const R = (a = 1, b) => { sd = sd * 16807 % 2147483647; const r = sd / 2147483647; return b === undefined ? r * a : a + r * (b - a) }, names = Object.keys(FP), stand = ['uzanan', 'tasiyan', 'dayanan', 'kollar', 'zafer', 'tirmanan', 'diz', 'yardim', 'yuruyen', 'siper', 'sendeleyen'];

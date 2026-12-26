@@ -38,7 +38,7 @@ export function kirikTas(w, h, d, R, kir = .22) { const g = kutle(w, h, d, R(9),
 /* ---------- basamaklı sahne ---------- */
 const EK = .12, BAS = .46;
 export class Basamakli extends Sahne4 {
-  temel() { this.P = []; this.cik9 = null; this.sf = null; this.golge = 28; this.rad = 99.5; this.eE = false; this.isp = 0; this.sularM = [] }
+  temel() { this.sessiz = false; /* ananın bedduası arada duyulur */ this.P = []; this.cik9 = null; this.sf = null; this.golge = 28; this.rad = 99.5; this.eE = false; this.isp = 0; this.sularM = [] }
   su(m) { this.sularM.push(m); return m }
   /* basamak: x0..x1, z0..z1, üstü y. o: kal kalınlık, cur çürük, tut kenarına tutunulur mu, var */
   ek(x0, x1, z0, z1, y, o = {}) { const p = { x0, x1, z0, z1, y, kal: .5, tut: 1, var: true, t: 0, dy: 0, v: 0, dus: 0, i: this.P.length, ...o }; this.P.push(p); if (p.m) p.m0 = p.m.position.clone(); return p }
