@@ -35,7 +35,7 @@ export function yurek(g, lp, pan) { if (ac && buf.kalp) yurekKur(ac, buf.kalp, m
 /* ananın konuşması: söz yolundan çalar, alt yazı bu saate bakar. bas: kaydın neresinden başlayacağı */
 let an = null;
 export function anlat(n, bas = 0) { anlatKes(.05); if (!ac || !buf[n] || bas >= buf[n].duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf[n]; G.gain.value = KONUS; s.connect(G).connect(sozY); s.start(0, bas); an = { s, G, ad: n, t0: ac.currentTime - bas }; kis(.5); s.onended = () => { if (!an || an.s === s) kis(1) }; return true }
-/* konuşma sürerken müzik, su ve rüzgâr geri çekilir */ function kis(k) { kisK = k; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(vol * k, ac.currentTime, k < 1 ? .12 : .5) } let kisK = 1;
+/* konuşma sürerken müzik, su ve rüzgâr geri çekilir */ function kis(k) { kisK = k; mzY && mzY.gain.setTargetAtTime(k < 1 ? .45 : 1, ac.currentTime, k < 1 ? .12 : .7); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(vol * k, ac.currentTime, k < 1 ? .12 : .5) } let kisK = 1, mzY = null; /* müzik kendi yolundan geçer: söz sürerken öteki seslerden de çok kısılır */ const mzYol = () => { if (!mzY) { mzY = ac.createGain(); mzY.gain.value = kisK < 1 ? .45 : 1; mzY.connect(master) } return mzY };
 /* finalin türküsü */
 let tu = null; export function turku(bas = 0) { turkuKes(.05); if (!ac || !buf.turku || bas >= buf.turku.duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf.turku; G.gain.value = 1.1; s.connect(G).connect(sozY); s.start(0, bas); tu = { s, G, t0: ac.currentTime - bas }; return true }
 export const turkuAn = () => tu && ac.state === 'running' ? ac.currentTime - tu.t0 : -1;
@@ -55,9 +55,10 @@ const DN = {}; export function dongu(n, g = 0) {
   if (Math.abs(g - d.g) < .012 && !(g === 0 && d.g)) return; if (g === d.g) return; d.g = g; d.G.gain.setTargetAtTime(g, ac.currentTime, g ? .3 : .15); if (g === 0) { d.s.stop(ac.currentTime + 1.2); delete DN[n] }
 }
 /* bölüm müziği: biri biterken öteki yavaşça girer. Döngüler başı sonu birleşik yazıldı */
+/* sahnelerin ortak aksiyon müziği; yapi9.js aksiyon() seçer. Beste özgün, çalgılar VSCO 2 CE (CC0): kaynak-model/v2/bolum12-ses/muzik.py */ export const AKS_MUZ = ['mz_aksiyon', 'mz_gizli', 'mz_sakin']; const MZ_DON = new Set(['mz_savas', 'mz_aksiyon', 'mz_gizli']);
 let mz = null; export function muzik(n, g = .35) {
   if (!ac || (mz?.n === n && Math.abs(mz.g - g) < .01) || (!mz && !n)) return; const t = ac.currentTime; if (mz?.n === n) { mz.g = g; mz.G.gain.setTargetAtTime(g, t, .5); return } if (mz) { mz.G.gain.cancelScheduledValues(t); mz.G.gain.setTargetAtTime(0, t, .55); mz.s.stop(t + 3); mz = null } if (!n || !buf[n]) return
-  const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf[n]; s.loop = n === 'mz_savas'; G.gain.value = 0; G.gain.setTargetAtTime(g, t, n === 'mz_savas' ? .35 : 1.2); s.connect(G).connect(master); s.start(); mz = { n, g, s, G }
+  const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf[n]; s.loop = MZ_DON.has(n); G.gain.value = 0; G.gain.setTargetAtTime(g, t, n === 'mz_savas' || n === 'mz_aksiyon' ? .35 : 1.2); s.connect(G).connect(mzYol()); s.start(); mz = { n, g, s, G }
 }
 export function thunder(dist, pan) { const near = dist < 1, k = near ? ['gok_crack_tail_a', 'gok_crack_tail_b'] : ['gok_deep_roll_a', 'gok_deep_roll_b']; play(k[Math.random() * 2 | 0], near ? 1.5 : 1.1 - .15 * dist, .92 + Math.random() * .14, .15 + dist * 1.1, 0, pan * .5) }
 

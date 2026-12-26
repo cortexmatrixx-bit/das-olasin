@@ -90,6 +90,8 @@ export class Basamakli extends Sahne4 {
   sahne(ad, ek = {}) { const { me, env } = this.o; me.vx = me.vz = me.v = 0; if (env.kilicta && !ek.kilic) env.kullan(1); env.kilit = 1; this.tt = null; this.cik9 = null; me.mantle = null; this.tutar = false; this.sn = { ad, t: 0, x: me.x, y: me.y, z: me.z, yaw: me.yaw, ...ek }; this.o.bolumModu('sahne9'); this.o.snap() }
   bitir() { this.sn = null; this.o.env.kilit = 0; this.o.bolumModu('oyun'); this.o.snap() }
   yuru(dt, x, z, v = 1.3) { const { me } = this.o, dx = x - me.x, dz = z - me.z, d = Math.hypot(dx, dz); if (d < .07) { this.o.yurudu(dt, 0); return true } me.yaw += wrap(Math.atan2(dx, dz) - me.yaw) * son(6, dt); me.x += dx / d * Math.min(d, v * dt); me.z += dz / d * Math.min(d, v * dt); this.o.yurudu(dt, v); return false }
+  /* ortak aksiyon müziği, her karede çağrılır (ciz): tur 'aksiyon' | 'gizli' | null, sakin: aksiyon yokken çalan. Aksiyon bitince birkaç saniye sürer, sonra yumuşakça sakine döner; söz sürerken ses.js kendisi kısar. Dosyalar: snd.paket(snd.AKS_MUZ) */
+  aksiyon(dt, tur, sakin = null) { const G = { aksiyon: .30, gizli: .30 }; if (tur && (tur === 'aksiyon' || this.akS !== 'aksiyon' || !(this.akT > 0))) { this.akS = tur; this.akT = 3.5 } else if (this.akT > 0) this.akT -= dt; else this.akS = null; this.muz = this.akS ? 'mz_' + this.akS : sakin; this.mG = this.akS ? G[this.akS] : .2 }
   don(dt, a, h = 5) { this.o.me.yaw += wrap(a - this.o.me.yaw) * son(h, dt) }
   /* dünya noktası oyuncunun yerel ölçüsüne */
   yerel9(p) { const { me } = this.o; return p.clone().sub(V(me.x, me.y, me.z)).applyAxisAngle(YA, -me.yaw) }

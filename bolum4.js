@@ -48,7 +48,7 @@ export class Tas {
   dolu(x, y, z) { for (const k of this.iz) { if (k.kapali === false || y > k.y + k.h + .1) continue; const dx = k.B.x - k.A.x, dz = k.B.z - k.A.z, t = clamp(((x - k.A.x) * dx + (z - k.A.z) * dz) / (dx * dx + dz * dz || 1)); if (Math.hypot(x - k.A.x - dx * t, z - k.A.z - dz * t) < k.r + .22) return true } return false }
 }
 /* kağnı: iki kocaman tekerlek, çatlak kasa, yere düşmüş ok */
-function araba(B, R) {
+export function araba(B, R) {
   const G = new THREE.Group(), kr = (a, b, e, m = B.tk, y) => { const k = kirisE(a, b, e, m, R, y); G.add(k); return k }; for (let i = 0; i < 5; i++) { const t = new THREE.Mesh(tahtaGeo(.27, .05, 2.5, R, .05), B.tm); t.position.set(-.56 + i * .28, .82, 0); t.castShadow = t.receiveShadow = true; G.add(t) } for (const s of [-1, 1]) { kr(V(s * .72, .78, -1.3), V(s * .72, .78, 1.3), .10); for (const z of [-1.1, 0, 1.1]) kr(V(s * .72, .8, z), V(s * .80, 1.45, z), .06); kr(V(s * .78, 1.2, -1.2), V(s * .78, 1.2, 1.2), .05, B.tm, .14); kr(V(s * .3, .72, 1.2), V(s * .10, .22, 3.3), .09) }
   kr(V(-.98, .6, 0), V(.98, .6, 0), .11); for (const s of [-1, 1]) { const n = 14, r = .60; for (let i = 0; i < n; i++) { const a = i / n * 6.283, b = (i + 1.06) / n * 6.283; kr(V(s * .94, .6 + Math.sin(a) * r, Math.cos(a) * r), V(s * .94, .6 + Math.sin(b) * r, Math.cos(b) * r), .075, B.tk, .09) } for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + .2; kr(V(s * .94, .6, 0), V(s * .94, .6 + Math.sin(a) * r, Math.cos(a) * r), .045, B.tm) } const g = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .2, 12).rotateZ(Math.PI / 2), B.tk); g.position.set(s * .94, .6, 0); G.add(g) } birlestir(G); return G
 }

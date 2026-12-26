@@ -49,7 +49,7 @@ const KOK = [[-.9, 30.2, 4.9, .74], [1.05, 32.3, 5.25, .68, 1], [-.5, 34.5, 5.5,
 const EV = [{ x: -8.2, z: 68.5, yaw: PI / 2, w: 5.6, d: 4.8, sd: 1, tur: 'isik' }, { x: 8.4, z: 73, yaw: -PI / 2, w: 6, d: 5, sd: 5, tur: 'pencere' }, { x: -8.6, z: 79.5, yaw: PI / 2 + .1, w: 5.4, d: 4.8, sd: 6, tur: 'bos' }, { x: 8.4, z: 84, yaw: -PI / 2 - .08, w: 5.8, d: 5, sd: 3, tur: 'adam' }, { x: 6.2, z: 92.6, yaw: -2.5, w: 6.2, d: 5, sd: 4, tur: 'teyze' }];
 const TEK = { hazir: 1, atil: 1, isir: 1, ulu: 1, kork: 1 };
 
-class Isik extends Basamakli {
+export class Isik extends Basamakli {
   kur() {
     const { me, env, W } = this.o, B = this.B, k = B.k, m = B.mY || {}, R = this.R9 = rasgele(1111); this.temel(); this.faz = k; this.ses2 = 'top'; env.goster(true); this.muz = null; this.mG = .3; this.rad = 99; this.kor = 0; this.kt = []; this.kayalar = [];
     this.arazi((x, z) => this.yer(x, z), (x, z) => us(1.6, .4, Math.abs(x - orta(z) - .5 * Math.sin(z * .3))) * .85 + (z > -47 && z < -15 ? us(5, 3, Math.abs(x - orta(z))) * .6 : 0) + us(9, 7, Math.hypot(x, z - MER.z)) * .55 + (z > 64 ? us(4, 2, Math.abs(x)) * .5 : 0) + (z > -8 && z < 25 ? .7 * us(12, 9, Math.abs(x)) : 0));

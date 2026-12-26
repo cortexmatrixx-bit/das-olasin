@@ -18,7 +18,8 @@ export const GOREV = [null, ['Sisli Orman', 'Doğru yolu bul ve ormanı geç.'],
   /* 8. bölüm (bolum8.js) */ ['Mühürlü Eşik', 'Kapıyı arala, içeri sız.'], ['Kırık Kanat Mekanizması', 'Çıtalarınla mekanizmayı onar, kapıyı kaldır.'], ['Kalp Yuvaları', 'Üç kalbi doğru yuvaya koy.'], ['Taş Muhafız', 'Salonun sonundaki kemere ulaş.'],
   /* 9. bölüm (bolum9.js) */ ['Çöken Su Kemeri', 'Kirişlerden atla, su kemerine çık.'], ['Su Baskını', 'Baskında nişlere gir, vanaları çevir.'], ['Çöken Gözler', 'Kemer çökmeden karşıya koş.'], ['Tahliye Bacası', 'Suyla yüksel, kanyona çık.'],
   /* 10. bölüm (bolum10.js) */ ['Rüzgâr Köprüsü', 'Halatları ger, köprüden geç.'], ['Sisteki Kadın', 'Yanına git, dikkatli ol.'], ['Kopan Halatlar', 'Sağlam halata tutun, karşıya geç.'], ['Kamp Ateşi', 'Kuledeki ateşe bak.'],
-  /* 11. bölüm (bolum11.js) */ ['Sırttan İniş', 'Uzaktaki ışığa doğru in.'], ['Sisli Sazlık', 'Kütükleri it, turkuaz ışığı izle.'], ['Boz Kurt', 'Işığa doğru ilerle, dikkatli ol.'], ['Kasaba', 'Evlerin kapısını çal.']];
+  /* 11. bölüm (bolum11.js) */ ['Sırttan İniş', 'Uzaktaki ışığa doğru in.'], ['Sisli Sazlık', 'Kütükleri it, turkuaz ışığı izle.'], ['Boz Kurt', 'Işığa doğru ilerle, dikkatli ol.'], ['Kasaba', 'Evlerin kapısını çal.'],
+  /* 12. bölüm (bolum12.js) */ ['Orman Yolu', 'Tuzaklara dikkat et.'], ['Ağ Tuzağı', 'Boz Kurt\'un peşinden git.'], ['Eşkıya Kampı', 'Görünmeden çantanı ve yavruları al.'], ['Kafes', 'Yaşlı adamı kurtar.']];
 
 /* ---------- yol ağı: noktalar ve aralarındaki patikalar ---------- */
 export class Yollar {
