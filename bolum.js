@@ -7,10 +7,10 @@ export const BOLUM = [
   { ad: 'Kayıp Yolcu', sev: 9, kapak: 'hikaye/k3{k}-orman.webp', yazi: 'Sisli ormanı geç, kayıp yolcuya yoldaş ol.', acik: 1 },
   { ad: 'Üç Başlı Yılan', sev: 9, kapak: 'hikaye/f0{k}-yilan.webp', yazi: 'Issız köyü geç, taş geçidin bekçisiyle dövüş.', acik: 1 },
   { ad: 'Değirmenin Sırrı', sev: 9, kapak: 'hikaye/g0{k}-degirmen.webp', yazi: 'Kuru çarkı uyandır, sihirli haritayı bul.', acik: 1 },
-  { ad: 'Kırık Köprü', sev: 9, kapak: 'hikaye/h0{k}-kopru.webp', yazi: 'Vadiye in, dereyi geç, rüzgârın estiği zirveye çık.', acik: 1 }];
+  { ad: 'Kırık Köprü', sev: 9, kapak: 'hikaye/h0{k}-kopru.webp', yazi: 'Taştan taşa in, kopan iplerle tırman, zirveye çık.', acik: 1 }];
 /* DENEME 1 iken bütün bölümler açık durur ve her bölümün altından sahne seçilir. Mağazaya çıkmadan ve kilitler geri istenince 0 yapılır; Android kopyasında hazirla.py kapatır. Kayda dokunmaz */
 export const DENEME = 1;
-const BOL = [['Kolay', 'Orta', 'Zor'], ['Çöl', 'Kum fırtınası', 'Son yol'], ['Sisli orman', 'Köprü', 'Fırtına', 'Mağara', 'Kayıp yolcu', 'Kule'], ['Köy', 'Yılan', 'Değirmen'], ['Kuru çark', 'Yükselen su', 'Gizli oda', 'Eşik'], ['Kırık köprü', 'Dere', 'Kapı', 'Zirve']]; /* sahne adları */
+const BOL = [['Kolay', 'Orta', 'Zor'], ['Çöl', 'Kum fırtınası', 'Son yol'], ['Sisli orman', 'Köprü', 'Fırtına', 'Mağara', 'Kayıp yolcu', 'Kule'], ['Köy', 'Yılan', 'Değirmen'], ['Kuru çark', 'Yükselen su', 'Gizli oda', 'Eşik'], ['Kırık köprü', 'Dere', 'İpler', 'Zirve']]; /* sahne adları */
 /* bit: biten son bölüm, b: sıradaki ya da yarım kalan bölüm, k: 1. bölümün kademesi, var: hikâyeye başladı mı. Eskiden zirveye varmış olan 1. bölümü bitirmiş sayılır */
 export function hikKur(cfg) { return cfg.hik ||= cfg.sev?.[1] ? { bit: 1, b: 2, k: 1, var: 1 } : { bit: 0, b: 1, k: 1, var: 0 } }
 export function bolumCiz(cfg, sec) {
