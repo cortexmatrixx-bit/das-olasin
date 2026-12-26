@@ -23,7 +23,7 @@ const TEK = { hazir: 1, atil: 1, isir: 1, ulu: 1, kork: 1 }, KARC = 0xe4edfa;
 const cizgi = (T, z, k = 1) => { let i = 1; while (i < T.length - 1 && T[i][0] < z) i++; const a = T[i - 1], b = T[i]; return mix(a[k], b[k], clamp((z - a[0]) / (b[0] - a[0]))) };
 
 /* ---------- ortak: kar, kurtlar, ışık, savrulan kar bulutları, ayak izleri ---------- */
-class Karli extends Isik {
+export class Karli extends Isik {
   ortak(tohum) {
     const { env, U } = this.o, B = this.B, R = this.R9 = rasgele(tohum); this.temel(); this.faz = B.k; this.ses2 = 'kar'; this.muz = null; this.mG = .2; this.rad = 99.5; this.kor = 0; this.kt = []; this.kayalar = []; this.kay = null; this.kp = []; this.T = { carp() { }, dolu: () => false }; this.sr3 = []; this.A = { hal: 'dost' }; env.goster(true); env.haritaAc = null; B.UO.uKy.value = -30; B.UO.uIs.value = .06; B.ag.uz = HAFIF ? 40 : 56;
     const M = (c, o = {}) => gecici(new THREE.MeshStandardMaterial({ roughness: .92, color: c, ...o })); this.M = M; this.agM = M(0x8d7a66, { map: B.T.kabuk }); this.kesM = M(0xb09468, { map: B.T.tahta }); this.demirM = M(0x3a3a3e, { roughness: .5, metalness: .7 }); this.karM = M(0xdbe4f0, { roughness: .82 });
