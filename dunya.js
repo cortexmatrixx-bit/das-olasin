@@ -159,10 +159,25 @@ export class World {
   }
   /* oyuncunun yolunda hep yetişilebilir kalp olsun: kalpsiz kalan her uzun aralıkta yola en yakın taşın kalbi yanar (uzak: oyuncunun dibinde birden yanmasın) */
   kalpler(x, z, uzak = 4) {
-    const P = this.path(x, z, 200), ARA = 13, YAKIN = 6; /* duvarın üstünde kalan kalp sayılmaz */ const ulas = (s, a, b) => { const d = Math.hypot(s.x - a, s.z - b); return Math.abs(this.h(s.x, s.z) - this.h(a, b)) > .5 + .6 * d ? 99 : d }; let bos = 0, n = 0; for (let i = 1; i < P.length; i++) {
+    const P = this.path(x, z, 200), ARA = this.kalpAra || 13, YAKIN = 6; /* duvarın üstünde kalan kalp sayılmaz */ const ulas = (s, a, b) => { const d = Math.hypot(s.x - a, s.z - b); return Math.abs(this.h(s.x, s.z) - this.h(a, b)) > .5 + .6 * d ? 99 : d }; let bos = 0, n = 0; for (let i = 1; i < P.length; i++) {
       const [a, b] = P[i]; bos += Math.hypot(a - P[i - 1][0], b - P[i - 1][1]); if (this.st.some(s => s.heart && ulas(s, a, b) < YAKIN)) { bos = 0; continue } if (bos < ARA) continue;
       let e = YAKIN + 3, t = null; for (const s of this.st) { const d = ulas(s, a, b); if (!s.gold && !s.mine && d < e && Math.hypot(s.x - x, s.z - z) > uzak) { e = d; t = s } } if (t) { t.heart = true; bos = 0; n++ }
     } return n;
+  }
+  /* çok oyunculu odanın taş ve kalp ayarı (0 az, 1 bugünkü, 2 çok). Aynı tohum herkeste aynı dağı verir. yer: başlangıç noktaları.
+     Eklenen taş yolların, geçitlerin ve başlangıcın uzağında durur: açık olan hiçbir yol kapanmaz */
+  yogunluk({ tas = 1, kalp = 1 }, tohum, yer) {
+    let sd = tohum | 0; const R = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+    if (tas === 0) { for (const s of [...this.st]) if (R() < .45 && !s.gold && !s.heart) this.remove(s) }
+    else if (tas === 2) {
+      this.route(); const uz = [...yer.map(p => [p.x, p.z, 4])], ilk = [...this.st], son = Math.min(CAP - 60, Math.round(ilk.length * 1.45)), yeni = []; for (const p of yer) for (const [x, z] of this.path(p.x, p.z, 400)) uz.push([x, z, 1.6]);
+      for (const k of this.kat || []) for (const a of [k.a, ...(k.b || [])]) { const c = Math.cos(a), s = Math.sin(a); for (let r = -8; r <= 10; r += 2) uz.push([c * (k.r + r), s * (k.r + r), 3]); for (const [x, z] of this.path(c * (k.r + 8), s * (k.r + 8), 400)) uz.push([x, z, 1.6]) }
+      for (let t = 0; t < 6000 && this.st.length < son; t++) {
+        const a = R() * 6.2832, r = R() ** .7 * 66, o = ilk[R() * ilk.length | 0], yaw = R() * 6.2832, k = .95 + R() * .25, who = R() < .5 ? 'w' : 'm', x = Math.cos(a) * r, z = Math.sin(a) * r, y = this.h(x, z); if (y < .8 || o.gold || Math.hypot(...this.grad(x, z)) > .9 || Math.hypot(x - this.ev.cx, z - this.ev.cz) < 9) continue;
+        if (this.st.some(s => Math.hypot(s.x - x, s.z - z) < 1) || uz.some(u => Math.hypot(u[0] - x, u[1] - z) < u[2])) continue; yeni.push(this.add({ x, z, y: y - .1, yaw, k, p: o.p, who, seed: 1, hg: y, steps: 9 }))
+      } this.oturt(yeni);
+    }
+    this.kalpAra = [21, 0, 8][kalp]; if (kalp !== 1) for (const s of this.st) { const q = R(); if (s.gold) continue; if (kalp ? q < .13 : q < .5) s.heart = !!kalp }
   }
   king(o) { const p = this.peak; for (const s of this.st) if (s.gold) { s.gold = false; s.glow = 0 } return this.add({ x: p.x, z: p.z, y: p.h - .08, gold: true, ...o }) }
 }

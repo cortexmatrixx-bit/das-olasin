@@ -43,20 +43,21 @@
 </section>
 
 <section class="ekran" id="oda" hidden aria-label="Multiplayer">
-  <header><div><h2>Multiplayer</h2><p>En çok 10 kişi. Zirveye ilk çıkan turu alır, sonra herkes baştan başlar.</p></div><button id="oGeri">Geri dön</button></header>
+  <header><div><h2>Multiplayer</h2><p>En çok 10 kişi. Zirveye ilk çıkan turu alır, sonra herkes baştan başlar.</p></div><button id="oGeri" type="button">Geri dön</button></header>
   <div id="oGiris">
     <div class="alan"><label for="oAd">Üstünde yazacak ad</label><input id="oAd" maxlength="14" autocomplete="off" placeholder="Takma adın"></div>
-    <button class="ana" id="oKur">Oda kur</button>
-    <form id="oGir"><label for="oKod">Arkadaşın oda kurduysa kodu yaz</label><div class="yan"><input id="oKod" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KODU"><button id="oGirB">Odaya gir</button></div></form>
+    <div class="oKart"><b>Oda kur</b><p>Dağı ve ayarları sen seç, çıkan kodla arkadaşlarını davet et.</p><button class="ana" id="oKur">Oda kur</button></div>
+    <form id="oGir" class="oKart"><b>Odaya katıl</b><label for="oKod">Arkadaşının verdiği 5 harflik kodu yaz</label><div class="yan"><input id="oKod" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KODU"><button id="oGirB">Odaya katıl</button></div></form>
     <p id="oYaz" role="status"></p>
     <p class="kucuk">Oyuncuların cihazları birbirine doğrudan bağlanır. Kodu yalnız tanıdıklarına ver.</p>
   </div>
   <div id="oIc" hidden>
-    <div class="oSol"><span id="oBas">Oda kodu</span><b class="buyuk" id="oKodY"></b><button id="oPay">Kodu paylaş</button>
-      <div class="alan" id="oHedefA"><label for="oHedef">Maçı kazanmak için</label><select id="oHedef"><option value="3">3 kere zirveye ilk çık</option><option value="5">5 kere zirveye ilk çık</option><option value="10" selected>10 kere zirveye ilk çık</option></select></div>
+    <div class="oSol"><span id="oBas">Oda kodu</span><b class="buyuk" id="oKodY"></b><button id="oPay">Arkadaşını davet et</button>
+      <button class="ana" id="oHazir" hidden aria-pressed="false">Hazırım</button>
       <button class="ana" id="oBasla">Yarışı başlat</button><p id="oDur" role="status"></p></div>
     <ol id="oL" aria-label="Oyuncular"></ol>
     <fieldset id="oDag"><legend>Dağ</legend></fieldset>
+    <fieldset id="oAyar"><legend>Oda ayarları</legend><label class="alan"><span>Maçı kazanmak için</span><select id="oHedef"><option value="1">Tek tur</option><option value="3">3 zirve</option><option value="5">5 zirve</option><option value="10" selected>10 zirve</option></select></label></fieldset>
   </div>
 </section>
 <div id="cark" hidden role="status"><p>Hangi dağ çıkacak?</p><div class="pencere"><div class="serit"></div></div><b></b><span></span></div>
@@ -108,6 +109,7 @@
   <label for="aQ">Görüntü kalitesi</label><select id="aQ"><option value="2">Yüksek</option><option value="1">Orta</option><option value="0">Düşük</option></select>
   <label class="tik"><input type="checkbox" id="aD"> Ekranda su damlaları</label>
   <label class="tik" id="aTl"><input type="checkbox" id="aT"> Rüzgârdaki teyze konuşsun</label>
+  <div id="aOda" hidden><span>Odadakiler</span><ul id="aOdaL"></ul></div>
   <div class="sira"><button class="ana" id="ayarK">Kapat</button><button type="button" id="tamA" hidden>Tam ekran</button><button id="ayarE" hidden>Bırak, ana ekrana dön</button></div>
   <details class="lisans"><summary>Lisanslar</summary><p>Yağmur sesi: alex36917, freesound.org/s/524605, düzenleyen Porrumentzio, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, kısaltıldı.</p><p>Kurt modeli: WildMesh 3D, <a href="https://sketchfab.com/3d-models/ultimate-3d-animal-pack-free-download-741b52992790405185b4ede33b112080" target="_blank" rel="noopener">Ultimate 3D Animal Pack</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, sadeleştirildi, hareketleri eklendi. Kurt sesleri: betchkal, Paresh, ondrosik, Borgory, JoseAgudelo (freesound.org, CC0).</p><p>At modeli: henrysteve973, <a href="https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9" target="_blank" rel="noopener">Horse</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, sadeleştirildi, renkleri değişti, koşum eklendi. At ve araba sesleri: craigsmith, Salsero_classic, bruno.auzet (freesound.org, CC0).</p><p>Müzik çalgıları: VSCO 2 Community Edition, Versilian Studios (CC0).</p><p>three.js, © 2010-2024 three.js authors. Microsoft Rocketbox, © 2020 Microsoft, düzenlendi. İkisi de MIT:</p><p lang="en">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p><p>Yazı tipleri: Dela Gothic One, Sofia Sans (SIL Open Font License 1.1).</p></details>
 </dialog>
@@ -132,7 +134,7 @@
   <p>Kum Yutasın: çöldesin. Durursan kum daha hızlı birikir. Mavi bezli direklerin dibindeki kuyulardan su iç, kumun dökülsün. Fırtınada bir kayanın arkasına sığın, bataktan zıplayarak çık, hortumdan uzak dur.</p>
   <p>Yer Yarılsın: ananı sırtında taşırsın. Lav alttan yükselir, yer yarılmadan önce kızarır. Kızaran yerin üstünde durma, üstünden zıpla.</p>
   <p>Sonsuz Dağ'da zirveye varınca üstünde yeni bir dağ başlar, her dağda taş daha hızlı yükselir. Taş olana kadar çıktığın metre rekorun olur.</p>
-  <p id="cokY">Multiplayer'da oda kurar, kodu arkadaşlarına verirsin. Zirveye ilk çıkan turu alır. Taş olan aşağıdan yeniden başlar. V tuşu ya da mikrofon düğmesi sesini açar, odadakiler seni duyar.</p>
+  <p id="cokY">Multiplayer'da oda kurar, arkadaşlarını davet edersin. Rastgele seçiliyse her tur başka dağ çıkar. Yolu yalnız fener direkleri gösterir. Taşı, kalbi, taşlaşma hızını ve havayı odayı kuran ayarlar. Zirveye ilk çıkan turu alır. Taş olan aşağıdan yeniden başlar. V tuşu ya da mikrofon düğmesi sesini açar, odadakiler seni duyar.</p>
   <button class="ana" id="yardimK">Anladım</button>
 </dialog>
 <dialog id="kart">

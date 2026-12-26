@@ -164,3 +164,12 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 #mikY{position:fixed;left:calc(max(18px,env(safe-area-inset-left)) + 152px);top:calc(max(16px,env(safe-area-inset-top)) + 118px);max-width:min(320px,45vw);padding:6px 12px;border-radius:6px;background:#05090ee0;font-size:15px;pointer-events:none}#mik[hidden],#mikY[hidden]{display:none}
 /* bekleme ekranında "Geri dön"ün solunda */
 #oda:not([hidden])~#mik{left:auto;right:calc(max(34px,env(safe-area-inset-right)) + 114px);top:max(17px,env(safe-area-inset-top))}#oda:not([hidden])~#mikY{left:auto;right:calc(max(34px,env(safe-area-inset-right)) + 172px);top:max(23px,env(safe-area-inset-top))}
+/* oda: kur, katıl, davet; kurucunun ayarları; oyuncu düğmeleri */
+#oGiris{width:min(760px,100%);grid-template-columns:1fr 1fr}#oGiris>:not(.oKart){grid-column:1/-1}.oKart{display:grid;gap:8px;align-content:space-between;background:#05090e99;border-radius:6px;padding:14px 16px}.oKart b{font-size:19px}.oKart p,#oGir label{margin:0;font-size:15px;color:#d9dee3}#oGiris.davet #oGir{box-shadow:inset 0 0 0 2px var(--altin)}#oGiris.davet #oGirB{background:#ff5a26}
+#oAyar{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 10px}@media(min-width:641px){.oSol{grid-row:1}#oAyar{grid-column:1;grid-row:2;align-content:start}#oL{grid-template-columns:1fr;align-content:start}}@media(max-width:640px){#oAyar{order:3}}#oL.bit span{display:inline}#oAyar legend{padding:0;margin-bottom:6px;font-size:15px;font-weight:700}#oAyar select:disabled{opacity:.75}
+#oHazir[aria-pressed=true]{background:#1f8f4d}#oL .hz b::after{content:" ✓";color:#8ff0b4}#oL b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kis{flex:none;min-height:36px;padding:0 10px;font-size:14px}.kis.sus{opacity:.65}.kis.emin{background:#b3261e}#oL span+.kis{margin-left:0}
+#aOdaL{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}#aOdaL li{display:flex;align-items:center;gap:8px}#aOdaL b{margin-right:auto}
+#skorT .kon b{color:#8ff0b4}
+@media(max-width:640px){#oGiris{grid-template-columns:1fr}}
+@media(max-height:480px) and (orientation:landscape){.oKart{padding:9px 12px;gap:5px}.oKart p{display:none}}

@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id), HATA = { NotAllowedError: 'Mikrofon
 export class Sohbet {
   /* o: { oda() (yalnız odadayken), fareBirak() } */
   constructor(o) {
-    this.o = o; this.iz = null; this.is = 0; this.duy = new Map(); this.sagir = new Map();
+    this.o = o; this.iz = null; this.is = 0; this.duy = new Map(); this.sagir = new Map(); this.sus = new Set();
     $('mik').onclick = () => { $('mik').blur(); this.cevir() };
     addEventListener('keydown', e => { if (e.code !== 'KeyV' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !o.oda()) return; const t = e.target; if (/SELECT|TEXTAREA/.test(t.tagName) || (t.tagName === 'INPUT' && !/radio|range|checkbox/.test(t.type))) return; this.cevir() });
     /* tarayıcı sesi başlatmadıysa ilk dokunuşta başlar */ for (const n of ['pointerup', 'keydown']) addEventListener(n, () => { for (const d of this.duy.values()) if (d.el.paused) d.el.play().catch(() => { }) });
@@ -24,12 +24,15 @@ export class Sohbet {
   kapat() { this.is++; this.bekle = false; if (this.iz) { this.iz.stop(); this.iz = null; this.o.oda()?.mikKoy(null) } this.ciz() }
   /* birinin sesi geldi (track) ya da bağlantısı gitti (null) */
   gelen(id, track, alici) {
-    const e = this.duy.get(id); if (e) { e.el.srcObject = null; this.duy.delete(id) } if (track) { const el = new Audio(); el.srcObject = new MediaStream([track]); el.play().catch(() => { }); this.duy.set(id, { el, alici, ts: 0 }) }
+    const e = this.duy.get(id); if (e) { e.el.srcObject = null; this.duy.delete(id) } if (track) { const el = new Audio(); el.srcObject = new MediaStream([track]); el.muted = this.sus.has(id); el.play().catch(() => { }); this.duy.set(id, { el, alici, ts: 0 }) }
     if (this.duy.size) this.dinT ||= setInterval(() => this.dinle(), 150); else { clearInterval(this.dinT); this.dinT = 0; snd.sohbetKis(false) }
   }
+  /* birinin sesini yalnız kendinde kapat, aç */
+  sustur(id) { if (!this.sus.delete(id)) this.sus.add(id); const d = this.duy.get(id); if (d) d.el.muted = this.sus.has(id) }
+  konusan(id) { return performance.now() - (this.duy.get(id)?.s ?? -1e9) < 500 }
   /* biri konuşurken oyunun sesi kısılır */
-  dinle() { const s = performance.now(); for (const d of this.duy.values()) { const k = d.alici.getSynchronizationSources?.()[0]; if (k && k.rtpTimestamp !== d.ts) { d.ts = k.rtpTimestamp; if (k.audioLevel > .02) this.sonS = s } } snd.sohbetKis(s - (this.sonS ?? -1e9) < 700) }
+  dinle() { const s = performance.now(); for (const [id, d] of this.duy) { const k = d.alici.getSynchronizationSources?.()[0]; if (k && k.rtpTimestamp !== d.ts) { d.ts = k.rtpTimestamp; if (k.audioLevel > .02 && !this.sus.has(id)) this.sonS = d.s = s } } snd.sohbetKis(s - (this.sonS ?? -1e9) < 700) }
   /* saniyede bir: doğrudan bağlanılamayanı söyle */
   saat(uye, ben, bagli) { if (!this.iz) return; const l = []; for (const [id, u] of uye) { if (id === ben) continue; if (bagli(id)) { this.sagir.delete(id); continue } const n = (this.sagir.get(id) || 0) + 1; this.sagir.set(id, n); if (n === 20) l.push(u.ad) } if (l.length) this.yaz(`${l.join(', ')} ile doğrudan bağlantı yok, birbirinizi duyamazsınız.`, 7) }
-  bitir() { this.kapat(); for (const id of [...this.duy.keys()]) this.gelen(id, null); this.sagir.clear(); this.goster(false) }
+  bitir() { this.kapat(); for (const id of [...this.duy.keys()]) this.gelen(id, null); this.sagir.clear(); this.sus.clear(); this.goster(false) }
 }
