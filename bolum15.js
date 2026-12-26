@@ -301,3 +301,4 @@ class Gol extends Karli {
 }
 const mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 for (const k of [50, 51, 52, 53]) sahneEkle(k, Gol);
+/* 16. bölüm ve sonrası da kullanır */ export { Gol, halkaKur, eldivenKur };

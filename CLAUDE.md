@@ -35,11 +35,12 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | `bolum.js` | bölüm listesi, kilitler, `DENEME` |
 | `hikaye.js`, `filmler.js`, `tanit.js` | film oynatıcı ve açılış; bölüm filmleri; seviye tanıtımı |
 | `seviye.js`, `seviye2-5.js`, `kademe.js` | "Görevler" haritası; eski seviyeler; ilk bölümün üç kademesi |
-| `bolum2.js` ... `bolum15.js` | bölümler (3'ün son üç sahnesi `bolum3b.js`). `bolum3.js`: `Sahne.kamera` duvar arkasını göstermeyen ortak kamera (sahnenin `dolu`su varsa çalışır; kendi kamerasını yazan sahne `this.kisalt(p)` çağırır), `Yolcu.gecis` ışınlamadan yumuşak yer değiştirme, `ormanPerde` çıkıştaki sisli orman. 7'nin vadisi (`yer7`, `dereKur`) 8'in başında da kurulur |
+| `bolum2.js` ... `bolum16.js` | bölümler (3'ün son üç sahnesi `bolum3b.js`). `bolum3.js`: `Sahne.kamera` duvar arkasını göstermeyen ortak kamera (sahnenin `dolu`su varsa çalışır; kendi kamerasını yazan sahne `this.kisalt(p)` çağırır), `Yolcu.gecis` ışınlamadan yumuşak yer değiştirme, `ormanPerde` çıkıştaki sisli orman. 7'nin vadisi (`yer7`, `dereKur`) 8'in başında da kurulur |
 | `orman.js`, `yapi9.js` | 3. bölümden beri ortak orman, zemin, gök, yaşlı yolcu; su, basamak, kenara tutunma, `aksiyon()` müziği |
 | `ana.js`, `kadin.js`, `eskiya.js`, `cadi.js` | ana; kadınlar; eşkıya, atlı ve kervancı (`Adam`); cadı |
 | `hayvan.js`, `at.js`, `kus.js` | geyik, ayı, kurt (`deri`/`nokta`/`yuzey`: gövdedeki noktanın yeri; `uBo`/`uBa`/`uGk`: boyun, baş ve çene, göz kısma; kurt koşumu `Kosum` bolum14.js'te); at; güvercin |
 | `canavar.js`, `yilan.js`, `muhafiz.js` | kum canavarı; üç başlı yılan; Taş Muhafız |
+| `karabas.js`, `tren.js` | Karabaş (`Karabas`: havla, otur, takip, künye; gövdesi `model/kangal*`); buharlı tren (`Tren`, `rayKur`, `SuKulesi`, `Makas`, `sahanlik`) |
 | `ev.js`, `koyev.js`, `yikik.js`, `cesme.js` | zirvedeki ev; köy evi; yıkık ev; çeşme |
 | `ipler.js`, `kanat.js`, `yapim7.js`, `sihir.js` | kopan ipler; kanat; kanat yapımı; sihirli harita |
 | `kalp.js`, `fener.js`, `kar.js`, `kart.js` | altın kalp; yol fenerleri; kar, çam, alev, kızak; paylaşım kartı |
@@ -66,12 +67,13 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | 13 | Kaçış | 42-45 |
 | 14 | Karlı Geçit | 46-49 |
 | 15 | Donmuş Göl | 50-53 |
+| 16 | Kara Duman | 54-57 |
 
-1-15 yayında. Sıradaki 16: sahne 54'ten, `bolum15.js` içindeki `ESIK15`'ten başlar; `gec9`'da `k > 53` 15'i bitirir, `k === 54` yapılacak. Kurtlar 15'in sonunda ayrıldı, oyuncu 16'ya tek başına, ananın bir eldiveniyle girer; ana taşlaşmaz, 30'a kadar bulunmaz. Her bölümün notu: dag-oyunu-bolumN.md. 12-15 gerçek telefonda denenmedi.
+1-16 hazır. Sıradaki 17: sahne 58'den, son vagonun arka sahanlığından (`ESIK16`, `bolum16.js`) başlar, tren `tren.js`'tedir; `gec9`'da `k > 57` 16'yı bitirir, `k === 58` yapılacak. 17-19'un sesleri kesildi (`b17_*`, `b18_*`, `b19_*`). Karabaş 16'dan beri oyuncunun yanındadır. Kurtlar 15'in sonunda ayrıldı, oyuncuda ananın bir eldiveni vardır; ana taşlaşmaz, 30'a kadar bulunmaz. Her bölümün notu: dag-oyunu-bolumN.md. 12-16 gerçek telefonda denenmedi.
 
 ## Yeni bölüm bağlama
 Önce not: dag-oyunu-yeni-bolum-rehberi.md ve dag-oyunu-gorsel-kurallar.md.
-1. `bolumN.js`: önceki bölümün dışa verdiği bitiş yerinden başla (15 için `ESIK15`), sahneleri `sahneEkle` ile kaydet, `yukleN` ver.
+1. `bolumN.js`: önceki bölümün dışa verdiği bitiş yerinden başla (16 için `ESIK16`), sahneleri `sahneEkle` ile kaydet, `yukleN` ver.
 2. `oyun.js`: import, `ILK9`, `bol9`, `basla9`, `sahne9` içindeki taş sıfırlama listesi, `gec9`, `bolumNBit`.
 3. `bolum.js`: `BOLUM` satırı ve `BOL` sahne adları. `bolum3.js`: `GOREV` başlıkları. `hikaye/`: kız ve oğlan kapağı.
 4. Sesin adı `ses.js` listesinde yoksa yüklenmez.

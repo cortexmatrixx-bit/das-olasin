@@ -22,7 +22,8 @@ export const GOREV = [null, ['Sisli Orman', 'Doğru yolu bul ve ormanı geç.'],
   /* 12. bölüm (bolum12.js) */ ['Orman Yolu', 'Tuzaklara dikkat et.'], ['Ağ Tuzağı', 'Boz Kurt\'un peşinden git.'], ['Eşkıya Kampı', 'Görünmeden çantanı ve yavruları al.'], ['Kafes', 'Yaşlı adamı kurtar.'],
   /* 13. bölüm (bolum13.js) */ ['Kaçış', 'Atı çöz, arabaya atla.'], ['Dağ Yolu', 'Engellerden kaç, atlılara yakalanma.'], ['Atlılar', 'Arabaya atlayanları kılıçla düşür.'], ['Yıkık Köprü', 'Hızlan ve köprüden atla.'],
   /* 14. bölüm (bolum14.js) */ ['Kurt Kızağı', 'Boz Kurt\'u kızağa bağla, çığdan kaç.'], ['Tipi', 'Dal topla, ateşleri yak, donma.'], ['Buzlu Kayalık', 'Buz basamaklarından tepeye tırman.'], ['Çoban Kulübesi', 'Ananın izlerini izle.'],
-  /* 15. bölüm (bolum15.js) */ ['İnce Buz', 'Beyaz buzdan yürü, koyu buzda durma.'], ['Buz Kütleleri', 'Buzdan buza zıpla, yavruyu kurtar.'], ['Sisteki Kadın', 'Karşıya yürü.'], ['Veda', 'Ateş yak, ananın izlerini izle.']];
+  /* 15. bölüm (bolum15.js) */ ['İnce Buz', 'Beyaz buzdan yürü, koyu buzda durma.'], ['Buz Kütleleri', 'Buzdan buza zıpla, yavruyu kurtar.'], ['Sisteki Kadın', 'Karşıya yürü.'], ['Veda', 'Ateş yak, ananın izlerini izle.'],
+  /* 16. bölüm (bolum16.js) */ ['Issız İstasyon', 'Köpeğin güvenini kazan.'], ['Çığ Yolu', 'Karabaş’ın burnuna güven.'], ['Ayaz Gecesi', 'Ateş yak, donma.'], ['Kara Tren', 'Kazana su doldur, makası çevir, trene yetiş.']];
 
 /* ---------- yol ağı: noktalar ve aralarındaki patikalar ---------- */
 export class Yollar {
