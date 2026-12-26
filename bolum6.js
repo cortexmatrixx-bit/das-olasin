@@ -49,6 +49,7 @@ const KP = { z0: -59.5, z1: -17.5, o: -38.2, en: 2.3, a: -46.4, b: -28.6 }, ust6
 
 class KirikKopru extends Sahne4 {
   kur() {
+    this.kenar9 = 1; /* kısa kalan sıçrayışta eller taşın kenarını tutar */
     const { W, me, env } = this.o, B = this.B, k = B.k, R = rasgele(606); this.golge = 38; env.goster(true); env.haritaAc = () => haritaGoster(!haritaAcik()); this.faz = k; this.rad = 99;
     const Y = this.Y = new Yollar(Object.fromEntries(P.map((p, i) => ['n' + i, [p[0], p[1]]])), P.slice(1).map((_, i) => ['n' + i, 'n' + (i + 1), 2])); this.arazi(yer, (x, z) => { const q = yolda(x, z), n = fbm(x * .5, z * .5, 2) - .5; return Math.max(us(1.7, .6, q.e + n), us(7, 4.5, Math.abs(z - ir(x)) + 2 * n) * us(8, 5, W.h(x, z)) * .8, us(6.5, 3.5, Math.hypot(x - 3, z - 26) + 2 * n) * .8) });
     this.dik = (x, z) => { const [a, b] = W.grad(x, z); return Math.hypot(a, b) };

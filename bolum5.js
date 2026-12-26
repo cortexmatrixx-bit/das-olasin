@@ -54,6 +54,7 @@ const suPerde = (al = .75) => { const m = new THREE.ShaderMaterial({ transparent
 /* ================= Değirmenin Sırrı ================= */
 class Sir extends Degirmen {
   kur() {
+    this.kenar9 = 1; /* kısa kalan sıçrayışta eller taşın kenarını tutar */
     this.dog = [[33.5 - KG.z1, 33.5 - KG.z0, 0, 2.3, true]]; this.irSon = 25; super.kur(); const { me, W, env } = this.o, B = this.B, k = B.k, R = rasgele(505); this.muz = null; this.golge = 34; this.g.children.find(e => e.material === this.icM).visible = false; this.kl.intensity = 0;
     this.f = { ckV: 0, ckA: 0, kpi: 1, slab: 0, lev: 1, od: 0, cik: 0, ilk: 0 }; this.nef = 1; this.sv = 1.6; this.sonP = 0; this.enP = 0; this.pd = PL.map(() => ({ t: 0, dy: 0, v: 0 })); this.kp = KAPAK.map(() => ({ ac: 0, k: 0, kol: 0 })); this.adimN = 0; this.yan = 0; this.gt = 0; this.taban = 0; this.hal = [0, 0, 0]; this.dg = [];
     this.icEv(R); this.salon(R); this.oda(R); this.uzakYaka(R);

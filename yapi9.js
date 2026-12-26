@@ -49,15 +49,26 @@ export class Basamakli extends Sahne4 {
   /* yüksek basamağın yanına çarpınca durur */
   yandan(me) { for (const p of this.P) { if (!p.var || p.dus || p.gecer) continue; const h = this.ust(p), r = .24; if (me.y > h - BAS || me.y + 1.5 < h - p.kal || me.x < p.x0 - r || me.x > p.x1 + r || me.z < p.z0 - r || me.z > p.z1 + r) continue; const a = me.x - p.x0 + r, b = p.x1 + r - me.x, c = me.z - p.z0 + r, d = p.z1 + r - me.z, e = Math.min(a, b, c, d); if (e === a) { me.x = p.x0 - r; me.vx = Math.min(0, me.vx) } else if (e === b) { me.x = p.x1 + r; me.vx = Math.max(0, me.vx) } else if (e === c) { me.z = p.z0 - r; me.vz = Math.min(0, me.vz) } else { me.z = p.z1 + r; me.vz = Math.max(0, me.vz) } } }
   carp(me) { super.carp(me); this.yandan(me) }
+  /* ellerin yetiştiği en yakın kenar: gövdenin gittiği yönde. Uzaklaşırken arkadaki kenar sayılmaz */
+  tutKenar(e, alt, ust, on) {
+    const { me } = this.o, v = Math.hypot(me.vx, me.vz), f = v > .7 ? [me.vx / v, me.vz / v] : [Math.sin(me.yaw), Math.cos(me.yaw)], y = this.o.bakis(), w = [Math.sin(y), Math.cos(y)]; let b = null;
+    for (const p of this.P) { if (!p.var || p.dus || !p.tut) continue; const h = this.ust(p) - me.y; if (h < alt || h > ust) continue; const x = clamp(me.x, p.x0, p.x1), z = clamp(me.z, p.z0, p.z1), dx = x - me.x, dz = z - me.z, d = Math.hypot(dx, dz); if (d < .02 || d > e) continue; const a = (dx * f[0] + dz * f[1]) / d, c = (dx * w[0] + dz * w[1]) / d; if (a < on && !(d < .4 && c > .4 && a > -.3)) continue; b = { p, x, z, nx: dx / d, nz: dz / d, d }; e = d }
+    return b
+  }
   /* havadayken bir kenara yetişen eller onu tutar */
   tutun() {
-    const { me } = this.o; if (!me.fly || me.tumble > 0 || me.vy > 3.6 || this.cik9 || this.t < (this.tutT || 0)) return false; let b = null, e = .60; const f = [Math.sin(me.yaw), Math.cos(me.yaw)], y = this.o.bakis(), w = [Math.sin(y), Math.cos(y)]; /* duvara yaslanınca gövde yan döner, bakış yönü de sayılır */ for (const p of this.P) { if (!p.var || p.dus || !p.tut) continue; const h = this.ust(p) - me.y; if (h < .22 || h > 1.98) continue; const x = clamp(me.x, p.x0, p.x1), z = clamp(me.z, p.z0, p.z1), dx = x - me.x, dz = z - me.z, d = Math.hypot(dx, dz); if (d < .02 || d > e || (dx * f[0] + dz * f[1]) / d < .3 && !(d < .4 && (dx * w[0] + dz * w[1]) / d > .4)) continue; b = { p, x, z, nx: dx / d, nz: dz / d, d }; e = d }
-    if (!b) return false; this.cikBas(b); return true
+    const { me } = this.o; if (!me.fly || me.tumble > 0 || me.vy > 3.6 || this.cik9 || this.t < (this.tutT || 0)) return false; const b = this.tutKenar(.72, .22, 2.05, .3); if (!b) return false; this.cikBas(b); return true
   }
-  cikBas(b) { const { me, env } = this.o; this.cik9 = { ...b, u: 0, a: V(me.x, me.y, me.z), h: this.ust(b.p) - me.y }; this.cik9.s = clamp(this.cik9.h / 1.6, .55, 1.15); this.tutar = true; me.fly = false; me.vx = me.vy = me.vz = 0; if (env.kilicta) env.kullan(1); snd.play('adim_tas2', .8, .85); if (b.p.cur && !b.p.t) this.catla(b.p) }
+  /* yerdeyken Space: önünde boyunca bir kenar varsa ona tırmanır */
+  tirman9() { const { me } = this.o; if (me.fly || me.tumble > 0 || this.cik9 || this.sn || this.ge) return false; const b = this.tutKenar(.75, .55, 2.15, .6); if (!b) return false; this.cikBas(b); return true }
+  cikBas(b) { const { me, env } = this.o; this.cik9 = { ...b, u: 0, a: V(me.x, me.y, me.z), h: this.ust(b.p) - me.y }; this.cik9.s = clamp(this.cik9.h / 1.6, .62, 1.15); this.tutar = true; me.fly = false; me.vx = me.vy = me.vz = 0; if (env.kilicta) env.kullan(1); snd.play('adim_tas2', .8, .85); if (b.p.cur && !b.p.t) this.catla(b.p); this.cikPoz() }
+  /* gövde pozu: insan.js'teki tırmanış, eller kenarda, diz tepede */
+  cikPoz() { const { me } = this.o, C = this.cik9; me.mantle = { u: Math.min(1, C.u), tepe: this.ust(C.p) - me.y, on: (C.x - me.x) * C.nx + (C.z - me.z) * C.nz } }
+  /* tutunulan ya da az önce çıkılan taş hemen çökmez */
+  tutulu(p) { return this.cik9?.p === p || this.cikS?.p === p && this.t - this.cikS.t < .9 }
   cikAdim(dt) {
-    const { me } = this.o, C = this.cik9, p = C.p, y = this.ust(p); C.u += dt / (C.s * (1 + .3 * this.o.stone())); const u = Math.min(1, C.u), ex = C.x - C.nx * .30, ez = C.z - C.nz * .30, k = us(0, .22, u), q = us(.52, 1, u), ic = .34, x1 = clamp(C.x + C.nx * ic, p.x0 + .15, p.x1 - .15), z1 = clamp(C.z + C.nz * ic, p.z0 + .15, p.z1 - .15); me.y = mix(mix(C.a.y, Math.max(C.a.y, y - 1.72), k), y, us(.16, .82, u)); me.x = mix(mix(C.a.x, ex, k), x1, q); me.z = mix(mix(C.a.z, ez, k), z1, q); me.yaw += wrap(Math.atan2(C.nx, C.nz) - me.yaw) * son(12, dt); me.v = 0; me.air *= 1 - son(9, dt); me.crouch = .55 * us(.5, .72, u) * us(1, .84, u);
-    if (u >= 1) { this.cik9 = null; this.tutar = false; me.crouch = 0; me.y = y; me.fly = false; this.tutT = this.t + .15; snd.play('adim_tas1', .7) }
+    const { me } = this.o, C = this.cik9, p = C.p, y = this.ust(p), er = wrap(Math.atan2(C.nx, C.nz) - me.yaw); me.yaw += er * son(26, dt); /* önce kenara döner, sonra uzanır */ C.u += dt / (C.s * (1 + .1 * this.o.stone())) * us(.1, .75, Math.cos(er)); const u = Math.min(1, C.u), ex = C.x - C.nx * .30, ez = C.z - C.nz * .30, k = us(0, .2, u), q = us(.50, .92, u), ic = .34, x1 = clamp(C.x + C.nx * ic, p.x0 + .15, p.x1 - .15), z1 = clamp(C.z + C.nz * ic, p.z0 + .15, p.z1 - .15); me.y = mix(mix(C.a.y, Math.max(C.a.y, y - 1.72), k), y, us(.13, .68, u)); me.x = mix(mix(C.a.x, ex, k), x1, q); me.z = mix(mix(C.a.z, ez, k), z1, q); me.v = 0; me.air *= 1 - son(20, dt); me.crouch = 0; this.cikPoz();
+    if (u >= 1) { this.cikS = { p, t: this.t }; this.cik9 = null; this.tutar = false; me.mantle = null; me.y = y; me.fly = false; this.tutT = this.t + .15; snd.play('adim_tas1', .7) }
   }
   tutAdim(dt, ix, iy, zip, E) { this.o.env.adim(dt); if (this.cik9) this.cikAdim(dt); this.herKare?.(dt) }
   /* çürük kiriş: basınca çatlar, süre dolunca düşer */
@@ -69,20 +80,20 @@ export class Basamakli extends Sahne4 {
   }
   yenileCuruk() { for (const p of this.P) if (p.cur) { Object.assign(p, { var: true, t: 0, dy: 0, v: 0, dus: 0 }); if (p.m) { p.m.position.copy(p.m0); p.m.rotation.set(0, 0, 0); p.m.visible = true } } }
   /* son sağlam yere döner */
-  geri(yer, yazi, is) { const { me } = this.o; if (this.ge) return; this.ge = 1; this.o.karart(() => { this.ge = 0; this.cik9 = null; this.tutar = false; this.o.tasla(A9.dus * .7); this.yenileCuruk(); Object.assign(me, { x: yer[0], z: yer[1], vx: 0, vy: 0, vz: 0, fly: false, tumble: 0 }); me.y = yer[2] ?? this.zemin(yer[0], yer[1]) ?? me.y; if (yer[3] !== undefined) { me.yaw = yer[3]; this.o.bak(yer[3]) } is?.(); if (yazi) this.o.hint(yazi, 3.4) }) }
+  geri(yer, yazi, is) { const { me } = this.o; if (this.ge) return; this.ge = 1; this.o.karart(() => { this.ge = 0; this.cik9 = null; me.mantle = null; this.tutar = false; this.o.tasla(A9.dus * .7); this.yenileCuruk(); Object.assign(me, { x: yer[0], z: yer[1], vx: 0, vy: 0, vz: 0, fly: false, tumble: 0 }); me.y = yer[2] ?? this.zemin(yer[0], yer[1]) ?? me.y; if (yer[3] !== undefined) { me.yaw = yer[3]; this.o.bak(yer[3]) } is?.(); if (yazi) this.o.hint(yazi, 3.4) }) }
   /* basılı tutup dolan iş */
   kalpKoy(x, y, z) { const e = new THREE.Mesh(this.kgeo ||= kalpGeo(), this.kM ||= gecici(new THREE.MeshStandardMaterial({ map: this.B.T.kaya, color: 0xff4a26, emissive: 0xd8300e, emissiveIntensity: .55, roughness: .5 }))); e.scale.setScalar(.62); e.position.set(x, y + .8, z); e.castShadow = true; this.g.add(e); this.kt.push({ e, x, y, z }) }
   kalpler() { const { me, hint, puff } = this.o; for (const k of this.kt) if (!k.al) { k.e.position.y = k.y + .82 + .06 * Math.sin(this.t * 2 + k.x); k.e.rotation.y = this.t * .8; if (Math.hypot(me.x - k.x, me.z - k.z) < .85 && Math.abs(me.y - k.y) < 1.2) { k.al = 1; k.e.visible = false; this.o.kalpTas(); snd.play('kalp_al', .8); puff(V(k.x, k.y + .8, k.z), 22, 1.8, 0xff7a40, 1, 1); hint('Kalp taşı buldun, taşın geriledi', 2.4) } } }
   tut(ad, E, dt, sn, yon) { const { me } = this.o; if (!E) { this.tt = null; return false } if (this.tt?.ad !== ad) this.tt = { ad, u: 0 }; if (this.tt.bit) return false; this.elde = 1; me.vx = me.vz = 0; if (yon) me.yaw += wrap(Math.atan2(yon.x - me.x, yon.z - me.z) - me.yaw) * son(9, dt); this.tt.u += dt / sn; if (this.tt.u >= 1) { this.tt.bit = 1; return true } return false }
   /* sıradaki iş ekranda ara ara yinelenir */
   anlat(dt, s) { if (s !== this.anS) { this.anS = s; this.anT = .8 } if ((this.anT -= dt) < 0 && !this.mes && !this.o.ipucuVar()) { this.anT = 15; this.o.hint(s, 4.6) } }
-  sahne(ad, ek = {}) { const { me, env } = this.o; me.vx = me.vz = me.v = 0; if (env.kilicta && !ek.kilic) env.kullan(1); env.kilit = 1; this.tt = null; this.cik9 = null; this.tutar = false; this.sn = { ad, t: 0, x: me.x, y: me.y, z: me.z, yaw: me.yaw, ...ek }; this.o.bolumModu('sahne9'); this.o.snap() }
+  sahne(ad, ek = {}) { const { me, env } = this.o; me.vx = me.vz = me.v = 0; if (env.kilicta && !ek.kilic) env.kullan(1); env.kilit = 1; this.tt = null; this.cik9 = null; me.mantle = null; this.tutar = false; this.sn = { ad, t: 0, x: me.x, y: me.y, z: me.z, yaw: me.yaw, ...ek }; this.o.bolumModu('sahne9'); this.o.snap() }
   bitir() { this.sn = null; this.o.env.kilit = 0; this.o.bolumModu('oyun'); this.o.snap() }
   yuru(dt, x, z, v = 1.3) { const { me } = this.o, dx = x - me.x, dz = z - me.z, d = Math.hypot(dx, dz); if (d < .07) { this.o.yurudu(dt, 0); return true } me.yaw += wrap(Math.atan2(dx, dz) - me.yaw) * son(6, dt); me.x += dx / d * Math.min(d, v * dt); me.z += dz / d * Math.min(d, v * dt); this.o.yurudu(dt, v); return false }
   don(dt, a, h = 5) { this.o.me.yaw += wrap(a - this.o.me.yaw) * son(h, dt) }
   /* dünya noktası oyuncunun yerel ölçüsüne */
   yerel9(p) { const { me } = this.o; return p.clone().sub(V(me.x, me.y, me.z)).applyAxisAngle(YA, -me.yaw) }
-  poz(J) { super.poz(J); const C = this.cik9; if (!C) return; const { me } = this.o, w = us(0, .08, C.u) * (1 - us(.66, .96, C.u)), e = this.yerel9(V(C.x + C.nx * .07, this.ust(C.p) + .03, C.z + C.nz * .07)); uzan(J, 7, V(e.x + .21, e.y, e.z), V(.8, -.5, -.4), w, true); uzan(J, 11, V(e.x - .21, e.y, e.z), V(-.8, -.5, -.4), w, true); const k = us(.30, .55, C.u) * (1 - us(.66, .92, C.u)); if (k > .01) { const d = Math.min(1.0, e.y - .55); uzan(J, 14, V(.14, Math.max(.25, d), e.z - .06), V(.3, .4, 1), k) } }
+  poz(J) { super.poz(J) }
   ciz(dt, saat, mode, J, root) { super.ciz(dt, saat, mode, J, root); for (const m of this.sularM) m.uniforms.uT.value = saat }
 }
 
