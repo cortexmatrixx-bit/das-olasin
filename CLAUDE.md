@@ -1,0 +1,89 @@
+# Daş Olasın: proje hafızası
+
+Three.js ile yazılmış 3B tarayıcı oyunu. Derleme yok: `index.html` + ES modülleri doğrudan çalışır, three `lib/` içindedir.
+Bu depo herkese açık: buraya şifre, anahtar, e-posta, özel bağlantı yazma.
+Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gösterilir). Bu dosya kısa kalsın, notları buraya kopyalama.
+
+## Çalışma kuralları
+- Yalnız işle ilgili dosyayı oku. `oyun.js` 230 KB: bütününü açma, `grep -n` ile yerini bul (satırlar uzun, `cut -c1-250` kullan).
+- Küçük, hedefli değişiklik. Yeni mimari, yeni kütüphane, çalışan sistemi baştan yazma yok. Kalite, özellik ve test eksilmez.
+- Yalnız değişikliğin etkilediği yeri dene. Uzun plan ve açıklama yok.
+- Bilmediğin dosyanın görevini tahmin etme, ilk satırlarındaki açıklamaya bak.
+- İş bitince burada değişen satırı güncelle. Rapor: yapılan işlem, değişen dosyalar, test sonucu, kalan sorun.
+
+## Mimari
+- **Ortak motor `oyun.js`**: döngü (`step`, `draw`), yürüme ve tırmanma (`stepMe`), taşlaşma (`me.petr`), kamera, menü, ekran modu (`mode`), bölüm geçişi, kayıt. Her şey buradan bağlanır.
+- **`sev` numarası**: 1-5 eski seviyeler, 6 Sonsuz Dağ, 7 yarış (çok oyunculu), 8 = 2. bölüm, 9 = 3. bölüm ve sonrası (sahne numarası `k` ile ayrılır).
+- **Bölüm sahneleri**: `bolum3.js` içindeki `Yolcu` yönetir, bellekte tek sahne durur. Bölüm dosyası `sahneEkle(k, Sınıf)` ile kaydolur, `yukleN` ile kaynaklarını yükler.
+- **Kayıt**: localStorage, anahtar `das-olasin-v3` (`dunya.js` `store`). `cfg.hik` = {bit: biten son bölüm, b: sıradaki, k: aşama, var}, `cfg.env` = eşyalar, `cfg.sev` = eski seviyeler.
+- **Çok oyunculu**: `oda.js` Supabase Realtime (tablo yok) + WebRTC, `yaris.js` tur ve skor. not: dag-oyunu-multiplayer.md
+- **Telefon**: `telefon.js` `HAFIF` hafif yolu seçer (`?hafif` / `?tam` zorlar). Yeni sahne telefonda yaklaşık 240 bin üçgeni geçmesin. not: dag-oyunu-telefon-hiz.md
+- **Yayın**: `main`e giden her şey Vercel'de canlıya çıkar (`vercel.json`). Canlı adres: https://dasolasinemi.vercel.app/
+- **Android**: aynı dosyalar uygulamanın içine kopyalanıp yalnız kopyada uyarlanır, reklam kodu bu depoya girmez. not: dag-oyunu-android.md
+
+## Dosyalar
+| Dosya | Görev |
+|---|---|
+| `index.html`, `stil.css` | sayfa, menü, Lisanslar bölümü; görünüş |
+| `oyun.js` | ortak motor |
+| `dunya.js` | dağın yükseklik alanı, taş insanlar, kayıt |
+| `insan.js`, `atki.js`, `sac.js` | insan pozları ve hareketleri; atkı; saç tutamları |
+| `golge.js` | malzemeler, gökyüzü, yağmur, son görüntü |
+| `telefon.js` | telefon için hafif çizim |
+| `ses.js`, `agiz.js` | sesler ve müzik; konuşan ağızlar |
+| `env.js` | çanta: fener, kılıç, kolye, harita |
+| `bolum.js` | bölüm listesi, kilitler, `DENEME` |
+| `hikaye.js`, `filmler.js`, `tanit.js` | film oynatıcı ve açılış; bölüm filmleri; seviye tanıtımı |
+| `seviye.js`, `seviye2-5.js`, `kademe.js` | "Görevler" haritası; eski seviyeler; ilk bölümün üç kademesi |
+| `bolum2.js` ... `bolum13.js` | bölümler (3'ün son üç sahnesi `bolum3b.js`) |
+| `orman.js`, `yapi9.js` | 3. bölümden beri ortak orman, zemin, gök, yaşlı yolcu; su, basamak, kenara tutunma, `aksiyon()` müziği |
+| `ana.js`, `kadin.js`, `eskiya.js`, `cadi.js` | ana; kadınlar; eşkıya, atlı ve kervancı (`Adam`); cadı |
+| `hayvan.js`, `at.js`, `kus.js` | geyik, ayı, kurt; at; güvercin |
+| `canavar.js`, `yilan.js`, `muhafiz.js` | kum canavarı; üç başlı yılan; Taş Muhafız |
+| `ev.js`, `koyev.js`, `yikik.js`, `cesme.js` | zirvedeki ev; köy evi; yıkık ev; çeşme |
+| `ipler.js`, `kanat.js`, `yapim7.js`, `sihir.js` | kopan ipler; kanat; kanat yapımı; sihirli harita |
+| `kalp.js`, `fener.js`, `kar.js`, `kart.js` | altın kalp; yol fenerleri; kar, çam, alev, kızak; paylaşım kartı |
+| `oda.js`, `yaris.js`, `yarishava.js` | bağlantı; yarış; yarış dağlarının havası |
+| `model/`, `ses/`, `hikaye/`, `orman/` | gövde ve hayvan modelleri; ses kayıtları; film kareleri ve kapaklar; dokular |
+| `harita/`, `kademe/`, `yaris/`, `simge/` | seviye resimleri; hazır kademe dağları; hazır yarış dağları; simgeler |
+
+## Bölümler (60 planlandı, not: dag-oyunu-60-bolum.md)
+| No | Ad | Sahne `k` |
+|---|---|---|
+| 1 | Daş Olasın | motor + `kademe.js` (sev 1) |
+| 2 | Kuşlar | sev 8 |
+| 3 | Kayıp Yolcu | 1-6 |
+| 4 | Üç Başlı Yılan | 7-9 |
+| 5 | Değirmenin Sırrı | 10-13 |
+| 6 | Kırık Köprü | 14-17 |
+| 7 | Kanatların Peşinde | 18-21 |
+| 8 | Mühürlü Eşik | 22-25 |
+| 9 | Çöken Su Kemeri | 26-29 |
+| 10 | Rüzgâr Köprüsü ve Kamp Ateşi | 30-33 |
+| 11 | Uzaktaki Işık | 34-37 |
+| 12 | Eşkıya Ormanı | 38-41 |
+| 13 | Kaçış | 42-45 |
+
+1-13 yayında. 14 Karlı Geçit yapılıyor, sonra 15 Donmuş Göl (not: dag-oyunu-bolum12-15.md). Her bölümün notu: dag-oyunu-bolumN.md. 12 ve 13 gerçek telefonda denenmedi.
+
+## Yeni bölüm bağlama
+Önce not: dag-oyunu-yeni-bolum-rehberi.md ve dag-oyunu-gorsel-kurallar.md.
+1. `bolumN.js`: önceki bölümün dışa verdiği bitiş yerinden başla (13 için `ESIK13`), sahneleri `sahneEkle` ile kaydet, `yukleN` ver.
+2. `oyun.js`: import, `ILK9`, `bol9`, `basla9`, `sahne9` içindeki taş sıfırlama listesi, `gec9`, `bolumNBit`.
+3. `bolum.js`: `BOLUM` satırı ve `BOL` sahne adları. `bolum3.js`: `GOREV` başlıkları. `hikaye/`: kız ve oğlan kapağı.
+4. Sesin adı `ses.js` listesinde yoksa yüklenmez.
+
+## Yayın ve deneme
+`D=/mnt/project-files/dag-biziz` (depoda değil: `D/avci` testler, `D/kaynak-model/v2` model ve ses betikleri, `D/oyun` ayna).
+- Yayın: `bash $D/avci/ver.sh "mesaj"`. İki sohbet aynı anda çalışıyorsa `ver8.sh` (önce `pull --rebase`). İçindeki oturum satırını kendininkiyle değiştir.
+- Sözdizimi: dosyayı `.mjs` adıyla kopyalayıp `node --check`.
+- Bölüm denemesi: `export OYUN=/home/user/das-olasin; node $D/avci/bNbot.cjs <w|m> <sahne>` (`OYUN` verilmezse eski ayna denenir). Telefon yükü: `ucgN.cjs`.
+- `CLAUDE.md` ve `.vercelignore` siteye, aynaya, zip'e ve uygulamaya girmez (`esit.py`, `zipla.py`, `hazirla.py` atlar).
+
+## Dokunma
+- Kayıt biçimi ve `das-olasin-v3` anahtarı: değişirse oyuncuların ilerlemesi gider. `dunya.js` kayıt biçimi değişirse `yaris/` ve `kademe/` dağları yeniden üretilir.
+- Android betiğinin aradığı satırlar aynen kalsın: `bolum.js` `export const DENEME = 1;`, `oyun.js` `function reset() { `, `petr > 3.2` satırı, `finish` içindeki `if (sev === 7)`, `oda.js` sunucu adresi.
+- `DENEME = 1` geçicidir, bütün bölümleri açar. Kullanıcı isteyince ve mağazadan önce 0 olur.
+- `Basamakli` alt sınıfında `kenar`, `tutKenar`, `tutun` adlı yöntem açma.
+- Oyuna dış adres ekleme. Lisanslar bölümündeki isimleri silme (MIT, CC BY).
+- Kullanıcının diğer Supabase projesi başka uygulamanındır.
