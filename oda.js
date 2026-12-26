@@ -31,13 +31,14 @@ export class Oda {
   }
   yolla(event, payload, ref = String(++this.ref)) { if (this.ws?.readyState !== 1) return false; this.ws.send(JSON.stringify({ topic: event === 'heartbeat' ? 'phoenix' : this.konu, event, payload, ref, join_ref: event === 'heartbeat' ? null : this.jref })); return true }
   /* odadakilere kendini tanıtır; hazır işareti değişince yeniden */
-  tanit(hz) { if (hz !== undefined) { if (this.hz === hz) return; this.hz = hz } if (this.girildi) this.yolla('presence', { type: 'presence', event: 'track', payload: { ad: this.ben.ad, who: this.ben.who, t: this.t, hz: this.hz || 0 } }) }
+  tanit(hz) { if (hz !== undefined) { if (this.hz === hz) return; this.hz = hz } if (this.girildi) this.yolla('presence', { type: 'presence', event: 'track', payload: { ad: this.ben.ad, who: this.ben.who, kr: this.ben.kr || '', t: this.t, hz: this.hz || 0 } }) }
+  karakter(kr) { this.ben.kr = kr; clearTimeout(this.krT); this.krT = setTimeout(() => this.tanit(), 350) }
   yay(ev, o) { if (this.girildi) this.yolla('broadcast', { type: 'broadcast', event: ev, payload: { ...o, i: this.ben.id } }) }
   koptu(neden) { if (this.bitti) return; const ilk = this.girildi || this.acik; this.girildi = false; if (this.ws) { this.ws.onclose = this.ws.onerror = this.ws.onmessage = null; try { this.ws.close() } catch { } } this.acik = false; if (ilk || this.dene === 0) this.olay.baglanti(false, neden); clearTimeout(this.yeniT); this.yeniT = setTimeout(() => this.bagla(), Math.min(12000, 900 * 2 ** this.dene++) * (1 + Math.random() * .4)) }
   /* odadakiler: sıra, geliş zamanına göre. Kuran hep başta */
   uyelik(v, tam) {
-    this.ham = v; const once = new Set(this.uye.keys()), l = [...v].filter(([id, o]) => /^[A-Z0-9]{8}$/.test(id) && typeof o.ad === 'string').map(([id, o]) => ({ id, ad: this.olay.ad(o.ad), who: o.who === 'm' ? 'm' : 'w', t: +o.t || 0, hz: o.hz === 1 })).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
-    if (!v.has(this.ben.id)) l.push({ id: this.ben.id, ad: this.ben.ad, who: this.ben.who, t: this.t || Date.now() });
+    this.ham = v; const once = new Set(this.uye.keys()), l = [...v].filter(([id, o]) => /^[A-Z0-9]{8}$/.test(id) && typeof o.ad === 'string').map(([id, o]) => ({ id, ad: this.olay.ad(o.ad), who: o.who === 'm' ? 'm' : 'w', kr: this.olay.kr(o.kr), t: +o.t || 0, hz: o.hz === 1 })).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
+    if (!v.has(this.ben.id)) l.push({ id: this.ben.id, ad: this.ben.ad, who: this.ben.who, kr: this.ben.kr || '', t: this.t || Date.now() });
     const sira = l.findIndex(o => o.id === this.ben.id); if (sira >= EN_COK && !this.D?.sk?.[this.ben.id]) { this.cik(); this.olay.dolu(); return }
     this.uye = new Map(l.slice(0, EN_COK).map((o, i) => [o.id, { ...o, i }])); const yeni = !this.acik; if (tam) { this.acik = true; this.acT = performance.now(); if (yeni) this.olay.baglanti(true) }
     for (const id of once) if (!this.uye.has(id)) this.esSil(id);

@@ -173,3 +173,8 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 #skorT .kon b{color:#8ff0b4}
 @media(max-width:640px){#oGiris{grid-template-columns:1fr}}
 @media(max-height:480px) and (orientation:landscape){.oKart{padding:9px 12px;gap:5px}.oKart p{display:none}}
+
+/* karakter seçimi */
+#oKar{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}#oKar legend{padding:0;margin-bottom:6px;font-size:15px;color:#d9dee3}.dagK.kar{aspect-ratio:4/5;height:auto;background-position:50% 20%}#oL i.kar{width:30px;height:30px;border-radius:50%;background-size:cover;background-position:50% 12%}
+@media(min-width:641px){#oDag{grid-row:1}#oKar{grid-column:2;grid-row:2}#oAyar{grid-row:2/4}#oL{grid-row:3}#oIc{grid-template-rows:auto auto 1fr}}
+@media(max-width:640px){#oKar{grid-area:auto;order:0}}

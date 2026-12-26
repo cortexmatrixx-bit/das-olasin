@@ -44,6 +44,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | `ipler.js`, `kanat.js`, `yapim7.js`, `sihir.js` | kopan ipler; kanat; kanat yapımı; sihirli harita |
 | `kalp.js`, `fener.js`, `kar.js`, `kart.js` | altın kalp; yol fenerleri; kar, çam, alev, kızak; paylaşım kartı |
 | `oda.js`, `yaris.js`, `sohbet.js`, `yarishava.js` | bağlantı; yarış; sesli konuşma; yarış dağlarının havası |
+| `kilik.js` | yarışta seçilen karakterler (`KILIK`, ana, cadı, kurt ve 5 kişi): yalnız görünüş, hız ve çarpma aynı; seçim `cfg.kar`, odaya `kr` diye gider; resimleri `yaris/k_*.jpg` (`avci/kilik-foto.cjs`) |
 | `model/`, `ses/`, `hikaye/`, `orman/` | gövde ve hayvan modelleri; ses kayıtları; film kareleri ve kapaklar; dokular |
 | `harita/`, `kademe/`, `yaris/`, `simge/` | seviye resimleri; hazır kademe dağları; hazır yarış dağları; simgeler |
 
