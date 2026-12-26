@@ -34,13 +34,14 @@ export function yurek(g, lp, pan) { if (ac && buf.kalp) yurekKur(ac, buf.kalp, m
 /* konuşmaların ortak yüksekliği: bütün bölümlerin sözleri ve anlatıcı buradan (beddualar teyze() yolundan gelir, buna bağlı değildir) */ const KONUS = 1.7;
 /* ananın konuşması: söz yolundan çalar, alt yazı bu saate bakar. bas: kaydın neresinden başlayacağı */
 let an = null;
-export function anlat(n, bas = 0) { anlatKes(.05); if (!ac || !buf[n] || bas >= buf[n].duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf[n]; G.gain.value = KONUS; s.connect(G).connect(sozY); s.start(0, bas); an = { s, G, t0: ac.currentTime - bas }; kis(.5); s.onended = () => { if (!an || an.s === s) kis(1) }; return true }
+export function anlat(n, bas = 0) { anlatKes(.05); if (!ac || !buf[n] || bas >= buf[n].duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf[n]; G.gain.value = KONUS; s.connect(G).connect(sozY); s.start(0, bas); an = { s, G, ad: n, t0: ac.currentTime - bas }; kis(.5); s.onended = () => { if (!an || an.s === s) kis(1) }; return true }
 /* konuşma sürerken müzik, su ve rüzgâr geri çekilir */ function kis(k) { kisK = k; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(vol * k, ac.currentTime, k < 1 ? .12 : .5) } let kisK = 1;
 /* finalin türküsü */
 let tu = null; export function turku(bas = 0) { turkuKes(.05); if (!ac || !buf.turku || bas >= buf.turku.duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf.turku; G.gain.value = 1.1; s.connect(G).connect(sozY); s.start(0, bas); tu = { s, G, t0: ac.currentTime - bas }; return true }
 export const turkuAn = () => tu && ac.state === 'running' ? ac.currentTime - tu.t0 : -1;
 export function turkuKes(sn = .8) { if (!tu) return; const a = tu, t = ac.currentTime; tu = null; a.G.gain.setValueAtTime(a.G.gain.value, t); a.G.gain.linearRampToValueAtTime(0, t + sn); a.s.stop(t + sn + .05) }
 export const kayitBoyu = n => buf[n]?.duration || 0;
+export const anlatAd = () => an?.ad, kayitVeri = n => buf[n];
 export const anlatAn = () => an && ac.state === 'running' ? ac.currentTime - an.t0 : -1;
 export function anlatKes(sn = .25) { if (!an) return; const a = an, t = ac.currentTime; an = null; a.G.gain.setValueAtTime(a.G.gain.value, t); a.G.gain.linearRampToValueAtTime(0, t + sn); a.s.stop(t + sn + .05) }
 /* her karede çağrılır; olaylar birikmesin diye yalnız değer değişince yazar (en sık 0,1 sn, en geç 1 sn, sıfıra inerken hemen) */

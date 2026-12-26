@@ -1,4 +1,5 @@
 // Malzemeler: ıslak kaya, taş insan, canlı insan, gökyüzü, yağmur, son görüntü.
+import { sessiz } from './agiz.js';
 import * as THREE from 'three';
 import { NB } from './insan.js';
 import { HAFIF } from './telefon.js';
@@ -73,15 +74,17 @@ diffuseColor.rgb=co*mix(mix(mix(.35,.62,uKar),.72,uKum),1.,vA);`,
       '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(kK>.01){float pr=smoothstep(.79,.86,n3(wP*30.+cameraPosition*.35));totalEmissiveRadiance+=vec3(.55,.65,.8)*pr*kK*.8/(1.+dv*dv*.03);}if(uLav>0.){float lh=max(wP.y-uLavY,0.),dm=smoothstep(.035,.0,abs(n3(wP*.62+fb(wP*1.4)*.5)-.5));totalEmissiveRadiance+=uLav*(vec3(1.7,.34,.05)*(exp(-lh*1.5)*.8+exp(-lh*.22)*.035)+vec3(2.2,.42,.04)*dm*exp(-lh*.42)*1.3);}');
   }; return m;
 }
+/* konuşan ağız (agiz.js): köşenin numarası doku satırındaki kaymasını seçer, uAg biçimlerin ağırlığı */
+const AGZ = 'attribute float ag;uniform highp sampler2D tAg;uniform float uAg[9];vec3 agz(){vec3 a=vec3(0.);if(ag>.5)for(int i=0;i<9;i++)if(uAg[i]>.004)a+=uAg[i]*texelFetch(tAg,ivec2(int(ag+.5),i),0).xyz;return a;}';
 /* İnsan malzemesi. live: renkli oyuncu, değilse taş. tg.x: 0 beden+baş atlası, 1 saç, 2 çanta, 3 atkı, 4 çanta kapağı, 5 mat, 6 kayış, 7 lamba */
 export function skinned(U, live) {
   const m = live && HAFIF ? new THREE.MeshStandardMaterial({ roughness: .56, side: THREE.DoubleSide }) : live ? new THREE.MeshPhysicalMaterial({ roughness: .62, clearcoat: .35, clearcoatRoughness: .4, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ roughness: .45, side: THREE.DoubleSide });
   const NM = `uniform sampler2D tC,tK,tS;varying vec2 vU;vec3 kab(vec3 n,vec3 vp,float g){vec3 t=texture2D(tK,vU).xyz*2.-1.;t.xy*=g;vec3 a=dFdx(vp),b=dFdy(vp);vec2 u=dFdx(vU),v=dFdy(vU);vec3 p=cross(b,n),q=cross(n,a),T=p*u.x+q*v.x,B=p*u.y+q*v.y;float d=max(dot(T,T),dot(B,B)),s=d==0.?0.:inversesqrt(d);return normalize(mat3(T*s,B*s,n)*t);}`;
   m.onBeforeCompile = s => {
-    if (live) { s.uniforms.uTon = { value: new THREE.Vector4(1, 1, 1, 0) }; s.uniforms.uYum = { value: new THREE.Vector2() }; s.uniforms.uSirt = { value: 0 } } Object.assign(s.uniforms, U); /* uTon: uyanan insanların mont rengi, w=1 açık */
-    s.vertexShader = sub(s.vertexShader, '#include <common>', `#include <common>\n${live || !HAFIF ? SKIN : SK2}${live ? YUM : ''}attribute vec2 tu;varying vec2 vU;${live ? '' : 'attribute vec4 iR;varying vec4 vR;'}varying vec3 rP,wP,wN;flat varying float vT;varying float vH;`,
+    if (live) { s.uniforms.uTon = { value: new THREE.Vector4(1, 1, 1, 0) }; s.uniforms.uYum = { value: new THREE.Vector2() }; s.uniforms.uSirt = { value: 0 }; Object.assign(s.uniforms, sessiz()) } Object.assign(s.uniforms, U); /* uTon: uyanan insanların mont rengi, w=1 açık */
+    s.vertexShader = sub(s.vertexShader, '#include <common>', `#include <common>\n${live || !HAFIF ? SKIN : SK2}${live ? YUM + AGZ : ''}attribute vec2 tu;varying vec2 vU;${live ? '' : 'attribute vec4 iR;varying vec4 vR;'}varying vec3 rP,wP,wN;flat varying float vT;varying float vH;`,
       '#include <beginnormal_vertex>', `mat4 SK=sk(${live ? '0' : 'int(iR.x+.5)'});vec3 objectNormal=normalize(mat3(SK)*normal);`,
-      '#include <begin_vertex>', `rP=position/16000.;vec3 transformed=(SK*vec4(rP${live ? '+yum()' : ''},1.)).xyz;vT=tg.x;vH=tg.y/255.;vU=tu;${live ? '' : 'vR=iR;'}`,
+      '#include <begin_vertex>', `rP=position/16000.;vec3 transformed=(SK*vec4(rP${live ? '+yum()+agz()' : ''},1.)).xyz;vT=tg.x;vH=tg.y/255.;vU=tu;${live ? '' : 'vR=iR;'}`,
       '#include <project_vertex>', '#include <project_vertex>\nwP=transformed;wN=objectNormal;');
     const C = `#include <common>\nvarying vec3 rP,wP,wN;flat varying float vT;varying float vH;${NOI}${HAFIF ? PIS : BUMP}${NM}`;
     if (live) s.fragmentShader = sub(s.fragmentShader, '#include <common>', C + 'uniform float uL,uKar,uKum;uniform vec4 uTon;uniform vec3 pal[8];float sT,ed,ten;float org(vec2 u){vec2 p=u*vec2(150.,14.);p.y+=abs(fract(p.x)-.5)*1.1;return .5+.5*cos(6.283*p.y)*smoothstep(.5,.2,abs(fract(p.x)-.5));}',
@@ -102,6 +105,12 @@ vec3 sc=mix(vec3(.13,.125,.12),vec3(.40,.38,.35),fb(rP*5.))*(.7+.6*fb(rP*14.));s
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   dm.onBeforeCompile = s => { s.uniforms.tB = U.tB; if (live) { s.uniforms.uYum = U.uYum || { value: new THREE.Vector2() }; s.uniforms.uSirt = U.uSirt || { value: 0 } } s.vertexShader = sub(s.vertexShader, '#include <common>', `#include <common>\n${live || !HAFIF ? SKIN : SK2}${live ? YUM : 'attribute vec4 iR;'}`, '#include <begin_vertex>', `vec3 transformed=(sk(${live ? '0' : 'int(iR.x+.5)'})*vec4(position/16000.${live ? '+yum()' : ''},1.)).xyz;`) };
   dm.customProgramCacheKey = () => 'd' + live; m.customProgramCacheKey = () => 's' + live; return [m, dm];
+}
+/* konuşanın ağız içi: dudakların arkasındaki koyu perde, başla birlikte döner. Yalnız ağız açıkken çizilir */
+export function agizIci(U) {
+  const m = new THREE.MeshStandardMaterial({ color: 0x2a0b0a, roughness: .7, side: THREE.DoubleSide });
+  m.onBeforeCompile = s => { s.uniforms.tB = U.tB; s.vertexShader = sub(s.vertexShader, '#include <common>', `#include <common>\n${SKIN}`, '#include <beginnormal_vertex>', 'mat4 SK=sk(0);vec3 objectNormal=normalize(mat3(SK)*normal);', '#include <begin_vertex>', 'vec3 transformed=(SK*vec4(position,1.)).xyz;') };
+  m.customProgramCacheKey = () => 'agizici'; return m;
 }
 /* canlı atkı: dünya konumunda örülü şerit */
 export function atkiMat(U) {

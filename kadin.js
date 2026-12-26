@@ -1,4 +1,5 @@
 // Kapıdaki kadın (6. bölüm). Yüzü, gövdesi ve giysisi anadan ayrı bir modeldir (model/k.*); duruşu ve el hareketleri burada.
+import { kisi as agizKisi, icEkle } from './agiz.js';
 import * as THREE from 'three';
 import * as M from './golge.js';
 import { NB, LEN, REST, klip, joints, uzan, egil, on, bones } from './insan.js';
@@ -6,8 +7,8 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), YA = V(0, 1, 0), 
 export class Kadin {
   constructor(scene, U, { govde, doku }) {
     this.f = new Float32Array(LEN); this.tex = new Float32Array(NB * 12); this.dt = new THREE.DataTexture(this.tex, NB * 3, 1, THREE.RGBAFormat, THREE.FloatType); this.kok = new THREE.Matrix4(); this.pos = V(); this.yaw = 0; this.ph = 0; this.v = 0; this.konus = 0; this.goster_ = 0; this.w = 0; this.bas = 0; this.kn = 0;
-    const u = { ...U, tC: { value: doku.renk }, tK: { value: doku.kabart }, tS: { value: doku.renk }, tB: { value: this.dt }, uL: { value: -9 }, pal: { value: Array.from({ length: 8 }, () => new THREE.Color(0x222222)) } }, [m, d] = M.skinned(u, true); m.clearcoat = 0; m.roughness = .86; m.gecici = d.gecici = 1;
-    const g = govde.g; g.kalici = 1; g.setIndex(govde.ix[0]); const e = this.e = new THREE.Mesh(g, m); e.customDepthMaterial = d; e.castShadow = e.receiveShadow = true; e.frustumCulled = false; scene.add(e); this.boy = .97
+    const u = { ...U, tC: { value: doku.renk }, tK: { value: doku.kabart }, tS: { value: doku.renk }, tB: { value: this.dt }, ...agizKisi('k'), uL: { value: -9 }, pal: { value: Array.from({ length: 8 }, () => new THREE.Color(0x222222)) } }, [m, d] = M.skinned(u, true); m.clearcoat = 0; m.roughness = .86; m.gecici = d.gecici = 1;
+    const g = govde.g; g.kalici = 1; g.setIndex(govde.ix[0]); const e = this.e = new THREE.Mesh(g, m); e.customDepthMaterial = d; e.castShadow = e.receiveShadow = true; e.frustumCulled = false; scene.add(e); const im = M.agizIci(u); im.gecici = 1; icEkle('k', e, im); this.boy = .97
   }
   goster(v) { this.e.visible = v }
   /* isaret: gösterilen dünya noktası (yoksa null), bak: yüzünü döndüğü nokta */

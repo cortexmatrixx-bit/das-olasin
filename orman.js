@@ -1,4 +1,5 @@
 // 3. bölümün (Kayıp Yolcu) ortak parçaları: dokular, zemin, çamlar, eğreltiler, gök, tahta ve ip işleri, gaz feneri, yol gösteren ateş böcekleri, yaşlı yolcu.
+import { kisi as agizKisi, icEkle } from './agiz.js';
 import * as THREE from 'three';
 import { HAFIF } from './telefon.js';
 import * as M from './golge.js';
@@ -148,7 +149,7 @@ export class Bocekler {
 export class Yasli {
   constructor(scene, U, govde, doku, T) {
     this.f = new Float32Array(LEN); this.tex = new Float32Array(NB * 12); this.dt = new THREE.DataTexture(this.tex, NB * 3, 1, THREE.RGBAFormat, THREE.FloatType); this.kok = new THREE.Matrix4(); this.pos = V(); this.yaw = 0; this.v = 0; this.ph = 0; this.otur = 0; this.kol = 0; this.cev = 0; this.konus = 0; this.sf = new Float32Array(LEN); this.ilk = true;
-    const u = { ...U, tC: { value: doku.renk }, tK: { value: doku.kabart }, tS: { value: doku.renk }, tB: { value: this.dt }, uL: { value: -9 }, pal: { value: Array.from({ length: 8 }, () => new THREE.Color(0x222222)) } }, [m, d] = M.skinned(u, true); m.clearcoat = 0; m.roughness = .85; govde.g.setIndex(govde.ix[0]); const e = this.e = new THREE.Mesh(govde.g, m); e.customDepthMaterial = d; e.castShadow = e.receiveShadow = true; e.frustumCulled = false; e.visible = false; scene.add(e);
+    const u = { ...U, tC: { value: doku.renk }, tK: { value: doku.kabart }, tS: { value: doku.renk }, tB: { value: this.dt }, ...agizKisi('y'), uL: { value: -9 }, pal: { value: Array.from({ length: 8 }, () => new THREE.Color(0x222222)) } }, [m, d] = M.skinned(u, true); m.clearcoat = 0; m.roughness = .85; govde.g.setIndex(govde.ix[0]); const e = this.e = new THREE.Mesh(govde.g, m); e.customDepthMaterial = d; e.castShadow = e.receiveShadow = true; e.frustumCulled = false; e.visible = false; scene.add(e); icEkle('y', e, M.agizIci(u));
     /* budaklı baston */ const R = rasgele(5), P = []; for (let i = 0; i <= 9; i++) P.push(V(R(-.012, .012), i * .1, R(-.012, .012))); P.push(V(0, .955, .01), V(0, .985, .045), V(0, .975, .085), V(0, .94, .105)); this.baston = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 46, .0135, 8), new THREE.MeshStandardMaterial({ map: T.kabuk, color: 0xa88458, roughness: .7 })); this.baston.castShadow = true; this.baston.visible = false; scene.add(this.baston); this.tik = 0;
   }
   goster(v) { this.e.visible = this.baston.visible = v }
