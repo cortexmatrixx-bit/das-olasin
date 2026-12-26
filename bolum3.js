@@ -13,7 +13,8 @@ export const A9 = { kolay: 1, tas: 1 / 105, dur: 1.25, kalp: .42, dus: .05 };
 export const GOREV = [null, ['Sisli Orman', 'Doğru yolu bul ve ormanı geç.'], ['Çökmüş Köprü', 'Köprüyü dikkatlice geç.'], ['Şiddetli Yağmur', 'Fırtınadan kaç, sığınak bul.'], ['Karanlık Mağara', 'Mağaranın içinden geç.'], ['Kayıp Yolcu', 'Çantayı bul, ormandan çıkın.'], ['Gözetleme Kulesi', 'Kuleye çık ve uzaklardaki köyü gör.'],
   /* 4. bölüm (bolum4.js) */ ['Terk Edilmiş Köy', 'Köyü dolaş, birini ara.'], ['Taş Geçit', 'Ormanı geç, eski taş geçide ulaş.'], ['Eski Değirmen', 'Irmağı geç, değirmene ulaş.'],
   /* 5. bölüm (bolum5.js) */ ['Değirmenin Sırrı', 'Dişlileri tak, kapakları doğru sırayla aç.'], ['Yükselen Su', 'Su yetişmeden yukarıdaki kapıya tırman.'], ['Gizli Oda', 'Notu oku, haritayı uyandır.'], ['Rüzgârlı Eşik', 'Arka kapıdan çık.'],
-  /* 6. bölüm (bolum6.js) */ ['Kırık Köprü', 'Köprüye git, vadiye inecek bir yol bul.'], ['Dereden Geçiş', 'Akıntıya karşı dereyi geç.'], ['Kopan İpler', 'İpten ipe atla, tepeye çık. Işığı yanan evin kapısını çal.'], ['Zirve', 'Rüzgârın estiği zirveye tırman.']];
+  /* 6. bölüm (bolum6.js) */ ['Kırık Köprü', 'Köprüye git, vadiye inecek bir yol bul.'], ['Dereden Geçiş', 'Akıntıya karşı dereyi geç.'], ['Kopan İpler', 'İpten ipe atla, tepeye çık. Işığı yanan evin kapısını çal.'], ['Zirve', 'Rüzgârın estiği zirveye tırman.'],
+  /* 7. bölüm (bolum7.js) */ ['Kanatların Peşinde', 'Malzemeleri topla, kendine bir kanat yap.'], ['Süzülüş', 'Uçurumdan atla, halkalardan geç.'], ['Kaya Çıkıntısı', 'Dengeni koru, kayanın tepesine tırman.'], ['Taş Kapı', 'Vadinin sonundaki kapıya git.']];
 
 /* ---------- yol ağı: noktalar ve aralarındaki patikalar ---------- */
 export class Yollar {

@@ -37,7 +37,7 @@ const CK = [[-7.6, 20.6, -55.2, 1.90], [-10.1, 18.9, -55.0, 1.50], [-12.5, 17.1,
 const IPZ = -21.45, IPY = [[-19.4, 5.2, 6.4], [-17, 7.4, 5.8], [-14.6, 9.6, 5.8], [-10, 12.9, 5.6], [-7.6, 14.4, 5.4], [-5.2, 16.2, 6]], DIN = { x: -12.35, y: 12.5, z: -21.0, once: 2 }, IPU = 20.9;
 const EV = { x: 7.5, z: 33, yaw: Math.PI + .35, y: 23.6, w: 6.4, d: 5.2 };
 function yolda(x, z) { let e = 1e9, y = 0, n = 0, u = 0; for (let i = 1; i < P.length; i++) { if (i === 2 || YOKSA[i]) continue; const a = P[i - 1], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)), d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); if (d < e) { e = d; y = mix(a[2], b[2], t); n = i; u = t } } { const a = P[1], b = P[2], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)), d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); if (d < e) { e = d; y = mix(a[2], b[2], t); n = 2; u = t } } return { e, y, n, u } }
-function yer(x, z) {
+export function yer(x, z) {
   const n = fbm(x * .06 + 3, z * .06 + 7, 3), n2 = fbm(x * .21 + 9, z * .21 + 2, 2), r = ir(x), dS = r - z + 3 * (n2 - .5), g = 3.7 + 1.7 * n * us(5, 14, Math.abs(z - r)); let h;
   if (dS > 0) h = mix(g, 22 + 2.4 * (n - .5) + us(74, 98, -z) * 5 * n, us(18.6, 23, dS)); else { const zz = z + 5 * (n - .5), B = 20.2 + us(-14, 22, z) * 3.2 + 2 * (n - .5) + 34 * us(34, 77, zz) * Math.exp(-((x / 31) ** 2)) + us(34, 80, Math.abs(x)) * 13 * n; h = mix(g, B, us(11.5, 16, -dS)) }
   h += us(66, 98, Math.abs(x)) * 16 * n; const p = yolda(x, z); h = mix(p.y + .5 * (n2 - .5), h, us(2, p.n > 13 ? 5.4 : 5, p.e + 1.1 * (n2 - .5))); h = mix(EV.y - .4, h, us(8.4, 12.4, Math.hypot(x - 5.2, z - 29.6)));
