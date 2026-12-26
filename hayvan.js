@@ -49,6 +49,6 @@ export class Hayvan {
   adim(dt, tek = { uyan: 1, kulak: 1 }) {
     if (!this.e.visible) return; this.a.t += dt * this.hiz; if (this.b) { this.b.t += dt * this.hiz; if ((this.k += dt / this.gec) >= 1) { this.k = 1; this.b = null } }
     const A = this.kare(this.a, tek[this.a.ad]), B = this.b ? this.kare(this.b, tek[this.b.ad]) : A; this.u.uKr.value.set(B[0], B[1], A[0], A[1]); this.u.uKk.value.set(B[2], A[2]); this.u.uKb.value = this.b ? this.k * this.k * (3 - 2 * this.k) : 1;
-    this.e.position.copy(this.pos); this.e.quaternion.setFromAxisAngle(YA, this.yaw); if (this.egim) this.e.rotateX(this.egim); this.e.scale.setScalar(this.boy); this.e.updateMatrixWorld(); this.dun.copy(this.e.matrixWorld); for (const q of this.kat) { q.matrix.copy(this.e.matrixWorld); q.matrixWorldNeedsUpdate = true }
+    this.e.position.copy(this.pos); this.e.quaternion.setFromAxisAngle(YA, this.yaw); if (this.egim) this.e.rotateX(this.egim); if (this.yat) this.e.rotateZ(this.yat); this.e.scale.setScalar(this.boy); this.e.updateMatrixWorld(); this.dun.copy(this.e.matrixWorld); for (const q of this.kat) { q.matrix.copy(this.e.matrixWorld); q.matrixWorldNeedsUpdate = true }
   }
 }
