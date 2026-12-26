@@ -129,7 +129,7 @@ class Kemer extends Basamakli {
     if (me.z > KN[0] && me.z < KN[1] && me.y < Y + 3) { if (z < KN[0] || z > KN[1]) return false; return !(Math.abs(x) < 1.16 && y < Y + 2 + .85 * Math.sqrt(Math.max(0, 1 - (x / 1.3) ** 2)) || NIS.some(n => x * n.s > 0 && x * n.s < NX - .12 && Math.abs(z - n.z) < .62 && y < Y + 1.95)) }
     if (Math.abs(x) < 2.15 && z > KN[0] && z < KN[1] && y > Y - .5 && y < Y + 3.7) return true; if (Math.abs(z - KULE) < 1.9 && y > Y && y < Y + 4.7 && (Math.abs(x) > 1.25 && Math.abs(x) < 3 || y > Y + 3.4 && Math.abs(x) < 3)) return true; if (z > UC - .3 && Math.abs(x) < 12 && y < RY - 1) return true; return x > 30.7 && Math.abs(z - TZ) < 7 && y < 15 && !(Math.abs(z - TZ) < 1.4 && y < ES + 3.6 && y > ES)
   }
-  kamera(p) { if (this.sn?.serbest) return; const { me } = this.o; if (!(me.z > KN[0] - 1 && me.z < KN[1] + 1 && me.y > Y - 1 || me.z > UC)) return; const a = V(me.x, me.y + mix(1.5, .9, me.crouch), me.z), d = p.clone().sub(a), l = d.length(); if (l < .1) return; let u = 1; for (let i = 1; i <= 18; i++) { const t = i / 18; if (this.dolu(a.x + d.x * t, a.y + d.y * t, a.z + d.z * t)) { u = Math.max(Math.min(1, .5 / l), (i - 1.2) / 18); break } } if (u < 1) p.copy(a).addScaledVector(d, u) }
+  kamera(p) { if (this.sn?.serbest) return; const { me } = this.o; if (me.z > KN[0] - 1 && me.z < KN[1] + 1 && me.y > Y - 1 || me.z > UC) this.kisalt(p, mix(1.5, .9, me.crouch)) }
   hiz(s) { return super.hiz(s) * (this.faz === 28 ? .35 : .42) }
   carpti(dx, dz, add, vur, yazi, neden) { if (this.o.me.tumble > 0 || this.t < this.kor) return false; this.kor = this.t + 1.8; this.o.tumble(dx, dz, add, yazi, vur, neden); return true }
 

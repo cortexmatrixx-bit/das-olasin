@@ -170,7 +170,7 @@ export class Isik extends Basamakli {
     if (this.faz < 36 && me.z > 42.4) { this.faz = 36; this.o.asama(36) }
   }
   dolu(x, y, z) { return z > 62 && this.T.dolu(x, y, z) }
-  kamera(p) { if (this.sn) return; const { me } = this.o; if (me.z < 60) return; const a = V(me.x, me.y + 1.5, me.z), d = p.clone().sub(a), l = d.length(); if (l < .1) return; for (let i = 1; i <= 16; i++) { const t = i / 16; if (this.dolu(a.x + d.x * t, a.y + d.y * t, a.z + d.z * t)) { p.copy(a).addScaledVector(d, Math.max(Math.min(1, .55 / l), (i - 1.2) / 16)); return } } }
+  kamera(p) { if (!this.sn && this.o.me.z > 60) this.kisalt(p) }
   hiz(s) { return super.hiz(s) * (this.faz === 37 ? .24 : this.faz === 36 ? .34 : .46) }
   carpti(dx, dz, add, vur, yazi, neden) { if (this.o.me.tumble > 0 || this.t < this.kor) return false; this.kor = this.t + 1.8; this.o.tumble(dx, dz, add, yazi, vur, neden); return true }
 

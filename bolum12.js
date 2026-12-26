@@ -144,7 +144,7 @@ class Eskiya extends Isik {
     if (z > -47.4) { this.faz = 39; this.o.asama(39) }
   }
   a39(dt) {
-    const { me, hint } = this.o; if (!this.dr.ag) { this.takip(dt); if (me.z > AGZ - .9) { me.x = clamp(me.x, -1.6, 1.6); this.sahne('ag'); return } this.anlat(dt, 'Açıklıktan geç'); return }
+    const { me, hint } = this.o; if (!this.dr.ag) { this.takip(dt); if (me.z > AGZ - .9) { me.x = clamp(me.x, -1.6, 1.6); this.sahne('ag', { x0: me.x, z0: me.z }); return } this.anlat(dt, 'Açıklıktan geç'); return }
     /* Boz Kurt izi sürer: ilerler, oyuncuyu bekler */ const K = this.bz; this.izSur(dt); const z = me.z; if (z < -27) this.anlat(dt, 'Boz Kurt eşkıyaların izini sürüyor, peşinden git'); else if (z < -15.6) { this.soyle('dr', 'Boz Kurt gibi taştan taşa zıpla', 3.4); this.anlat(dt, 'Taştan taşa zıplayarak dereyi geç') } else if (z < -5.6) { this.soyle('ky', this.o.touch ? 'Kayaya tırman: Zıpla' : 'Kayaya tırman: Boşluk', 3); this.anlat(dt, 'Kayanın tepesine tırman') }
     if (z > -5.4 && me.y > 9.4 && !me.fly && !this.cik9) { this.faz = 40; this.o.asama(40); this.sahne('tepe') }
   }
@@ -225,7 +225,7 @@ class Eskiya extends Isik {
   }
   kfIc(p) { return Math.hypot(p.x - KFS.x, p.z - KFS.z) < .95 }
   s_ag(dt, S, t, { bir, soz, bit }) {
-    const { me, W, env, sars, puff, hint } = this.o, K = this.bz, H = K.h, y0 = W.h(0, AGZ), E = this.ku, [P, Q] = this.ts, d = this.dr; bir('a', .02, () => { S.x0 = me.x; S.z0 = me.z; this.agY = y0; this.sl = { a: 0, v: 0, k: 0, n: 0, t: 0 }; snd.play('d_sav1', 1, .7); snd.play('o_makara', 1, 1.3); sars(.3) });
+    const { me, W, env, sars, puff, hint } = this.o, K = this.bz, H = K.h, y0 = W.h(0, AGZ), E = this.ku, [P, Q] = this.ts, d = this.dr; bir('a', .02, () => { this.agY = y0; this.sl = { a: 0, v: 0, k: 0, n: 0, t: 0 }; snd.play('d_sav1', 1, .7); snd.play('o_makara', 1, 1.3); sars(.3) });
     /* ağ kapanır, yukarı çeker */ this.agU = us(0, .55, t); this.agY = y0 + 1.55 * us(.35, 1.15, t) + .12 * Math.sin(t * 5) * Math.exp(-t * .8) * us(1, 1.2, t); if (t < .35) { me.y = y0; me.x = mix(S.x0, 0, us(0, .35, t)); me.z = mix(S.z0, AGZ, us(0, .35, t)) } else this.agYer(); me.crouch = .8 * us(.15, .6, t); this.o.yurudu(dt, 0); if (t < 9.6) me.yaw += wrap(.35 * Math.sin(t * .9) - me.yaw) * son(3, dt); bir('b', .5, () => { puff(V(0, y0, AGZ), 34, 2.4, 0x7a5a34, 6, 1); snd.play('o_gicirti', 1, .8) });
     /* Boz Kurt: hırlar, meşaleyle kovalanır */ bir('k', .1, () => { this.koy(K, 2.4, AGZ - 1.4); K.yaw = 0; this.yv.forEach((q, i) => { this.koy(q, i ? -2.6 : -1.9, AGZ - (i ? 1.6 : 2.4)); q.yaw = .2; q.h.oyna('sin', .2) }); [E, P, Q].forEach(a => a.goster(true)); E.pos.set(1.6, 0, -30.5); E.yaw = PI; P.pos.set(-2.4, 0, -28.6); P.yaw = PI; Q.pos.set(-2.4, 0, -31.3); Q.yaw = PI; this.kf1.visible = true }); bir('h1', .9, () => this.ses('k_hav0', K, 1.2)); bir('h2', 2.4, () => this.ses('k_hir0', K, 1.2));
     if (t < 4.9) { K.v = 0; H.oyna('sin', .3); this.bakK(K, dt, E.pos, 6) } else { this.gitK(K, dt, 9.5, -56, 6.6, .4); if (K.z < -53) H.goster(false) } bir('h3', 4.8, () => this.ses('k_aci', K, .5, .9));
@@ -240,7 +240,7 @@ class Eskiya extends Isik {
   herKare() { }
 
   /* ---------- kamera, el ---------- */
-  kamera(p) { if (this.sn) return; const { me } = this.o; if (me.z < 6) return; const a = V(me.x, me.y + 1.5, me.z), d = p.clone().sub(a), l = d.length(); if (l < .1) return; for (let i = 1; i <= 16; i++) { const t = i / 16; if (this.dolu(a.x + d.x * t, a.y + d.y * t, a.z + d.z * t)) { p.copy(a).addScaledVector(d, Math.max(Math.min(1, .55 / l), (i - 1.2) / 16)); return } } }
+  kamera(p) { if (!this.sn && this.o.me.z > 6) this.kisalt(p, mix(1.5, .95, this.o.me.crouch)) }
   kam(a, b, dik, mode) {
     const { me } = this.o, S = this.sn, K = this.bz, f = dik ? 1.32 : 1; if (S && mode === 'sahne9') {
       const t = S.t, kes = n => { if (S.cek !== n) { S.cek = n; this.o.snap() } }, y0 = this.o.W.h(0, AGZ);

@@ -118,7 +118,7 @@ class KirikKopru extends Sahne4 {
     if (Math.abs(x - INIS.x) < 1.15 && z > -57.95 && z < -56.2 && y > 19.9) return 20.62; if (x < -5.5 && x > -36.5 && z < -18 && z > -58) { const i = this.ckBul(x, z, y); if (i >= 0) return this.ck[i].y }
     if (Math.abs(x) < KP.en && z > KP.z0 && z < KP.z1 && (z < KP.a - .1 || z > KP.b + .1) && y > 17) return ust6(z); if (Math.hypot(x - EV.x, z - EV.z) < 7.5) { const q = this.evde(x, z), s = this.sun; if (q.x > s.x0 && q.x < s.x1 && q.z > s.z0 && q.z < s.z1) return EV.y; if (Math.abs(q.x - this.kx) < .72 && q.z >= s.z1 && q.z < s.z1 + .8) return EV.y - (q.z < s.z1 + .38 ? .13 : .34) } return null
   }
-  carp(me) { super.carp(me); this.T.carp(me); me.x = clamp(me.x, -68, 40); me.z = clamp(me.z, -88, 80.6 - .06 * me.x * me.x * .2); if (!me.fly && me.y < 12 && Math.abs(me.z - ir(me.x)) < 17) me.x = Math.min(me.x, -15);
+  carp(me) { super.carp(me); this.T.carp(me); me.x = clamp(me.x, -68, 40); me.z = clamp(me.z, -88, 80.6 - .06 * me.x * me.x * .2); if (me.y < 12 && Math.abs(me.z - ir(me.x)) < 17 && me.x > -15) /* derenin aşağısı kapalı: sınırda durur, zıplayıp geçen geri ışınlanmaz */ me.x = Math.max(-15, Math.min(me.x, (this.xO ?? me.x) - (me.fly ? 0 : .1))); this.xO = me.x;
     /* dik yamacın içine girilmez */ const s = me.z < -50 ? 1 : -1; if (me.x < -2.6 && me.x > -42 && (s > 0 ? me.z > -60 : me.z < -17.5 && me.z > -27)) for (let i = 0; i < 14 && this.o.W.h(me.x, me.z) > me.y + .38; i++) me.z += s * .11 }
   dolu(x, y, z) { return this.T.dolu(x, y, z) }
   hiz(s) { return super.hiz(s) * .5 }

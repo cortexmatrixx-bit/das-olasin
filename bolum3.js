@@ -58,8 +58,12 @@ export class Sahne {
   izle(dt, l, sure = 24) { if (l < this.en - 1.2) { this.en = l; this.kayip = Math.max(0, this.kayip - dt * 6); if (this.kayip < sure * .6) this.kayip = 0 } else this.kayip = Math.min(sure + 8, this.kayip + dt); return this.kayip > sure }
   /* kamera duvarın içine ve ardına geçmez: baştan kameraya doğru yürür, dolu yere gelmeden durur. ozel: çekimi sahnenin kendisi kurdu */
   kamera(p, at, ozel) {
-    if (!this.dolu || this.sn || ozel) return; const { me } = this.o, a = V(me.x, me.y + mix(1.5, .85, me.crouch), me.z), d = p.clone().sub(a), l = d.length(), var_ = t => this.dolu(a.x + d.x * t, a.y + d.y * t, a.z + d.z * t); if (l < .1 || var_(0)) return; const n = Math.max(12, Math.ceil(l / .16)); let i = 1; while (i <= n && !var_(i / n)) i++; if (i > n) return;
-    let u = (i - 1) / n, v = i / n; for (let k = 0; k < 5; k++) { const m = (u + v) / 2; if (var_(m)) v = m; else u = m } const s = Math.max(.3, u * l - .1); p.copy(a).addScaledVector(d, s / l); if (s < 1.1) { const y = p.y + (1.1 - s) * .75; if (!this.dolu(p.x, y, p.z)) p.y = y }
+    if (this.dolu && !this.sn && !ozel) this.kisalt(p, mix(1.5, .85, this.o.me.crouch))
+  }
+  /* p'yi baştan (bas: yerden yükseklik) duvara gelmeden önceki noktaya çeker. Yer çok darsa kamera duvarı delmez, başın üstüne çıkar. dolu: sahneninkinden başka bir sınama */
+  kisalt(p, bas = 1.5, dolu = (x, y, z) => this.dolu(x, y, z)) {
+    const { me } = this.o, a = V(me.x, me.y + bas, me.z), d = p.clone().sub(a), l = d.length(), var_ = t => dolu(a.x + d.x * t, a.y + d.y * t, a.z + d.z * t); if (l < .1 || var_(0)) return; const n = Math.max(12, Math.ceil(l / .16)); let i = 1; while (i <= n && !var_(i / n)) i++; if (i > n) return;
+    let u = (i - 1) / n, v = i / n; for (let k = 0; k < 5; k++) { const m = (u + v) / 2; if (var_(m)) v = m; else u = m } const s = Math.max(.12, u * l - .1); p.copy(a).addScaledVector(d, s / l); for (let y = (1.2 - s) * .95; y > .04; y -= .12) if (!dolu(p.x, p.y + y + .1, p.z) && !dolu(p.x, p.y + y * .5, p.z)) { p.y += y; break }
   }
   isik() { return this.L } ciz() { } kam() { return 0 } kamDuzelt() { return 0 } sahneAdim() { } hud() { return null }
   hiz(still) { return A9.kolay * A9.tas * (still > .5 ? A9.dur : 1) }
@@ -113,7 +117,7 @@ export class Yolcu {
   gizle() { this.geyik.goster(false); this.yavru.goster(false); this.ayi.goster(false); this.yasli.goster(false); this.gf.g.visible = false }
   /* k. sahneyi kurar, öncekini bellekten atar */
   kur(k) {
-    if (k !== this.k0) this.mY = null; this.sakli = 0; this.ag.yk = 0;
+    this.gc9 = null;    if (k !== this.k0) this.mY = null; this.sakli = 0; this.ag.yk = 0;
     this.hazirla(); this.s?.kapat(); this.gizle(); const { W, me } = this.o; W.base(true, { kat: [] }); W.pur = .10; W.st = []; W.ev = { x: 0, z: -400, cx: 0, cz: -400, nx: 0, nz: 1, yaw: 0 }; W.engel = []; W.peak = { x: 0, z: -400, h: 0 }; W.box = [0, 0, N - 1, N - 1]; me.crouch = 0; this.UO.uMg.value = 0; this.UO.uIs.value = .3; this.UO.uYk.value = 1; this.UO.uKy.value = 999; this.eg.kur(null); this.ag.uz = 40; this.fk = 0; this.gaz = 1; this.tut = 0;
     this.k = this.k0 = k; const s = this.s = new SINIF[k](this); s.kur(); W.oturt(); s.sonra?.(); this.ag.kur(s.agac); this.ag.goster(s.agac.length > 0); this.eg.goster(!!this.eg.yog); me.y = Math.max(W.h(me.x, me.z), s.zemin(me.x, me.z, s.ilkY ?? 99) ?? -99); W.dirty = true; return s
   }
@@ -124,10 +128,18 @@ export class Yolcu {
   zemin(x, z, y) { return this.s ? this.s.zemin(x, z, y) : null }
   carp(me) { this.s.carp(me) }
   ses() { return this.s.ses2 }
-  adim(dt, E, bos, still) { const s = this.s; s.t += dt; s.elde = 0; s.adim(dt, E, bos, still) }
+  adim(dt, E, bos, still) { const s = this.s; s.t += dt; s.elde = 0; s.adim(dt, E, bos, still); const q = this.gc9; if (!q) return; const { me } = this.o; q.t += dt; const u = Math.min(1, q.t / q.sure); me.x = mix(q.a[0], q.b[0], u); me.z = mix(q.a[2], q.b[2], u); me.y = mix(q.a[1], q.b[1], Math.min(1, u * 1.6)) + .22 * Math.sin(Math.PI * u); me.vx = me.vz = me.vy = 0; me.fly = false; if (u >= 1 || this.s !== s) this.gc9 = null }
+  /* oyuncu tutunduğu yerden sağlam yere ışınlanmaz, kısa bir adımla geçer */
+  gecis(x, y, z, sure = .42) { const { me } = this.o; this.gc9 = { a: [me.x, me.y, me.z], b: [x, y, z], t: 0, sure } }
   tutAdim(dt, ix, iy, zip, E) { const s = this.s; s.t += dt; s.elde = 0; s.tutAdim(dt, ix, iy, zip, E) }
   /* bölüm içi kısa sahneler (mode 'sahne9') */
   sahneAdim(dt) { this.s.t += dt; this.s.sahneAdim(dt) }
+  /* ormanda kameranın dibinde duran gövde ekranı kapatınca kamera yarım saniye sonra gövdenin önüne süzülür; önünden geçip giderken kıpırdamaz */
+  agacKam(p, is, dt) {
+    const { me } = this.o, dx = is.x - me.x, dz = is.z - me.z, l = Math.hypot(dx, dz); let f = 9; if (l > 1 && !this.s.tutar) for (const a of this.ag.l || []) { if (a.gizli || a.yatik || a.tip > 1) continue; const x = a.x - me.x, z = a.z - me.z, t = (x * dx + z * dz) / l, r = a.r + .16; if (t < .8 || t > l + r) continue; const q = Math.abs(x * dz - z * dx) / l; if (q < r) f = Math.min(f, t - Math.sqrt(r * r - q * q) - .12) } if (f < 1.6) f = 9;
+    this.agT = f < l ? Math.min(.6, (this.agT || 0) + dt) : Math.max(0, (this.agT || 0) - dt * 2); const ac = this.agT > .4 && f < l; if (ac && this.agD === undefined) this.agD = l; if (this.agD === undefined) return;
+    this.agD += ((ac ? f : l + .3) - this.agD) * (1 - Math.exp(-dt * 6)); if (!ac && this.agD > l) { this.agD = undefined; return } const x = p.x - me.x, z = p.z - me.z, d = Math.hypot(x, z); if (d > this.agD) { p.x = me.x + x / d * this.agD; p.z = me.z + z / d * this.agD }
+  }
   kam(a, b, dik, mode) { return this.s ? this.s.kam(a, b, dik, mode) : 0 }
   /* bitince sıradaki sahneye geçer */
   sonraki() { if (this.s.bitti) return; this.s.bitti = true; this.o.gec(this.k + 1) }
@@ -249,7 +261,7 @@ class Kopru extends Sahne {
     /* tırmanma: ti gerçek sayı, basamak basamak */ if (this.at) { this.at.t += dt / .42; const u = Math.min(1, this.at.t); this.ti = mix(this.at.a, this.at.b, u); this.zp = Math.sin(Math.PI * u) * .22; if (u >= 1) { this.at = null; this.zp = 0; snd.play('adim_tah' + (rnd(4) | 0), .9) } }
     else { const o = this.ti, a = Math.round(o); if (zip) { let b = a + 1; while (b < KP.n && (!this.p[b].var || this.p[b].dus)) b++; b = Math.max(b, a + 2); while (b < KP.n && (!this.p[b].var || this.p[b].dus)) b++; if (b - a <= 5) { this.at = { a: o, b, t: 0 }; snd.play('adim_tah0', .7, 1.2) } } else if (Math.abs(iy) > .2) { const v = Math.sign(iy) * 2.1 * (1 - .35 * this.o.stone()) * dt, s = this.ti + v, h = iy > 0 ? Math.ceil(s) : Math.floor(s), q = this.p[h]; if (h < KP.KOP + 1) { /* altı boş */ } else if (h >= KP.n || (q.var && !q.dus)) { this.ti = s; if (Math.round(o) !== Math.round(s)) snd.play('adim_tah' + (rnd(4) | 0), .7, rnd(.9, 1.1)) } else if (iy > 0) { if (!this.uyT || this.t > this.uyT) { this.uyT = this.t + 2.5; hint(touch ? 'Basamak yok, Zıpla' : 'Basamak yok, Space ile zıpla', 1.6) } } }
       const q = this.p[Math.min(KP.n - 1, Math.round(this.ti))]; if (q.c === 'c' && q.var && !q.dus) { if (!q.t) snd.play('o_catla', .9, rnd(.9, 1.1)); q.t += dt / mix(1.0, .45, this.o.stone()); if (q.t >= 1) { this.dusur(q); /* elleri boşalır, alt basamağa kayar */ this.ti = Math.max(KP.KOP + 1.2, this.ti - 3); while (this.ti > KP.KOP + 2 && !this.p[Math.floor(this.ti)].var) this.ti -= 1; this.o.tasla(.03); this.o.sars(.25); hint('Tahta kırıldı! Koyu basamakta oyalanma', 2) } } }
-    this.asil(this.ti); if (this.ti >= KP.n - .6 && !this.at) { this.tutar = false; this.faz = 'karsi'; Object.assign(me, { x: 0, z: KP.z1 + .7, y: KP.y }); this.kopuk = 1; this.son = this.t; for (const t of this.p) if (t.i >= KP.KOP && t.var) { t.dus = .001 + rnd(.4); t.vy = rnd(-2, 0) } snd.play('o_kir', 1.1, .8); snd.play('o_agacdus', .8, .9, .6); snd.play('gok_deep_roll_a', 1, .9, 1.6); hint('Karşıdasın! Köprü yıkıldı, dönüş yolu kapandı', 3.6); this.o.bak(0) }
+    this.asil(this.ti); if (this.ti >= KP.n - .6 && !this.at) { this.tutar = false; this.faz = 'karsi'; this.B.gecis(0, KP.y, KP.z1 + .7); this.kopuk = 1; this.son = this.t; for (const t of this.p) if (t.i >= KP.KOP && t.var) { t.dus = .001 + rnd(.4); t.vy = rnd(-2, 0) } snd.play('o_kir', 1.1, .8); snd.play('o_agacdus', .8, .9, .6); snd.play('gok_deep_roll_a', 1, .9, 1.6); hint('Karşıdasın! Köprü yıkıldı, dönüş yolu kapandı', 3.6); this.o.bak(0) }
   }
   asil(i) { const { me } = this.o, a = Math.floor(i), f = i - a; this.yer(Math.min(KP.n - 1, a), SV); const z = SV.z, y = SV.y; this.yer(Math.min(KP.n - 1, a + 1), SV); const h = us(0, 1, this.hang), y0 = mix(y, SV.y, f), z0 = mix(z, SV.z, f); me.y = mix(y0 + .03, y0 - .92, h); me.x = this.sal * .15; me.z = mix(z0, z0 - .42 - (this.zp || 0), h); this.basY = y0 }
   /* asılıyken eller ve ayaklar basamaklarda */

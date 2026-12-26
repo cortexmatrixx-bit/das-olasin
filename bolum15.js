@@ -130,7 +130,7 @@ class Gol extends Karli {
   }
 
   /* ---------- oyun ---------- */
-  sinir(me) { const z = me.z; me.z = clamp(z, -91, 80); if (z < KN) me.x = clamp(me.x, z < KY0 ? -10 : -14.5, z < KY0 ? 10 : 14.5); else if (z > UZ && z < 57) me.x = clamp(me.x, -7, 7); else if (z >= 57) me.x = clamp(me.x, -10, 8); if (this.faz === 52) me.z = Math.max(me.z, UZ + .3); if (this.faz === 53) { me.z = Math.max(me.z, DEL[1] + .7); if (!this.sicak && me.z > 65) { me.z = 65; this.uyar('Böyle donarsın! Önce ateşi yakıp ısın') } } }
+  sinir(me) { const z = me.z; me.z = clamp(z, -91, 80); if (z < KN) me.x = clamp(me.x, z < KY0 ? -10 : -14.5, z < KY0 ? 10 : 14.5); else if (z > UZ) { /* kıyıya doğru genişler, sınırda yana atmaz */ const u = clamp((z - 55) / 5); me.x = clamp(me.x, -7 - 3 * u, 7 + u) } if (this.faz === 52) me.z = Math.max(me.z, UZ + .3); if (this.faz === 53) { me.z = Math.max(me.z, DEL[1] + .7); if (!this.sicak && me.z > 65) { me.z = 65; this.uyar('Böyle donarsın! Önce ateşi yakıp ısın') } } }
   uyar(s) { if (this.t > (this.dT || 0)) { this.dT = this.t + 3; this.o.hint(s, 2.6) } }
   hiz(s) { return Basamakli.prototype.hiz.call(this, s) * .22 }
   catlak(x, z, b, o = 1) { const e = this.ct[this.cn = (this.cn + 1) % this.ct.length]; e.position.set(x, GOL + .014, z); e.rotation.y = rnd(6.28); e.scale.setScalar(b); e.material.opacity = o; e.visible = true; e.on = o; return e }

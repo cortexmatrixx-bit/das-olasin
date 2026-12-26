@@ -35,7 +35,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | `bolum.js` | bölüm listesi, kilitler, `DENEME` |
 | `hikaye.js`, `filmler.js`, `tanit.js` | film oynatıcı ve açılış; bölüm filmleri; seviye tanıtımı |
 | `seviye.js`, `seviye2-5.js`, `kademe.js` | "Görevler" haritası; eski seviyeler; ilk bölümün üç kademesi |
-| `bolum2.js` ... `bolum15.js` | bölümler (3'ün son üç sahnesi `bolum3b.js`). `bolum3.js`: `Sahne.kamera` duvar arkasını göstermeyen ortak kamera (sahnenin `dolu`su varsa çalışır), `ormanPerde` çıkıştaki sisli orman. 7'nin vadisi (`yer7`, `dereKur`) 8'in başında da kurulur |
+| `bolum2.js` ... `bolum15.js` | bölümler (3'ün son üç sahnesi `bolum3b.js`). `bolum3.js`: `Sahne.kamera` duvar arkasını göstermeyen ortak kamera (sahnenin `dolu`su varsa çalışır; kendi kamerasını yazan sahne `this.kisalt(p)` çağırır), `Yolcu.gecis` ışınlamadan yumuşak yer değiştirme, `ormanPerde` çıkıştaki sisli orman. 7'nin vadisi (`yer7`, `dereKur`) 8'in başında da kurulur |
 | `orman.js`, `yapi9.js` | 3. bölümden beri ortak orman, zemin, gök, yaşlı yolcu; su, basamak, kenara tutunma, `aksiyon()` müziği |
 | `ana.js`, `kadin.js`, `eskiya.js`, `cadi.js` | ana; kadınlar; eşkıya, atlı ve kervancı (`Adam`); cadı |
 | `hayvan.js`, `at.js`, `kus.js` | geyik, ayı, kurt (`deri`/`nokta`/`yuzey`: gövdedeki noktanın yeri; `uBo`/`uBa`/`uGk`: boyun, baş ve çene, göz kısma; kurt koşumu `Kosum` bolum14.js'te); at; güvercin |
@@ -80,6 +80,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 `D=/mnt/project-files/dag-biziz` (depoda değil: `D/avci` testler, `D/kaynak-model/v2` model ve ses betikleri, `D/oyun` ayna).
 - Yayın: `bash $D/avci/ver.sh "mesaj"`. İki sohbet aynı anda çalışıyorsa `ver8.sh` (önce `pull --rebase`). İçindeki oturum satırını kendininkiyle değiştir.
 - Sözdizimi: dosyayı `.mjs` adıyla kopyalayıp `node --check`.
+- Hata taraması: `SURE=200 bash $D/avci/tara/tara.sh "<bölümler>" "<tohumlar>" 4` botu dürterek oynatır; sıçrama, sıkışma, geri dönüş döngüsü, kamera ve hata yazar (`/tmp/t`). Yeni bölüme `bNbot.cjs` ve `tara.sh` içine sahne numaraları gerekir.
 - Bölüm denemesi: `export OYUN=/home/user/das-olasin; node $D/avci/bNbot.cjs <w|m> <sahne>` (`OYUN` verilmezse eski ayna denenir). Telefon yükü: `ucgN.cjs`.
 - `CLAUDE.md` ve `.vercelignore` siteye, aynaya, zip'e ve uygulamaya girmez (`esit.py`, `zipla.py`, `hazirla.py` atlar).
 
@@ -87,6 +88,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 - Kayıt biçimi ve `das-olasin-v3` anahtarı: değişirse oyuncuların ilerlemesi gider. `dunya.js` kayıt biçimi değişirse `yaris/` ve `kademe/` dağları yeniden üretilir.
 - Android betiğinin aradığı satırlar aynen kalsın: `bolum.js` `export const DENEME = 1;`, `oyun.js` `function reset() { `, `petr > 3.2` satırı, `finish` içindeki `if (sev === 7)`, `oda.js` sunucu adresi.
 - `DENEME = 1` geçicidir, bütün bölümleri açar. Kullanıcı isteyince ve mağazadan önce 0 olur.
+- `carp` içinde oyuncuyu bir karede uzağa koyma (ışınlanma görünür), geri dönüş yerini kenara koyma.
 - `Basamakli` alt sınıfında `kenar`, `tutKenar`, `tutun` adlı yöntem açma.
 - Oyuna dış adres ekleme. Lisanslar bölümündeki isimleri silme (MIT, CC BY).
 - Kullanıcının diğer Supabase projesi başka uygulamanındır.
