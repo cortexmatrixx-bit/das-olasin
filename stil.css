@@ -140,7 +140,7 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 @media(max-height:480px){#sihir{top:46%;width:min(520px,52vw,calc((100vh - 120px)*1.6))}}
 
 /* 7. bölüm: toplanan malzemeler, kanat gücü, denge */
-#kon9.zihin{font-style:italic;color:#dfe9ff}
+#kon9.anas{color:#ffe6d6}#kon9.cadi{color:#cfe6dc;letter-spacing:.02em;text-shadow:0 0 3px #000,0 1px 4px #000,0 0 18px #0b2a26}#kon9.zihin{font-style:italic;color:#dfe9ff}
 #uc7{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));translate:-50% 0;display:grid;gap:8px;justify-items:center;font-weight:700}#uc7[hidden],#uc7 [hidden]{display:none!important}
 #uc7 .mz{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#uc7 .mz span{padding:5px 11px;border-radius:99px;background:#0a1118a6;font-size:15px;white-space:nowrap}#uc7 .mz b{font-weight:600}#uc7 .mz i{font-style:normal;color:var(--altin)}#uc7 .mz .tam{background:#33512acc}#uc7 .mz .tam i{color:#c9f0a4}#uc7 .mz .eksik{background:#8f2f14e6}#uc7 .mz .eksik i{color:#fff}
 #uc7 .gc{display:grid;justify-items:center;gap:4px;font-size:14px}#uc7 .gc>span{position:relative;display:block;width:190px;height:9px;border-radius:9px;background:#0a1118b3;overflow:hidden}#uc7 .gc>span i{position:absolute;inset:0;border-radius:9px;background:#e9dcb4;transform-origin:0 50%}#uc7 .gc.az>span i{background:var(--kor)}#uc7 .denge>span::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#ffffff80}#uc7 .denge>span i{background:none!important}#uc7 .denge>span i::after{content:"";position:absolute;left:50%;top:0;width:18px;height:9px;margin-left:-9px;border-radius:9px;background:#e9dcb4}#uc7 .denge.az>span i::after{background:var(--kor)}
