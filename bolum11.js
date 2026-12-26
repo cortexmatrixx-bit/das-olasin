@@ -68,7 +68,7 @@ export class Isik extends Basamakli {
     const c = k === 34 ? [0, -90, 0] : k === 35 ? [0, -14.4, 0] : k === 36 ? m.s ? [0, 48, 0] : [0, 26.8, 0] : [0, 63, 0]; Object.assign(me, { x: c[0], z: c[1], yaw: c[2] }); this.guv = [...c.slice(0, 2), undefined, 0]; this.ilkY = W.h(c[0], c[1]) + .4;
     if (k > 36) { this.koy(K, 1.6, 61.4); this.koy(this.yv[0], -1.5, 61); this.koy(this.yv[1], -.4, 60.2) } else if (m.s) { this.koy(K, 1.7, 48.6) } else this.koy(K, .4, 53); this.B.mY = B.mY; this.isikGuncel(); env.haritaAc = null
   }
-  kapat() { this.pn?.remove(); for (const q of [this.bz, ...this.yv, ...this.sr3]) q.h.at(); super.kapat() }
+  kapat() { this.pn?.remove(); for (const q of [this.bz, ...this.yv || [], ...this.sr3 || []]) q?.h.at(); super.kapat() }
   basla() { const { env, hint } = this.o; if (this.faz === 34) this.sahne('isik'); else { if (!env.fener) env.kullan(0); if (this.faz === 36 && this.suru === 'gel') this.suruBasla(); else if (this.faz === 37) hint('Kasabaya gir, evlerin kapısını çal', 4) } }
   koy(K, x, z) { K.x = x; K.z = z; K.h.goster(true); K.h.pos.set(x, this.o.W.h(x, z), z) }
 

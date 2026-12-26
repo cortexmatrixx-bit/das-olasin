@@ -35,7 +35,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | `bolum.js` | bölüm listesi, kilitler, `DENEME` |
 | `hikaye.js`, `filmler.js`, `tanit.js` | film oynatıcı ve açılış; bölüm filmleri; seviye tanıtımı |
 | `seviye.js`, `seviye2-5.js`, `kademe.js` | "Görevler" haritası; eski seviyeler; ilk bölümün üç kademesi |
-| `bolum2.js` ... `bolum13.js` | bölümler (3'ün son üç sahnesi `bolum3b.js`) |
+| `bolum2.js` ... `bolum14.js` | bölümler (3'ün son üç sahnesi `bolum3b.js`) |
 | `orman.js`, `yapi9.js` | 3. bölümden beri ortak orman, zemin, gök, yaşlı yolcu; su, basamak, kenara tutunma, `aksiyon()` müziği |
 | `ana.js`, `kadin.js`, `eskiya.js`, `cadi.js` | ana; kadınlar; eşkıya, atlı ve kervancı (`Adam`); cadı |
 | `hayvan.js`, `at.js`, `kus.js` | geyik, ayı, kurt; at; güvercin |
@@ -63,12 +63,13 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | 11 | Uzaktaki Işık | 34-37 |
 | 12 | Eşkıya Ormanı | 38-41 |
 | 13 | Kaçış | 42-45 |
+| 14 | Karlı Geçit | 46-49 |
 
-1-13 yayında. 14 Karlı Geçit yapılıyor, sonra 15 Donmuş Göl (not: dag-oyunu-bolum12-15.md). Her bölümün notu: dag-oyunu-bolumN.md. 12 ve 13 gerçek telefonda denenmedi.
+1-14 yayında. Sıradaki 15 Donmuş Göl (not: dag-oyunu-bolum12-15.md): sahne 50'den, `bolum14.js` içindeki `ESIK14`'ten başlar; `gec9`'da `k > 49` 14'ü bitirir, `k === 50` yapılacak. Her bölümün notu: dag-oyunu-bolumN.md. 12, 13 ve 14 gerçek telefonda denenmedi.
 
 ## Yeni bölüm bağlama
 Önce not: dag-oyunu-yeni-bolum-rehberi.md ve dag-oyunu-gorsel-kurallar.md.
-1. `bolumN.js`: önceki bölümün dışa verdiği bitiş yerinden başla (13 için `ESIK13`), sahneleri `sahneEkle` ile kaydet, `yukleN` ver.
+1. `bolumN.js`: önceki bölümün dışa verdiği bitiş yerinden başla (14 için `ESIK14`), sahneleri `sahneEkle` ile kaydet, `yukleN` ver.
 2. `oyun.js`: import, `ILK9`, `bol9`, `basla9`, `sahne9` içindeki taş sıfırlama listesi, `gec9`, `bolumNBit`.
 3. `bolum.js`: `BOLUM` satırı ve `BOL` sahne adları. `bolum3.js`: `GOREV` başlıkları. `hikaye/`: kız ve oğlan kapağı.
 4. Sesin adı `ses.js` listesinde yoksa yüklenmez.
