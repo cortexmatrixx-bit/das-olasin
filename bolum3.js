@@ -175,7 +175,7 @@ export class Yolcu {
     /* yandan yaklaşan duvarı önceden sezer, öne atlamadan yavaşça sokulur; duvarı ise hiç geçmez */
     const on = Math.min(a, acik(y + .22, e, L) + .9, acik(y - .22, e, L) + .9); if (es || D.l > L + .5) D.l = Math.min(L, a); D.l += (on - D.l) * (1 - Math.exp(-dt * (on < D.l ? 9 : 3.2))); const l = Math.min(D.l, a, L); D.l = Math.min(D.l, a);
     if (l > L - .02 && !D.y && !D.e) { D.f += -D.f * h; return D.f } const c = Math.cos(e); p.set(ax + Math.sin(y) * c * l, ay + Math.sin(e) * l, az + Math.cos(y) * c * l);
-    /* yaklaştıkça ve döndükçe oyuncunun gövdesine bakar, görüş açısı açılır */ const k = Math.max(us(2.9, 1.5, l), us(.05, .6, Math.abs(D.y) + Math.abs(D.e))); at.lerp(KB.set(me.x, me.y + q.bas * mix(.68, .6, k), me.z), k); D.f += (15 * us(2.6, 1.3, l) - D.f) * h; return D.f
+    /* yaklaştıkça ve döndükçe oyuncunun gövdesine bakar, görüş açısı açılır */ const k = Math.max(us(2.9, 1.5, l), us(.05, .6, Math.abs(D.y) + Math.abs(D.e))); at.lerp(KB.set(me.x, me.y + (q.L ? q.bas - .15 : q.bas * mix(.68, .6, k)), me.z), k); D.f += (15 * us(2.6, 1.3, l) - D.f) * h; return D.f
   }
   kam(a, b, dik, mode) { return this.s ? this.s.kam(a, b, dik, mode) : 0 }
   /* bitince sıradaki sahneye geçer */
