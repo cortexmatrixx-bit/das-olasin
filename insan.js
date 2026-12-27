@@ -6,6 +6,7 @@ const PAR = [-1, 0, 1, 2, 3, 4, 3, 6, 7, 8, 3, 10, 11, 12, 0, 14, 15, 16, 0, 18,
 export const REST = {}, FP = {}, OP = {}; let KL = {};
 const coz = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++)u[i] = s.charCodeAt(i); return new Int16Array(u.buffer) };
 /* kayıttan bir an: t 0..1 */
+export const klipEkle = (ad, k) => { KL[ad] ||= { ...k, q: coz(k.q), p: coz(k.p) } };
 export function klip(ad, t, out) { const k = KL[ad], n = k.n, f = k.loop ? ((t % 1) + 1) % 1 * n : cl(t) * (n - 1), i = Math.min(n - 1, f | 0), j = k.loop ? (i + 1) % n : Math.min(n - 1, i + 1), a = f - i; for (let b = 0; b < 22; b++) { const x = (i * 22 + b) * 4, y = (j * 22 + b) * 4, s = k.q[x] * k.q[y] + k.q[x + 1] * k.q[y + 1] + k.q[x + 2] * k.q[y + 2] + k.q[x + 3] * k.q[y + 3] < 0 ? -1 : 1; for (let c = 0; c < 4; c++)out[b * 4 + c] = (k.q[x + c] * (1 - a) + k.q[y + c] * s * a) / 32000 } for (let c = 0; c < 3; c++)out[88 + c] = (k.p[i * 3 + c] * (1 - a) + k.p[j * 3 + c] * a) / 10000; return out }
 /* iki pozu karıştır (dörtlükler kısa yoldan) */
 export function kar(a, b, t, out = a) { if (t <= 0) { if (out !== a) out.set(a); return out } for (let i = 0; i < 88; i += 4) { const s = a[i] * b[i] + a[i + 1] * b[i + 1] + a[i + 2] * b[i + 2] + a[i + 3] * b[i + 3] < 0 ? -1 : 1; let l = 0; for (let c = 0; c < 4; c++) { const v = a[i + c] * (1 - t) + b[i + c] * s * t; out[i + c] = v; l += v * v } l = 1 / Math.sqrt(l || 1); for (let c = 0; c < 4; c++)out[i + c] *= l } for (let i = 88; i < 91; i++)out[i] = a[i] * (1 - t) + b[i] * t; return out }
