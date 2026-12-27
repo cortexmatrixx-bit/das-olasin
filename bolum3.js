@@ -120,7 +120,7 @@ export class Yolcu {
   /* k. sahneyi kurar, öncekini bellekten atar */
   kur(k) {
     this.gc9 = null;    if (k !== this.k0) this.mY = null; this.sakli = 0; this.ag.yk = 0;
-    this.hazirla(); this.s?.kapat(); this.gizle(); const { W, me } = this.o; W.base(true, { kat: [] }); W.pur = .10; W.st = []; W.ev = { x: 0, z: -400, cx: 0, cz: -400, nx: 0, nz: 1, yaw: 0 }; W.engel = []; W.peak = { x: 0, z: -400, h: 0 }; W.box = [0, 0, N - 1, N - 1]; me.crouch = 0; this.UO.uMg.value = 0; this.UO.uIs.value = .3; this.UO.uYk.value = 1; this.UO.uKy.value = 999; this.eg.kur(null); this.ag.uz = 40; this.fk = 0; this.gaz = 1; this.tut = 0;
+    this.hazirla(); this.s?.kapat(); this.o.env.kilit = 0; /* önceki sahne çantayı kilitli bırakmış olabilir */ this.gizle(); const { W, me } = this.o; W.base(true, { kat: [] }); W.pur = .10; W.st = []; W.ev = { x: 0, z: -400, cx: 0, cz: -400, nx: 0, nz: 1, yaw: 0 }; W.engel = []; W.peak = { x: 0, z: -400, h: 0 }; W.box = [0, 0, N - 1, N - 1]; me.crouch = 0; this.UO.uMg.value = 0; this.UO.uIs.value = .3; this.UO.uYk.value = 1; this.UO.uKy.value = 999; this.eg.kur(null); this.ag.uz = 40; this.fk = 0; this.gaz = 1; this.tut = 0;
     this.k = this.k0 = k; const s = this.s = new SINIF[k](this); s.kur(); W.oturt(); s.sonra?.(); this.ag.kur(s.agac); this.ag.goster(s.agac.length > 0); this.eg.goster(!!this.eg.yog); me.y = Math.max(W.h(me.x, me.z), s.zemin(me.x, me.z, s.ilkY ?? 99) ?? -99); W.dirty = true; return s
   }
   goster(v) { if (!this.kurulu) return; this.gok.visible = v; if (!v) { this.ag.goster(false); this.eg.goster(false); this.bo.e.visible = false; this.gizle() } }
