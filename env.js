@@ -1,7 +1,7 @@
 // Envanter: fener, kılıç, kolye. Üç küçük kutu (1 2 3 ya da dokunma), eldeki kılıç ve onun savruluşu, kılıç eldeyken sol ele geçen fener.
 // Kayıt cfg.env içinde durur: oyun kapansa da, sonraki bölümde de eşyalar oyuncuda kalır. Hiçbir eşya kendiliğinden kullanılmaz.
 import * as THREE from 'three';
-import { uzan, elCevir, tutus } from './insan.js';
+import { uzan, elCevir, tutus, parmakla } from './insan.js';
 import { HAFIF } from './telefon.js';
 import { haritaBos } from './sihir.js';
 import * as snd from './ses.js';
@@ -56,8 +56,8 @@ export class Envanter {
   /* kolları kılıca ve sol eldeki fenere göre koyar */
   poz(J, me, saat) {
     if (this.k < .02) return; const w = this.k * (me.mantle ? Math.max(0, 1 - me.mantle.u * 9) : 1); if (w < .02) return; const u = Math.min(1, this.s), v = Math.min(1, me.v / 4), sal = Math.sin(me.ph * 6.283) * .05 * v, g = this.s > 0 ? (this.s < .16 ? this.s / .16 : this.s > 1 ? 1 - (this.s - 1) / .25 : 1) : 0, h = V(...DUR[0]), d = V(...DUR[1]); h.y += J.P[3].y - 1.24 + sal + .008 * Math.sin(saat * 2); h.z += J.P[3].z; const h1 = ara(0, u), d1 = ara(1, u); h1.y += J.P[3].y - 1.24; h1.z += J.P[3].z; h.lerp(h1, g); d.normalize().lerp(d1.normalize(), g).normalize(); this.d = d;
-    uzan(J, 11, h, V(-.8, -.6, -.4), w, true); const n = V(1, 0, 0).addScaledVector(d, -d.x); if (n.lengthSq() < .06) n.set(0, 1, 0).addScaledVector(d, -d.y); n.normalize(); elCevir(J, 11, V().crossVectors(n, d), n, w);
-    if (this.fener) { uzan(J, 7, V(.34, J.P[3].y - .08 + sal, J.P[3].z + .36), V(.8, -.6, -.3), w, true); elCevir(J, 7, V(-.25, -.16, 1), V(-1, .12, -.25), w) }
+    uzan(J, 11, h, V(-.8, -.6, -.4), w, true); const n = V(1, 0, 0).addScaledVector(d, -d.x); if (n.lengthSq() < .06) n.set(0, 1, 0).addScaledVector(d, -d.y); n.normalize(); elCevir(J, 11, V().crossVectors(n, d), n, w); parmakla(J, 11, 1, w);
+    if (this.fener) { uzan(J, 7, V(.34, J.P[3].y - .08 + sal, J.P[3].z + .36), V(.8, -.6, -.3), w, true); elCevir(J, 7, V(-.25, -.16, 1), V(-1, .12, -.25), w); parmakla(J, 7, 1, w) }
   }
   /* ağzın ucu (dünya) */
   gorunur(J, root, gorunsun) {

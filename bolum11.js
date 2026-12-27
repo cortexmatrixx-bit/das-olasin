@@ -10,7 +10,7 @@ import { DOKU, izMat } from './bolum8.js';
 import { V, mix, rnd, wrap, R3, son, YA, PI, gecici, suM, tasUV, kirikTas, Basamakli } from './yapi9.js';
 import { Hayvan, hayvanYukle } from './hayvan.js';
 import { Kadin } from './kadin.js';
-import { uzan, elCevir, egil } from './insan.js';
+import { uzan, elCevir, egil, sik } from './insan.js';
 import * as snd from './ses.js';
 /* ---------- sözler: kullanıcının kendi kayıtları, ses/b11_*.mp3 (kaynak-model/v2/bolum11-ses/kes.py keser). [kim, yazı, kayıt yoksa saniye] ---------- */
 const SOZ = {
@@ -127,7 +127,7 @@ export class Isik extends Basamakli {
   kapKam(a, b, dik) { const p = this.kpP, y = this.kpn.rotation.y + 2.4, r = dik ? 3.1 : 2.3; a.set(p.x + Math.sin(y) * r, p.y + 1.1, p.z + Math.cos(y) * r); b.set(p.x + Math.sin(y - .95) * .3, p.y + .5, p.z + Math.cos(y - .95) * .3); return [dik ? 62 : 52, 5] }
   kilicKapan(J, el) {
     const u = this.sn?.ad === 'serbest' ? 1 : this.tt?.ad === 'kapan' ? this.tt.u : 0, w = this.kapW, p = this.yerel9(this.kpP); p.y += .045; /* tek diz yerde */ { for (let i = 0; i < 22; i++) if (i < 15 || i === 18) J.P[i].y -= .43 * w; uzan(J, 14, V(.17, .09, .26), V(.25, .5, 1), w); uzan(J, 18, V(-.15, .12, -.44), V(-.2, -.3, 1), w); egil(J, .20 * w, 0, -.6) } /* ne kadar açılırsa o kadar yana yatar, zorlanınca titrer */ const d = V(-.30 * us(.1, 1, u) - .05 * Math.sin(this.t * 5) * (1 - u), -.86, .46).normalize(), g = p.clone().addScaledVector(d, -.90), k = d.clone().negate(), s0 = V(1, 0, 0); s0.addScaledVector(k, -s0.dot(k)).normalize();
-    const eld = (a, yer, n) => { const f = a === 11 ? V().crossVectors(n, k) : V().crossVectors(k, n), h = yer.clone().addScaledVector(f, -.068).addScaledVector(n, -.055); uzan(J, a, h, V(a === 7 ? .9 : -.9, -.5, -.2), w, true); elCevir(J, a, f, n, w) }; eld(11, g, s0); eld(7, g.clone().addScaledVector(k, .088), s0.clone().negate()); if (w > .5) this.o.env.d = d
+    const eld = (a, yer, n) => { const f = a === 11 ? V().crossVectors(n, k) : V().crossVectors(k, n), h = yer.clone().addScaledVector(f, -.068).addScaledVector(n, -.055); uzan(J, a, h, V(a === 7 ? .9 : -.9, -.5, -.2), w, true); elCevir(J, a, f, n, w) }; eld(11, g, s0); eld(7, g.clone().addScaledVector(k, .088), s0.clone().negate()); sik(J, w); if (w > .5) this.o.env.d = d
   }
   /* kurdun ön sol patisi, dünyada */
   pati(K) { const h = K.h, [f] = h.kare(h.a, TEK[h.a.ad]), T = h.u.tH.value.image.data, o = (f * h.h.kemik + 12) * 12, p = h.h.pati, q = V(...[0, 1, 2].map(r => T[o + r * 4] * p[0] + T[o + r * 4 + 1] * p[1] + T[o + r * 4 + 2] * p[2] + T[o + r * 4 + 3])); return q.applyMatrix4(h.dun) }

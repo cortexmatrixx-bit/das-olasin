@@ -17,43 +17,88 @@ const t1 = V(), qa = Q(); function fk(J, from, to = 21) { const r = REST[J.who].
 function uc(J) { const r = REST[J.who]; J.ht = V(0, r.boy - r.j[5].y, .02).applyQuaternion(J.Q[5]).add(J.P[5]); J.neck = J.P[4]; J.chest = V(0, 1.3 - r.j[3].y, .1).applyQuaternion(J.Q[3]).add(J.P[3]); return J }
 export function yaz(J, f) { for (let b = 0; b < 22; b++) { const q = J.Q[b]; f[b * 4] = q.x; f[b * 4 + 1] = q.y; f[b * 4 + 2] = q.z; f[b * 4 + 3] = q.w } const r = REST[J.who].j[0]; f[88] = J.P[0].x - r.x; f[89] = J.P[0].y - r.y; f[90] = J.P[0].z - r.z; return f }
 export const on = (J, bs, q) => { for (const b of bs) J.Q[b].premultiply(q) };
+/* hedef kolun boyundan uzaksa omuz ona doğru gider (en çok 24 derece). Omuzun ilk duruşu J.om'da göğse göre saklanır: aynı karede yinelenen uzanma üst üste binmez */
+function omuz(J, a, hedef, w) {
+  const boy = J.P[a].distanceTo(J.P[a + 1]) + J.P[a + 1].distanceTo(J.P[a + 2]), K = J.P[a - 1], g = J.Q[3], om = J.om ||= {}, q0 = om[a] ||= g.clone().invert().multiply(J.Q[a - 1]), ilk = g.clone().multiply(q0), r = REST[J.who].j, kol = r[a].clone().sub(r[a - 1]).applyQuaternion(ilk), eksik = kol.clone().add(K).distanceTo(hedef) - boy * .985;
+  if (eksik <= 0 && !om['k' + a]) return; om['k' + a] = 1; const yon = hedef.clone().sub(K).normalize(), u = kol.clone().normalize(), aci = Math.min(u.angleTo(yon), .42, Math.max(0, eksik) / kol.length() * 1.15) * w; J.Q[a - 1].copy(ilk); if (aci > 1e-4) J.Q[a - 1].premultiply(Q().setFromAxisAngle(u.cross(yon).normalize(), aci));
+  const d = V(0, 0, 0).copy(r[a]).sub(r[a - 1]).applyQuaternion(J.Q[a - 1]).add(K).sub(J.P[a]); for (let b = a; b < a + 3; b++) J.P[b].add(d);
+}
 /* iki kemikli uzanma: a üst, a+1 alt, a+2 uç */
 const va = V(), vb = V(), vc = V(), vd = V(), ve = V();
 export function uzan(J, a, hedef, kutup, w = 1, ucDon = false) {
+  if (w > 0 && a < 14) omuz(J, a, hedef, w);
   if (w <= 0) return; const A = J.P[a], B = J.P[a + 1], C = J.P[a + 2], T = va.copy(C).lerp(hedef, w), l1 = A.distanceTo(B), l2 = B.distanceTo(C), d = vb.copy(T).sub(A), L = cl(d.length(), Math.abs(l1 - l2) + .02, l1 + l2 - .004); d.normalize();
   const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), dog = vc.copy(B).sub(A); dog.addScaledVector(d, -dog.dot(d)); const kt = vd.copy(kutup); kt.addScaledVector(d, -kt.dot(d)).normalize(); if (dog.lengthSq() < 1e-5) dog.copy(kt); dog.normalize().lerp(kt, w * .85).normalize();
   const nB = ve.copy(A).addScaledVector(d, x).addScaledVector(dog, h), q1 = Q().setFromUnitVectors(t1.copy(B).sub(A).normalize(), nB.clone().sub(A).normalize()); J.Q[a].premultiply(q1); const eC = C.clone().sub(B).applyQuaternion(q1).normalize(); J.Q[a + 1].premultiply(q1); const son = A.clone().addScaledVector(d, L), q2 = Q().setFromUnitVectors(eC, son.clone().sub(nB).normalize()); J.Q[a + 1].premultiply(q2); if (ucDon) { J.Q[a + 2].premultiply(q1).premultiply(q2); if (a > 13) J.Q[a + 3].premultiply(q1).premultiply(q2) } B.copy(nB); C.copy(son); if (a > 13) { const r = REST[J.who].j; J.P[a + 3].copy(r[a + 3]).sub(r[a + 2]).applyQuaternion(J.Q[a + 2]).add(C) }
 }
 /* el: d bilekten parmaklara, a avucun baktığı yön, k kapalı elin içinden geçen sapın yönü (başparmak tarafı) */
-const elE = {}; export function elEks(who, a) { return elE[who + a] ||= (() => { const r = REST[who].j, s = a === 7 ? 1 : -1, d = r[a + 2].clone().sub(r[a + 1]).normalize(), av = V(-s * .55, -.62, -.5); av.addScaledVector(d, -av.dot(d)).normalize(); return { d, a: av, k: d.clone().cross(av).multiplyScalar(-s) } })() }
+const elE = {}; export function elEks(who, a) { return elE[who + a] ||= (() => { const r = REST[who].j, s = a === 7 ? 1 : -1, d = r[a + 2].clone().sub(r[a + 1]).normalize(), av = V(-s * .80, -.60, .03); /* parmak dibi sırasından ölçüldü, bütün gövdelerde aynı */ av.addScaledVector(d, -av.dot(d)).normalize(); return { d, a: av, k: d.clone().cross(av).multiplyScalar(-s), y: .027 } })() }
 const taban = (d, a) => { const x = d.clone().normalize(), y = a.clone().addScaledVector(x, -a.dot(x)).normalize(); return new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)) };
 /* eli çevir: parmaklar yon'e, avuç avuc'a bakar. w: ne kadar */
-export function elCevir(J, a, yon, avuc, w = 1) { const e = elEks(J.who, a); J.Q[a + 2].slerp(Q().setFromRotationMatrix(taban(yon, avuc).multiply(taban(e.d, e.a).transpose())), w) }
-/* kapalı elin içindeki sapın yeri ve yönü, gövde eksenlerinde */
-export const TUT = { t: .068, h: .055 };
-export function tutus(J, a) { const e = elEks(J.who, a), q = J.Q[a + 2]; return { p: e.d.clone().multiplyScalar(TUT.t).addScaledVector(e.a, TUT.h).applyQuaternion(q).add(J.P[a + 2]), k: e.k.clone().applyQuaternion(q) } }
-/* yumruk: parmak uçları sapın üstünden dolanır, başparmak karşıdan kapanır. Her köşenin açık elden farkı */
-export function yumruk(P, bi, bw, tg, ix, who) {
-  const n = P.length / 4, F = new Float32Array(n * 3), r = REST[who].j;
-  for (const a of [7, 11]) {
-    const e = elEks(who, a), b = a + 2, T = new Float32Array(n), H = new Float32Array(n), L = new Float32Array(n), el = new Uint8Array(n), q = V(), bas = i => ss(.034, .055, L[i]) * (T[i] < .092 && T[i] > .03 ? 1 : 0);
-    for (let i = 0; i < n; i++) { let w = 0; for (let c = 0; c < 4; c++) if (bi[i * 4 + c] === b) w += bw[i * 4 + c]; if (w < 128 || tg[i * 4]) continue; q.set(P[i * 4] / 16000, P[i * 4 + 1] / 16000, P[i * 4 + 2] / 16000).sub(r[b]); el[i] = 1; T[i] = q.dot(e.d); H[i] = q.dot(e.a); L[i] = q.dot(e.k) }
-    /* parmakları ayır: birbirine bağlı köşe kümeleri */
-    const ust = new Map(), an = i => P[i * 4] + ',' + P[i * 4 + 1] + ',' + P[i * 4 + 2], bul = k => { while (ust.get(k) !== k) k = ust.get(k); return k }, uc = i => el[i] && H[i] > .05 && T[i] > .076 && bas(i) < .3;
-    for (let t = 0; t < ix.length; t += 3) { const u = [ix[t], ix[t + 1], ix[t + 2]]; if (!u.every(uc)) continue; const k = u.map(an); for (const x of k) if (!ust.has(x)) ust.set(x, x); const c = bul(k[0]); ust.set(bul(k[1]), c); ust.set(bul(k[2]), bul(c)) }
-    const kume = new Map(); for (let i = 0; i < n; i++) if (uc(i) && ust.has(an(i))) { const k = bul(an(i)), c = kume.get(k) || kume.set(k, { t: 0, l: 0, n: 0, l0: 0, n0: 0 }).get(k); c.t += T[i]; c.l += L[i]; c.n++; if (H[i] < .062) { c.l0 += L[i]; c.n0++ } } const par = [...kume.values()].filter(c => c.n > 12).map(c => ({ t: c.t / c.n, l: c.n0 ? c.l0 / c.n0 : c.l / c.n })), hangi = new Map([...kume].map(([k, c]) => [k, c.t / c.n]));
-    for (let i = 0; i < n; i++) if (el[i]) {
-      let t = T[i], h = H[i], l = L[i]; const wb = bas(i);
-      if (wb > 0) { /* başparmak */
-        const p = V(t - .05, l - .04, h - .03), dn = Q().setFromUnitVectors(V(.03, .045, .045).normalize(), V(-.12, .02, .99).normalize()); p.applyQuaternion(dn); let t2 = .034 + p.x, l2 = .032 + p.y, h2 = .036 + p.z; if (h2 > .068) { const o = Math.min((h2 - .068) / .024, 1.5), ro = .060 - t2; t2 = .060 - ro * Math.cos(o); h2 = .068 + ro * Math.sin(o) } t += (t2 - t) * wb; l += (l2 - l) * wb; h += (h2 - h) * wb
-      } else if (t > .074 && h > -.01 && par.length) {
-        let tc = ust.has(an(i)) && uc(i) ? hangi.get(bul(an(i))) : null; if (tc == null) { let m = 9; for (const c of par) if (Math.abs(c.l - l) < m) { m = Math.abs(c.l - l); tc = c.t } } const w = ss(0, .045, h) * ss(.072, .088, t); t += w * (TUT.t + .027 - tc); if (h > TUT.h) { const o = Math.min((h - TUT.h) / .023, 2) * w, ro = Math.max(.012, t - TUT.t); t = TUT.t + ro * Math.cos(o); h = TUT.h + ro * Math.sin(o) }
-      }
-      q.set(0, 0, 0).addScaledVector(e.d, t - T[i]).addScaledVector(e.a, h - H[i]).addScaledVector(e.k, l - L[i]); F[i * 3] = q.x; F[i * 3 + 1] = q.y; F[i * 3 + 2] = q.z
-    }
-  }
-  return F;
+export function elCevir(J, a, yon, avuc, w = 1) { const e = elEks(J.who, a); J.Q[a + 2].slerp(Q().setFromRotationMatrix(taban(yon, avuc).multiply(taban(e.d, e.a).transpose())), w); burul(J, a) }
+/* bilek kendi ekseninde dönmez, önkol döner: elin önkol eksenindeki dönüşünün yarısından çoğunu önkol, birazını üst kol üstlenir. Eklemlerin yeri değişmez, yalnız kol kendi ekseninde döner. J.bu bu karede verilen payı tutar */
+const PAY = [.18, .62];
+function burul(J, a) {
+  const r = REST[J.who].j, x = r[a + 2].clone().sub(r[a + 1]).normalize(), bu = J.bu ||= {}, o = bu[a] || 0, q = J.Q[a + 1].clone().invert().multiply(J.Q[a + 2]); let t = 2 * Math.atan2(q.x * x.x + q.y * x.y + q.z * x.z, q.w); t = Math.atan2(Math.sin(t), Math.cos(t)) + o; t = Math.atan2(Math.sin(t), Math.cos(t));
+  const n = t * PAY[1] * (1 - ss(2.5, 3.1, Math.abs(t))), d = n - o; bu[a] = n; J.Q[a + 1].premultiply(Q().setFromAxisAngle(x.applyQuaternion(J.Q[a + 1]), d)); const v = d * PAY[0] / PAY[1]; J.Q[a].premultiply(Q().setFromAxisAngle(t1.copy(J.P[a + 1]).sub(J.P[a]).normalize(), v))
 }
+/* kapalı elin içindeki sapın yeri ve yönü, gövde eksenlerinde. e.y avuç yüzünün bilek kemiğinden derinliği (parmak() ölçer), h sap ekseninin avuçtan uzaklığı */
+export const TUT = { t: .074, h: .021 };
+export function tutus(J, a) { const e = elEks(J.who, a), q = J.Q[a + 2]; return { p: e.d.clone().multiplyScalar(TUT.t).addScaledVector(e.a, e.y + TUT.h).applyQuaternion(q).add(J.P[a + 2]), k: e.k.clone().applyQuaternion(q) } }
+/* ---------- temas: el bir şeye değerken hep bunlar kullanılır. J.yum: elin parmakları o temasa göre kapanır (0 serbest, 1 kavramış, eksi düz), dokunmayan el boş kalır ---------- */
+export const parmakla = (J, a, v, w = 1) => { const y = J.yum ||= [null, null], i = a === 7 ? 0 : 1, o = y[i] ?? 0; y[i] = o + (v - o) * cl(w) };
+/* yalnız uzan ile konan iki el de tuttuğunu kavrar */
+export const sik = (J, w = 1, v = 1) => { parmakla(J, 7, v, w); parmakla(J, 11, v, w) };
+/* sahne bir şey söylemezse parmaklar: taşa yaslanınca düz, meşale ve matarada kapalı, koşarken hafif bükük */
+export const elHal = S => { const k = cl(((S.v || 0) - 2) / 3) * .4 * (1 - (S.tut || 0)), d = -.15 * Math.max(S.tut || 0, S.mantle ? 1 : 0); return [k + d, S.mesale > .02 || S.testi > .02 ? 1 : Math.max(k + d, .8 * (S.al || 0))] };
+/* avuç p noktasına yaslanır: n dokunulan yüzün içine, d parmakların yönü (hepsi gövde ekseninde) */
+export function yasla(J, a, p, n, d, w) {
+  if (w <= 0) return; const s = a === 7 ? 1 : -1, e = elEks(J.who, a), y = d.clone().addScaledVector(n, -d.dot(n)).normalize(), h = p.clone().addScaledVector(n, -e.y).addScaledVector(y, -.085);
+  for (let i = 0; i < 3; i++) { uzan(J, a, h, V(s * .75, -.75, -.15), w, true); elCevir(J, a, y, n, w); h.add(p).sub(e.d.clone().multiplyScalar(.085).addScaledVector(e.a, e.y).applyQuaternion(J.Q[a + 2]).add(J.P[a + 2])) } parmakla(J, a, -.12, w)
+}
+/* yumruk p noktasındaki sırığı kavrar; başparmak yb ucuna bakar */
+export function kavra(J, a, p, yb, w, ic = V(a === 7 ? -1 : 1, 0, 0)) {
+  if (w <= 0) return; const s = a === 7 ? 1 : -1, av = ic.clone().addScaledVector(yb, -ic.dot(yb)).normalize(), d = av.clone().cross(yb).multiplyScalar(-s), h = p.clone();
+  for (let i = 0; i < 4; i++) { uzan(J, a, h, V(s * .8, -.6, -.2), w, true); elCevir(J, a, d, av, w); if (w > .98) h.add(p).sub(tutus(J, a).p) } parmakla(J, a, 1, w)
+}
+/* ellerden önce: hedefler kolun boyundan uzaksa gövde öne eğilir (en çok 28 derece) */
+export function yetis(J, hedefler, w = 1) {
+  let g = 0; for (const [a, p] of hedefler) { const boy = J.P[a].distanceTo(J.P[a + 1]) + J.P[a + 1].distanceTo(J.P[a + 2]); if (p.z > J.P[a].z) g = Math.max(g, J.P[a].distanceTo(p) + .06 - boy - .04) } if (g > 0) egil(J, Math.min(.49, g * 2.2) * w, 0, .8); return g
+}
+/* gerçek diz çöküş: iki diz yerde, uyluklar dik (mont ve pantolon birbirine girmez), baldırlar geride yatar, ayak sırtı yerde, sırt düz. egik: arkaya oturuş */
+export function dizCok(J, w, egik = 0) {
+  if (w <= 0) return; const l1 = J.P[14].distanceTo(J.P[15]), l2 = J.P[15].distanceTo(J.P[16]), kx = .075, r = REST[J.who].j, ay = [[14, 1], [18, -1]].map(([a, s]) => ({ a, s, p: J.P[a + 2].clone() })), kalca = (J.P[14].y + J.P[18].y) / 2, hed = kx + l1 * Math.cos(egik) - .004, u = ss(0, 1, w), D = (kalca - hed) * u, dz = -l1 * Math.sin(egik) * u, q = Q().setFromAxisAngle(V(1, 0, 0), 2.86); for (let i = 0; i < 22; i++) { J.P[i].y -= D; J.P[i].z += dz }
+  for (const { a, s, p } of ay) { const K = V(s * .115, kx, J.P[a].z + l1 * Math.sin(egik) + .02), c = p.lerp(V(s * .10, .072, K.z - l2 * .999), u); c.y += .10 * Math.sin(u * Math.PI); uzan(J, a, c, V(s * .12, -.25 * u, 1), 1); for (const b of [a + 2, a + 3]) J.Q[b].slerp(q, u); J.P[a + 3].copy(r[a + 3]).sub(r[a + 2]).applyQuaternion(J.Q[a + 2]).add(J.P[a + 2]) }
+}
+/* sahne duruşları arasında yumuşak geçiş: bir karede sıçrayan poz, ekrandaki son pozdan .26 saniyede yenisine varır. Yalnız yumusak = 1 olan sahnede (oyun.js) */
+export function gecir(S, J, dt) {
+  const G = S.ge ||= { son: new Float32Array(LEN), eski: new Float32Array(LEN), t: 9, v: 0 }, f = yaz(J, new Float32Array(LEN)); if (G.v && dt > 0) { let m = 0; for (let b = 0; b < 88; b += 4) m = Math.max(m, 2 * Math.acos(Math.min(1, Math.abs(f[b] * G.hd[b] + f[b + 1] * G.hd[b + 1] + f[b + 2] * G.hd[b + 2] + f[b + 3] * G.hd[b + 3])))); if (m > .35 && m > dt * 22) { G.eski.set(G.son); G.t = 0 } }
+  G.hd = f; G.v = 1; G.t += dt; if (G.t < .26) { const o = kar(G.eski, f, ss(0, .26, G.t), new Float32Array(LEN)), N = joints(o, J.who); for (let b = 0; b < 22; b++) { J.P[b].copy(N.P[b]); J.Q[b].copy(N.Q[b]) } uc(J); G.son.set(o) } else G.son.set(f)
+}
+/* parmaklar: model/<k>_el.json (kaynak-model/v2/el_bake.mjs) her köşenin hangi parmakta ve kaçıncı boğumda olduğunu, boğumların yerini ve bükülme eksenini verir.
+   Bükme golge.js'te (yum) yapılır. Bütün kişiler tek dokuda (EL): kişi başına 10 satır (sol 5, sağ 5 parmak), satırda 3 boğumun yeri + kapanma açısı ve ekseni + açılma açısı, sonda serbest duruş.
+   yu köşe özniteliği: [satır + 1, boğum 0..3]. Parmak değeri: -1 dümdüz, 0 modeldeki duruş, 1 sapı kavramış, 1.5 yumruk */
+const KISI = 16; export const EL = new THREE.DataTexture(new Float32Array(7 * 10 * KISI * 4), 7, 10 * KISI, THREE.RGBAFormat, THREE.FloatType); const elSira = {};
+/* parmakları kişinin gövdesine bağlar; dosya gelmezse el modeldeki duruşunda kalır */
+export async function elVeri(k, g) {
+  try {
+    const r = await fetch(`model/${k}_el.json`); if (!r.ok) return; const j = await r.json(), s = elSira[k] ??= Object.keys(elSira).length; if (s >= KISI) return;
+    const { yu, el } = parmak(j, g.attributes.position.count, new Uint16Array(coz(j.i).buffer), k, s * 10); EL.image.data.set(el, s * 280); EL.needsUpdate = true; g.setAttribute('yu', new THREE.BufferAttribute(yu, 2))
+  } catch (e) { console.warn('el', k, e) }
+}
+export function parmak(e, n, ix, who, sira = 0) {
+  const yu = new Float32Array(n * 2), el = new Float32Array(280), r = REST[who].j, D = (a, b) => V(...e.e.slice(a, b)), don = (p, o, x, t) => p.sub(o).applyAxisAngle(x, t).add(o); for (let i = 0; i < ix.length; i += 2) { yu[ix[i] * 2] = (ix[i + 1] >> 12) + 1 + sira; yu[ix[i] * 2 + 1] = (ix[i + 1] & 4095) / 1000 }
+  for (let f = 0; f < 10; f++) {
+    const p = f % 5, a = f < 5 ? 7 : 11, h = elEks(who, a), O = r[a + 2]; if (!p) { h.y = .010; for (const c of [1, 2, 3, 4]) h.y += D((f + c) * 18, (f + c) * 18 + 3).sub(O).dot(h.a) / 4 } const sap = O.clone().addScaledVector(h.d, TUT.t).addScaledVector(h.a, h.y + TUT.h), P = [0, 1, 2].map(j => D((f * 3 + j) * 6, (f * 3 + j) * 6 + 3)), X = [0, 1, 2].map(j => D((f * 3 + j) * 6 + 3, (f * 3 + j) * 6 + 6)), kap = [0, 0, 0], ac = [0, 1, 2].map(j => (j ? e.k[2] : e.k[0] + e.k[1] * p) + [.05, .25, .2][j]);
+    const uz = P[2].distanceTo(P[1]) * .8, G = [P[0], P[1], P[2], P[2].clone().add(P[2].clone().sub(P[1]).setLength(uz).applyAxisAngle(X[2], p ? e.k[2] : .1))].map(v => v.clone());
+    if (p === 4) for (let j = 0; j < 3; j++) kap[j] = el[((f - 1) * 7 + j * 2) * 4 + 3] + [.22, .15, .15][j]; /* serçe, yüzük parmağına uyar */
+    else if (p) for (let j = 0; j < 3; j++) { /* her boğum sapa değene kadar kapanır */ const ek = X[j], uc = G[j + 1].clone(), duz = v => v.sub(sap).addScaledVector(h.k, -v.dot(h.k)), A = duz(G[j].clone()), uzak = t => { const u = duz(don(uc.clone(), G[j], ek, t)).sub(A), k = cl(-A.dot(u) / u.lengthSq()); return u.multiplyScalar(k).add(A).length() }; let t = -.25; while (t < 1.45 && uzak(t) > SAP * (1 - .2 * j)) t += .02;  kap[j] = t; for (let q = j + 1; q < 4; q++) don(G[q], G[j], ek, t) }
+    else { /* başparmak karşıdan gelip parmakların üstüne yatar */ const T = sap.clone().addScaledVector(h.d, BAS[0]).addScaledVector(h.a, BAS[1]).addScaledVector(h.k, BAS[2]), L = T.distanceTo(G[0]), ek = G[3].clone().sub(G[0]).cross(T.clone().sub(G[0])).normalize(); let t = 0; for (; t < .9; t += .03) { const u = G[3].clone(); don(u, G[2], ek, t * 1.3); don(u, G[1], ek, t); if (u.distanceTo(G[0]) < L) break } don(G[3], G[2], ek, t * 1.3); for (const q of [2, 3]) don(G[q], G[1], ek, t); const y = Q().setFromUnitVectors(G[3].sub(G[0]).normalize(), T.sub(G[0]).normalize()), g = Math.hypot(y.x, y.y, y.z); X[0].set(y.x, y.y, y.z).divideScalar(g || 1); X[1] = X[2] = ek; kap[0] = 2 * Math.atan2(g, y.w); kap[1] = t; kap[2] = t * 1.3; ac[0] = .2; ac[1] = ac[2] = .12 }
+    for (let j = 0; j < 3; j++) el.set([...P[j].toArray(), kap[j], ...X[j].toArray(), ac[j]], (f * 7 + j * 2) * 4); el[(f * 7 + 6) * 4] = (e.k[0] > .2 ? [-.2, -.5, -.42, -.36, -.3] : [.1, .1, .16, .22, .28])[p]
+  }
+  return { yu, el };
+}
+const SAP = .027, BAS = [-.004, .029, .030]; /* kapalı elde parmak ortasının sap eksenine uzaklığı; başparmak ucunun saptan kayması */
 /* gövdeyi öne/yana eğ: her omur biraz katılır */
 export function egil(J, x, z = 0, bas = .6) { if (Math.abs(x) + Math.abs(z) < .002) return; const e = new THREE.Euler(); const k = f => Q().setFromEuler(e.set(x * f, 0, z * f)); on(J, [1], k(.35)); on(J, [2], k(.7)); on(J, [3, 6, 7, 8, 9, 10, 11, 12, 13], k(1)); on(J, [4], k(1 - bas * .4)); on(J, [5], k(1 - bas)); fk(J, 1, 13) }
 export function bones(J, who, root, out, off = 0) { const r = REST[who].j, m = new THREE.Matrix4(), one = V(1, 1, 1); for (let b = 0; b < 22; b++) { const p = t1.copy(r[b]).negate().applyQuaternion(J.Q[b]).add(J.P[b]); m.compose(p, J.Q[b], one).premultiply(root); const e = m.elements, o = off + b * 12; for (let i = 0; i < 3; i++) { out[o + i * 4] = e[i]; out[o + i * 4 + 1] = e[4 + i]; out[o + i * 4 + 2] = e[8 + i]; out[o + i * 4 + 3] = e[12 + i] } } return J.Q }
@@ -87,10 +132,17 @@ const A = new Float32Array(LEN), B = new Float32Array(LEN), hizlar = who => ['yu
 /* hıza göre iki kaydı karıştırır; S.ph adım evresidir ve gerçek adım boyuna göre ilerler, ayak kaymaz */
 export function adimBoyu(who, v) { const H = hizlar(who); let i = 0; while (i < H.length - 2 && v > H[i + 1][1].hiz) i++; const a = H[i][1], b = H[i + 1][1], t = cl((v - a.hiz) / (b.hiz - a.hiz)); return mix(a.hiz * a.sure, b.hiz * b.sure, t) * (v < H[0][1].hiz ? mix(.62, 1, v / H[0][1].hiz) : 1) }
 function yuru(who, v, ph, out) { const H = hizlar(who); let i = 0; while (i < H.length - 2 && v > H[i + 1][1].hiz) i++; const t = cl((v - H[i][1].hiz) / (H[i + 1][1].hiz - H[i][1].hiz)); klip(H[i][0], ph, out); if (t > 0) kar(out, klip(H[i + 1][0], ph, B), t); return out }
+/* hareket durumu: yer, kalkis (zıplayış), hava, konus (yere iniş), tirman, dus. S.fly ve S.vy'den çıkar; hv havada, kn inişten beri geçen süre */
+function durumBul(S) {
+  const dt = cl(S.t - (S.dT ?? S.t), 0, .07); S.dT = S.t; const o = S.durum || 'yer'; let d = S.tumble > 0 ? 'dus' : S.mantle ? 'tirman' : S.fly ? o === 'kalkis' || o === 'hava' ? o : S.vy > 2 ? 'kalkis' : 'hava' : o === 'kalkis' || o === 'hava' ? S.hv > .22 ? 'konus' : 'yer' : o === 'konus' ? o : 'yer';
+  if (d !== o) { if (d === 'kalkis' || d === 'hava' && o !== 'kalkis') S.hv = 0; if (d === 'konus') { S.kn = 0; S.kg = cl(S.hv / .9, .35, 1) } } if (d === 'kalkis' || d === 'hava') { S.hv += dt; if (d === 'kalkis' && S.hv > 1.1) d = 'hava' } if (d === 'konus' && (S.kn += dt) > .55) d = 'yer'; return S.durum = d
+}
 export function gait(S, out) {
+  const D = durumBul(S);
   const w = S.who, v = S.v; klip(w + '_dur', S.t / 2.7, out); const g = cl(v / .9); if (g > 0) kar(out, yuru(w, v * (1 - .22 * cl(S.up)), S.ph, A), g);
   if (S.crouch > .01) { klip('comel', S.t / 2, A); if (g > 0) kar(A, klip('comel_yuru', S.ph, B), g); kar(out, A, S.crouch) }
-  if (S.air > .01) kar(out, klip('havada', S.t * .5, A), S.air);
+  if (S.air > .01) kar(out, D === 'kalkis' ? klip('zipla', .075 + S.hv / 1.333, A) : klip('havada', S.t * .5, A), S.air);
+  if (D === 'konus') kar(out, klip('konma', .04 + S.kn * .85, A), .62 * S.kg * (1 - .7 * cl(v / 3.5)) * ss(0, .06, S.kn) * (1 - ss(.22, .55, S.kn)));
   if (S.reach > .01) kar(out, klip('topla', .45, A), S.reach * .8);
   if (S.itis > .01) kar(out, klip('it', .2 + .06 * Math.sin(S.t * 5), A), S.itis);
   if (S.tumble > 0) S.sirt ? klip('sendele', cl(1 - S.tumble / 1.15), out) : klip('yuvarlan', cl(1 - S.tumble / 1.15), out); /* sırtında anası varken yuvarlanmaz, sendeler */

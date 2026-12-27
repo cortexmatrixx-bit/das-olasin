@@ -12,7 +12,7 @@ import { Isik } from './bolum11.js';
 import { Adam, mesale } from './eskiya.js';
 import { At, atYukle } from './at.js';
 import { karYagan } from './kar.js';
-import { uzan, elCevir, tutus, egil } from './insan.js';
+import { uzan, elCevir, tutus, egil, sik } from './insan.js';
 import * as snd from './ses.js';
 /* ---------- sözler: kullanıcının kendi kayıtları, ses/b13_*.mp3. [kim, yazı, kayıt yoksa saniye] ---------- */
 const SOZ = {
@@ -258,7 +258,7 @@ class Kacis extends Isik {
   }
   poz(J) {
     Basamakli.prototype.poz.call(this, J); const { env, me } = this.o; if (this.surus && !this.dr.son || this.sn?.ad === 'bin' && this.sn.t > .85) this.surPoz(J)
-    if (this.tt?.ad === 'ip') { const p = this.yerel9(this.kzP), w = us(0, .2, this.tt.u); for (const [a, s] of [[7, 1], [11, -1]]) uzan(J, a, p.clone().add(V(s * .07, .05 + .03 * Math.sin(this.t * 9 + s), -.10)), V(s * .8, -.6, -.3), w, true) } const u = this.sn?.ad === 'son' ? this.bzU9 || 0 : 0; if (u > .01) { uzan(J, 11, V(-.10, 1.20, .42), V(-.8, -.6, -.3), u, true); elCevir(J, 11, V(.12, .25, 1), V(.25, 1, -.2), u) }
+    if (this.tt?.ad === 'ip') { const p = this.yerel9(this.kzP), w = us(0, .2, this.tt.u); for (const [a, s] of [[7, 1], [11, -1]]) uzan(J, a, p.clone().add(V(s * .07, .05 + .03 * Math.sin(this.t * 9 + s), -.10)), V(s * .8, -.6, -.3), w, true); sik(J, w) } const u = this.sn?.ad === 'son' ? this.bzU9 || 0 : 0; if (u > .01) { uzan(J, 11, V(-.10, 1.20, .42), V(-.8, -.6, -.3), u, true); elCevir(J, 11, V(.12, .25, 1), V(.25, 1, -.2), u) }
   }
 
   /* oyuncu sürücü yerinde: otururken dizginler iki elinde, çekince at döner. Kılıç eldeyken dizginler sol elde; atlı gelince ayağa kalkıp ona döner */

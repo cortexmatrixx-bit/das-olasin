@@ -5,6 +5,7 @@ import { HAFIF, birlestir } from './telefon.js';
 import { clamp } from './dunya.js';
 import { us, kirisE, ipMat } from './orman.js';
 import * as snd from './ses.js';
+import { sik } from './insan.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), mix = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a), son = (h, dt) => 1 - Math.exp(-dt * h), YA = V(0, 1, 0), t1 = V(), t2 = V(), tQ = new THREE.Quaternion(), tM = new THREE.Matrix4();
 const N = 16, TEL = 7, YER = 11, EL = 1.45, ARKA = .27;
 
@@ -70,7 +71,7 @@ export class IpYolu {
   poz(J, uzan) {
     if (this.hal === 'cek') { const u = Math.min(1, this.cT), w = 1 - us(.6, 1, u), y = this.ust - this.S.o.me.y + .04, z = this.kenar + .35 - this.S.o.me.z; uzan(J, 7, V(.24, y, z), V(.8, -.3, -.5), w, true); uzan(J, 11, V(-.24, y, z), V(-.8, -.3, -.5), w, true); return }
     if (this.hal !== 'ip') return; const g = (c, a, b) => { const u = c - Math.floor(c); return u < .6 ? mix(a, b, u / .6) : mix(b, a, us(.6, 1, u)) }, c = this.tir / .7, tg = Math.tan(this.th), n = 1 - clamp(this.kay.length() * .8), ip = (y, z = 0) => V(-(y - EL) * tg - this.kay.x, y - this.kay.y * 0, ARKA + z - this.kay.z);
-    /* gövde ipe asılı: bacaklar toplanır, ayaklar ipi sarar */ uzan(J, 14, ip(g(c + .25, .36, .12), -.035).add(V(.055, 0, 0)), V(.55, .1, 1), n); uzan(J, 18, ip(g(c + .75, .36, .12), .045).add(V(-.055, 0, 0)), V(-.55, .1, 1), n); uzan(J, 7, ip(g(c, 1.94, 1.52), -.05).add(V(.035, 0, 0)), V(.9, -.7, -.1), 1, true); uzan(J, 11, ip(g(c + .5, 1.94, 1.52), -.05).add(V(-.035, 0, 0)), V(-.9, -.7, -.1), 1, true)
+    /* gövde ipe asılı: bacaklar toplanır, ayaklar ipi sarar */ uzan(J, 14, ip(g(c + .25, .36, .12), -.035).add(V(.055, 0, 0)), V(.55, .1, 1), n); uzan(J, 18, ip(g(c + .75, .36, .12), .045).add(V(-.055, 0, 0)), V(-.55, .1, 1), n); uzan(J, 7, ip(g(c, 1.94, 1.52), -.05).add(V(.035, 0, 0)), V(.9, -.7, -.1), 1, true); uzan(J, 11, ip(g(c + .5, 1.94, 1.52), -.05).add(V(-.035, 0, 0)), V(-.9, -.7, -.1), 1, true); sik(J)
   }
   kam(a, b, dik) { const { me } = this.S.o, k = dik ? 7.4 : 5.6; a.set(me.x - (dik ? .2 : .5), me.y + 1.9, me.z - k); b.set(me.x + (dik ? .7 : 1.1), me.y + 1.75, me.z + .4); return [dik ? 70 : 62, 5] }
   ciz(dt, saat) {

@@ -27,8 +27,8 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | `index.html`, `stil.css` | sayfa, menü, Lisanslar bölümü; görünüş |
 | `oyun.js` | ortak motor |
 | `dunya.js` | dağın yükseklik alanı, taş insanlar, kayıt |
-| `insan.js`, `atki.js`, `sac.js` | insan pozları ve hareketleri; atkı; saç tutamları |
-| `golge.js` | malzemeler, gökyüzü, yağmur, son görüntü |
+| `insan.js`, `atki.js`, `sac.js` | insan pozları ve hareketleri; atkı; saç tutamları. Bir şeye dokunan el hep buradan: `kavra` (sırık), `yasla` (avuç), `yetis` (uzaksa gövde eğilir), `dizCok`, `sik` / `parmakla` (parmak kapanışı), `durumBul` (yer, kalkış, hava, konuş, tırman, düş). not: dag-oyunu-hareket-sistemi.md |
+| `golge.js` | malzemeler, parmak bükme (`yum`, `uYum`, `uEl`), gökyüzü, yağmur, son görüntü |
 | `telefon.js` | telefon için hafif çizim |
 | `ses.js`, `agiz.js` | sesler ve müzik; konuşan ağızlar, `gulumse(who, 0..1.8)` (yalnız w, m) |
 | `env.js` | çanta: fener, kılıç, kolye, harita |
@@ -46,7 +46,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | `kalp.js`, `fener.js`, `kar.js`, `kart.js` | altın kalp; yol fenerleri; kar, çam, alev, kızak; paylaşım kartı |
 | `oda.js`, `yaris.js`, `sohbet.js`, `yarishava.js` | bağlantı; yarış; sesli konuşma; yarış dağlarının havası |
 | `kilik.js` | yarışta seçilen karakterler (`KILIK`, ana, cadı, kurt ve 5 kişi): yalnız görünüş, hız ve çarpma aynı; seçim `cfg.kar`, odaya `kr` diye gider; resimleri `yaris/k_*.jpg` (`avci/kilik-foto.cjs`) |
-| `model/`, `ses/`, `hikaye/`, `orman/` | gövde ve hayvan modelleri; ses kayıtları; film kareleri ve kapaklar; dokular |
+| `model/` (`*_el.json` parmaklar: yeni kişiye `el_bake.mjs`), `ses/`, `hikaye/`, `orman/` | gövde ve hayvan modelleri; ses kayıtları; film kareleri ve kapaklar; dokular |
 | `harita/`, `kademe/`, `yaris/`, `simge/` | seviye resimleri; hazır kademe dağları; hazır yarış dağları; simgeler |
 
 ## Bölümler (60 planlandı, not: dag-oyunu-60-bolum.md)
@@ -75,8 +75,9 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 Önce not: dag-oyunu-yeni-bolum-rehberi.md ve dag-oyunu-gorsel-kurallar.md.
 1. `bolumN.js`: önceki bölümün dışa verdiği bitiş yerinden başla (17 için `ESIK16`), sahneleri `sahneEkle` ile kaydet, `yukleN` ver.
 2. `oyun.js`: import, `ILK9`, `bol9`, `basla9`, `sahne9` içindeki taş sıfırlama listesi, `gec9`, `bolumNBit`.
-3. `bolum.js`: `BOLUM` satırı ve `BOL` sahne adları. `bolum3.js`: `GOREV` başlıkları. `hikaye/`: kız ve oğlan kapağı.
-4. Sesin adı `ses.js` listesinde yoksa yüklenmez.
+3. Sahneye `yumusak = 1` koy (17'den beri): duruşlar arası geçiş kendiliğinden yumuşar.
+4. `bolum.js`: `BOLUM` satırı ve `BOL` sahne adları. `bolum3.js`: `GOREV` başlıkları. `hikaye/`: kız ve oğlan kapağı.
+5. Sesin adı `ses.js` listesinde yoksa yüklenmez.
 
 ## Yayın ve deneme
 `D=/mnt/project-files/dag-biziz` (depoda değil: `D/avci` testler, `D/kaynak-model/v2` model ve ses betikleri, `D/oyun` ayna).
@@ -87,6 +88,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 - `CLAUDE.md` ve `.vercelignore` siteye, aynaya, zip'e ve uygulamaya girmez (`esit.py`, `zipla.py`, `hazirla.py` atlar).
 
 ## Dokunma
+- Poz 22 kemiktir (`NB`, `LEN`, `pack`): taş insanlar, `kademe/`, `yaris/` ve odalar buna bağlı, artırma. Parmaklar ayrıdır.
 - Kayıt biçimi ve `das-olasin-v3` anahtarı: değişirse oyuncuların ilerlemesi gider. `dunya.js` kayıt biçimi değişirse `yaris/` ve `kademe/` dağları yeniden üretilir.
 - Android betiğinin aradığı satırlar aynen kalsın: `bolum.js` `export const DENEME = 1;`, `oyun.js` `function reset() { `, `petr > 3.2` satırı, `finish` içindeki `if (sev === 7)`, `oda.js` sunucu adresi.
 - `DENEME = 1` geçicidir, bütün bölümleri açar. Kullanıcı isteyince ve mağazadan önce 0 olur.
