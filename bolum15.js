@@ -5,6 +5,7 @@ import { HAFIF, birlestir } from './telefon.js';
 import { clamp, fbm } from './dunya.js';
 import { us, rasgele } from './orman.js';
 import { sahneEkle } from './bolum3.js';
+import { halkaKur as halkaYap } from './hedef.js';
 import { V, mix, rnd, wrap, R3, son, YA, PI, gecici, Basamakli, suM } from './yapi9.js';
 import { DOKU } from './bolum8.js';
 import { Hayvan, hayvanYukle } from './hayvan.js';
@@ -62,10 +63,7 @@ function eldivenKur(M) {
 
 /* ---------- bölüm ---------- */
 /* yerdeki eldiveni belli eden saydam çember: ince parlak kenar, içi hafif buğu, yukarı doğru eriyen saydam duvar */
-function halkaKur() {
-  const G = new THREE.Group(), u = { uT: { value: 0 } }, m = (v, f) => gecici(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: u, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 p;uniform float uT;void main(){float n=.72+.28*sin(uT*2.6),r=length(p.xz)/.52,a;${f}gl_FragColor=vec4(vec3(1.,.80,.46)*a*n,1.);}` }));
-  const a = new THREE.Mesh(new THREE.CircleGeometry(.60, 64).rotateX(-PI / 2), m(0, 'a=.95*smoothstep(.055,.0,abs(r-1.))+.30*smoothstep(.20,.0,abs(r-1.))+.10*step(r,1.);')), b = new THREE.Mesh(new THREE.CylinderGeometry(.52, .52, .42, 64, 1, true).translate(0, .21, 0), m(0, 'a=.34*pow(1.-p.y/.42,2.);')); a.renderOrder = 4; b.renderOrder = 5; G.add(a, b); G.u = u; return G
-}
+const halkaKur = () => halkaYap(gecici);
 class Gol extends Karli {
   kur() {
     const { me, W, U } = this.o, B = this.B, R = this.ortak(1550), k = B.k, M = this.M, L = this.L; this.suY = -.5; this.isi = 1; this.x9 = 0;
@@ -291,6 +289,7 @@ class Gol extends Karli {
     snd.level('ates', oy && f.yan ? .75 * clamp(1 - Math.hypot(f.x - me.x, f.z - z) / 10) ** 1.6 : 0); snd.level('ruzgar', oy ? su ? .04 : mix(.2, .3, sis) + (S?.ad === 'gor' && S.t > 6.6 ? .3 : 0) : .1, su ? 200 : 800); snd.dongu('o_su', 0);
     this.cubuk(this.tn ? 'Tutunma' : 'Sıcaklık', mode !== 'oyun' ? null : this.tn ? this.tn.v : this.faz === 53 && !this.sicak ? this.isi : null); const ak = !oy ? null : this.faz === 52 && S?.ad === 'kir' && !su ? 'aksiyon' : this.faz === 51 && z < UZ ? 'gizli' : null; this.aksiyon(dd, ak, this.eAl || S?.ad === 'veda' || S?.ad === 'eldiven' || S?.ad === 'gor' || su || S?.ad === 'cek' ? 'mz_aile' : 'mz_sakin')
   }
+  isYeri() { const f = this.faz, a = this.at9, d = f === 53 && this.dl9.filter(q => !q.al); if (f === 51) return this.ayri !== undefined && this.ayri !== 2 && !this.skAl ? [[1.4, -4, undefined, .7]] : null; if (f !== 53 || this.eAl) return f === 53 && !this.sn ? [[this.bz.x, this.bz.z, undefined, .9]] : null; return !a.yan ? this.odun < 3 ? d.map(q => [q.x, q.z]) : [[a.x, a.z, undefined, 1]] : null }
 }
 const mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 for (const k of [50, 51, 52, 53]) sahneEkle(k, Gol);

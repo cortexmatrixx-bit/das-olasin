@@ -228,5 +228,6 @@ class Sir extends Degirmen {
     if (this.faz === 'salon') return this.tutar || this.nef < .98 ? g('Yükselen Su', 'Kenara yüz, yukarı çık', `Nefes %${Math.max(0, Math.round(this.nef * 100))}`, this.nef < .4) : g('Yükselen Su', 'Yukarıdaki kapıya tırman', this.basS ? `Su ${Math.max(0, this.o.me.y - this.sv).toFixed(1)} m altında` : '', this.o.me.y - this.sv < 1); return this.faz === 'oda' ? g('Gizli Oda', this.notO ? 'Oyuğa bir eşyanı bırak' : 'Masadaki notu oku') : g('Gizli Oda', 'Haritayı aldın, arka kapıdan çık')
   }
   kapat() { super.kapat(); haritaGoster(false); const e = this.o.env; e.kilit = 0; e.haritaAc = null; this.o.konus(null); this.B.sakli = 0; for (const q of [this.ht]) q.dispose() }
+  isYeri() { const f = this.faz; if (f === 'ic') { const y = this.dg.filter(d => d.hal === 'yer'), e = this.el; if (e) return ZN.map((p, i) => i && this.dg[i].hal !== 'yuva' ? [p.x, 28.4, Y, .45] : null); if (y.length) return y.map(d => [d.p0.x, d.p0.z, Y, .7]); const s = SIRA[this.adimN]; return s && !(this.gt > 0) ? [[KAPAK[s[0]].x + .3, 28.5, Y, .45]] : null } const m = this.ms; return f === 'oda' ? [[m.x - .6, m.z - 1.02, Y, .5], this.notO ? [this.oy.x, this.oy.z, this.oy.y, .24] : null] : f === 'cik' ? [[31.0, 30.1, Y]] : f === 'dis' ? super.isYeri() : null }
 }
 for (const k of [10, 11, 12, 13]) sahneEkle(k, Sir);

@@ -292,5 +292,6 @@ class Kacis extends Isik {
     /* gösterge ve sesler */ this.pn.hidden = !this.surus || !!S; if (!this.pn.hidden) this.pn.firstElementChild.lastElementChild.firstElementChild.style.transform = `scaleX(${clamp(this.ara9 / 28).toFixed(3)})`; const q = oy || mode === 'sahne9', v = q && (this.surus || S?.ad === 'kurtul') ? this.v9 : 0; snd.dongu('at_kos', v > 2.5 && !(this.zp && !this.zp.in) ? .55 * Math.min(1, v / 7) : 0); snd.dongu('at_teker', v > .6 ? .34 * Math.min(1, v / 7) * (this.cy ? .15 : 1) : 0); if (q && (this.slT = (this.slT || 5) - dd) < 0) { this.slT = rnd(6, 11); snd.play('at_solu', .45, rnd(.92, 1.08)) } snd.level('yagmur', 0, 900); snd.level('ruzgar', q ? .16 + .012 * v : .12, 620 + v * 40); if (S?.ad === 'son') this.o.esinti(0, 0, 0); else this.o.esinti(this.surus ? -Math.sin(this.arY) * v * .12 : .4 * Math.sin(saat * .4), 0, this.surus ? -Math.cos(this.arY) * v * .12 : .4);
     this.aksiyon(dd, !q ? null : S ? S.ad === 'gir' && S.t > 1.5 || S.ad === 'bin' || S.ad === 'kurtul' && S.t < 4 ? 'aksiyon' : null : this.surus || !this.dr.son ? 'aksiyon' : null, this.dr.son || S?.ad === 'son' ? 'mz_sakin' : null)
   }
+  isYeri() { const d = this.dr; if (this.faz !== 42 || this.surus || d.son) return null; const p = d.ip ? this.arN(1.55, 0, 1.0) : this.kzP; return [[p.x, p.z]] }
 }
 for (const k of [42, 43, 44, 45]) sahneEkle(k, Kacis);

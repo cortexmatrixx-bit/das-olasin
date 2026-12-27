@@ -196,6 +196,7 @@ class BatanVagon extends Deniz {
     /* levye elde */ if (A.lv && J) { const q = this.tt?.ad === 'zor' && this.lvE ? null : 1, p = tutus(J, 11).p.applyMatrix4(root); if (q) { this.lv.position.copy(p); this.lv.quaternion.setFromRotationMatrix(root).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.5, 0, .3))) } else { const g = tutus(J, 7).p.applyMatrix4(root); this.lv.position.copy(p).lerp(g, .5); this.lv.quaternion.setFromUnitVectors(YA, g.sub(p).normalize()) } }
     if (this.kY > F && !this.kUst) this.kY = F; if (!alt && A.b < 5 && !this.kUst && this.K.h) { /* derinleşince yüzer */ const y = F + Math.max(0, this.ic - .40); this.kY = y } this.isi = 1
   }
+  isYeri() { const A = this.at, b = A.b, s = this.snd.position, l = this.lv.position; return b === 1 ? [[0, FA + 1.75, F, .5]] : b === 2 || b === 4 ? [[KP[0], KP[1] - .55, F, .5]] : b === 3 ? [[s.x, s.z - .85, F, .42], [KP[0], KP[1], F, .5]] : b === 6 ? A.lv ? [[.1, FO - .45, F, .5]] : [[l.x * .72, l.z, l.y - .25, .3]] : null }
 }
 sahneEkle(61, BatanVagon);
 
@@ -265,6 +266,7 @@ class AgdakiYavru extends Deniz {
   }
   hud() { const A = this.at, m = this.yz.m(), u = p => Math.hypot(p.x - m.x, p.z - m.z).toFixed(0) + ' m'; return { a: 'Ağdaki Yavru', b: A.b < 1 ? 'Enkazlarda Karabaş’ı ara' : A.b < 2 ? 'Ağlayan sese dal' : A.b < 3 ? 'Ana foku yatıştır' : A.b < 4 ? `İpleri kes ${A.kes}/4` : 'Ana fokun sırtına tutun', c: A.b === 0 ? 'Enkaz ' + u(this.enk[A.en] || ENK[2]) : A.b === 1 ? `Ses ${m.distanceTo(this.yv9.pos).toFixed(0)} m` : '' } }
   ciz9(dt, saat) { for (const e of this.enk) { const y = dalga(e.x, e.z), k = .6; e.G.position.y = y + .02; e.G.rotation.set((dalga(e.x, e.z + k) - y) / k * -.8, e.i, (dalga(e.x + k, e.z) - y) / k * .8) } const a = this.agA || 0; this.ag9.visible = a < 1; if (a > 0) { this.ag9.scale.set(1 + a * 1.2, 1 - a * .5, 1 + a * .3); this.ag9.position.y = this.agY - a * 2.4; this.ag9.rotation.z = a * .8 } void saat; if (this.sn?.ad === 'ara' || this.sn?.ad === 'pence') this.fokGun(dt) }
+  isYeri() { const A = this.at, e = this.enk[A.en], N = this.ana9.pos, Y = this.yv9.pos; return A.b === 0 ? e && [[e.x, e.z, .12, 1.7]] : A.b === 1 ? [[Y.x, Y.z, Y.y - .8, 1.2]] : A.b === 3 ? this.ipl.filter(q => !q.k).map(q => [q.m.x, q.m.z, q.m.y - .12, .4]) : A.b === 4 ? [[N.x, N.z, N.y - .7, 1.2]] : null }
 }
 sahneEkle(62, AgdakiYavru);
 
@@ -324,5 +326,6 @@ class BatikGemiler extends Deniz {
     const A = this.at; if (this.znA) { this.zn.position.y = -19 * this.znA; this.zn.visible = this.znA < .99 } else { this.zn.position.y = dalga(0, KPZ) * .6 - 1.2 * (A.tur || 0) ; this.zn.children[0].rotation.x = .02 * Math.sin(saat * .6) } this.ig.rotation.y = this.ia - GY3; const k = this.kol; if (A.b === 3 && J) { const p = tutus(J, 11).p.applyMatrix4(root), q = new THREE.Quaternion().setFromRotationMatrix(root); k.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-.5, .1, 0))); k.position.copy(p).add(V(0, 0, -.55).applyQuaternion(k.quaternion)) } else if (A.b > 3) { const g = this.igM || this.g3.dunya(0, this.ig.position.y + 1.0, 6.2); k.position.copy(g).setY(g.y + .02); k.rotation.set(0, this.ia, 0) }
     this.icS9.visible = !!this.ic9; if (this.kab) this.isL9 ? (this.isL9.intensity = 3.4) : (this.isL9 = new THREE.PointLight(0x8fd8d0, 2.2, 7, 1.4), this.isL9.position.copy(this.g3.dunya(0, 3.3, -6)), this.g.add(this.isL9)); else if (this.isL9) this.isL9.intensity = this.ic9 ? 2 : 0; void dt
   }
+  isYeri() { const A = this.at, k = this.kolYer, g = this.igM, N = this.ana9.pos; return A.b === 2 ? [[k.x, k.z, k.y - .25, .4]] : g && (A.b === 3 || A.b === 4) ? [[g.x, g.z, g.y - .9, 1]] : A.b === 5 && !this.bn ? [[N.x, N.z, N.y - .7, 1.2]] : null }
 }
 sahneEkle(63, BatikGemiler);

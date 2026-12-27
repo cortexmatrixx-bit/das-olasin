@@ -74,6 +74,7 @@ class Kopekbaliklari extends Deniz {
     this.o.env.d = V(0, 1, 0); if (this.bn || !this.o.env.kilicta) return; /* kılıç iki elle: beklerken göğüs önünde, vururken burna iner */ const v = this.sv ?? 9, u = v < .5 ? Math.sin(Math.min(1, v / .5) * PI) : 0, h = V(-.10, 1.18 - .10 * u, .34 + .22 * u); this.o.env.d = V(.10, mix(.92, .10, u), mix(.36, 1, u)).normalize(); const d = this.o.env.d; kavra(J, 11, h, d, 1, V(0, 0, 1)); kavra(J, 7, h.clone().addScaledVector(d, -.10), d, 1, V(0, 0, 1)); egil(J, .12 * u, 0, .1); this.yum9 = [1.1, 1.1]; void S
   }
   hud() { const A = this.at; return A.b ? { a: 'Fok Halkası', b: `Köpekbalıklarını kov ${A.vur}/5` } : { a: 'Köpekbalıkları', b: 'Saldırılardan ve kayalardan kaç', c: `Fok sürüsü ${Math.max(0, YB - this.s9).toFixed(0)} m` } }
+  isYeri() { return null }
 }
 sahneEkle(64, Kopekbaliklari);
 
@@ -152,6 +153,7 @@ class Kavusma extends Deniz {
     this.salYaz(); if (mode === 'son') { this.kKoy(.32, .30); this.salMe() } for (const e of this.enk) { const y = dalga(e.x, e.z), k = .5; e.e.position.set(e.x, y, e.z); e.e.rotation.set((dalga(e.x, e.z + k) - y) / k * -.9 + .2, e.i + saat * .05, (dalga(e.x + k, e.z) - y) / k * .9) }
     /* eldiven: önce yavrunun ağzında, sonra elde */ const S = this.sn; if (S?.ad === 'veda' && S.t < 12) { this.eld.visible = true; if (!S.al || !J) { const p = this.yv9.nokta(0, .03, 1.10); this.eld.position.copy(p); this.eld.rotation.set(.5, this.yv9.yaw + 1.4, .3) } else { const p = tutus(J, 11).p.applyMatrix4(root); this.eld.position.lerp(p, .6); this.eld.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(.5, this.o.me.yaw + 1.2, 0)), .3) } } else this.eld.visible = false
   }
+  isYeri() { return this.at.b < 1 ? [[SL[0], SL[1], .12, 2]] : null }
 }
 sahneEkle(65, Kavusma);
 /* 18. bölümün başlangıcı: tahtanın üstünde, sönük fenerin önündeki denizde. Oyuncu ve Karabaş yan yana, yüzleri fenere dönük; eldiven oyuncuda */ export const ESIK17 = { sal: SL, fener: FNR, hava: 'firtina' };

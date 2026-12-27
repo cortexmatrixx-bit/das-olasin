@@ -71,7 +71,7 @@ export function dizCok(J, w, egik = 0) {
   if (w <= 0) return; const l1 = J.P[14].distanceTo(J.P[15]), l2 = J.P[15].distanceTo(J.P[16]), kx = .075, r = REST[J.who].j, ay = [[14, 1], [18, -1]].map(([a, s]) => ({ a, s, p: J.P[a + 2].clone() })), kalca = (J.P[14].y + J.P[18].y) / 2, hed = kx + l1 * Math.cos(egik) - .004, u = ss(0, 1, w), D = (kalca - hed) * u, dz = -l1 * Math.sin(egik) * u, q = Q().setFromAxisAngle(V(1, 0, 0), 2.86); for (let i = 0; i < 22; i++) { J.P[i].y -= D; J.P[i].z += dz }
   for (const { a, s, p } of ay) { const K = V(s * .115, kx, J.P[a].z + l1 * Math.sin(egik) + .02), c = p.lerp(V(s * .10, .072, K.z - l2 * .999), u); c.y += .10 * Math.sin(u * Math.PI); uzan(J, a, c, V(s * .12, -.25 * u, 1), 1); for (const b of [a + 2, a + 3]) J.Q[b].slerp(q, u); J.P[a + 3].copy(r[a + 3]).sub(r[a + 2]).applyQuaternion(J.Q[a + 2]).add(J.P[a + 2]) }
 }
-/* sahne duruşları arasında yumuşak geçiş: bir karede sıçrayan poz, ekrandaki son pozdan .26 saniyede yenisine varır. Yalnız yumusak = 1 olan sahnede (oyun.js) */
+/* sahne duruşları arasında yumuşak geçiş: bir karede sıçrayan poz, ekrandaki son pozdan .26 saniyede yenisine varır. Hikâye bölümlerinde oynarken hep, kısa sahnelerde yalnız yumusak = 1 olan sahnede (oyun.js) */
 export function gecir(S, J, dt) {
   const G = S.ge ||= { son: new Float32Array(LEN), eski: new Float32Array(LEN), t: 9, v: 0 }, f = yaz(J, new Float32Array(LEN)); if (G.v && dt > 0) { let m = 0; for (let b = 0; b < 88; b += 4) m = Math.max(m, 2 * Math.acos(Math.min(1, Math.abs(f[b] * G.hd[b] + f[b + 1] * G.hd[b + 1] + f[b + 2] * G.hd[b + 2] + f[b + 3] * G.hd[b + 3])))); if (m > .35 && m > dt * 22) { G.eski.set(G.son); G.t = 0 } }
   G.hd = f; G.v = 1; G.t += dt; if (G.t < .26) { const o = kar(G.eski, f, ss(0, .26, G.t), new Float32Array(LEN)), N = joints(o, J.who); for (let b = 0; b < 22; b++) { J.P[b].copy(N.P[b]); J.Q[b].copy(N.Q[b]) } uc(J); G.son.set(o) } else G.son.set(f)
@@ -142,18 +142,39 @@ export function gait(S, out) {
   const D = durumBul(S);
   const w = S.who, v = S.v; klip(w + '_dur', S.t / 2.7, out); const g = cl(v / .9); if (g > 0) kar(out, yuru(w, v * (1 - .22 * cl(S.up)), S.ph, A), g);
   if (S.crouch > .01) { klip('comel', S.t / 2, A); if (g > 0) kar(A, klip('comel_yuru', S.ph, B), g); kar(out, A, S.crouch) }
-  if (S.air > .01) kar(out, D === 'kalkis' ? klip('zipla', .075 + S.hv / 1.333, A) : klip('havada', S.t * .5, A), S.air);
-  if (D === 'konus') kar(out, klip('konma', .04 + S.kn * .85, A), .62 * S.kg * (1 - .7 * cl(v / 3.5)) * ss(0, .06, S.kn) * (1 - ss(.22, .55, S.kn)));
+  if (S.fly && !(S.tumble > 0) && S.vy !== undefined) { if (!S.zp) S.zp = { h: cl((v - 1) / 2) }; S.zp.s = cl((5.4 - S.vy) / 10.8, 0, 2.2); S.zp.y = 0 } else if (S.zp) { if (!S.zp.y) { S.zp.y = 1; if (v > 1.5 && S.zp.on) S.ph = Math.floor(S.ph) + basma(w, S.zp.on) } if (S.air < .02 || S.tumble > 0 || S.mantle) S.zp = null }
+  if (S.air > .01) kar(out, S.zp ? klip(w + '_dur', S.t / 2.7, A) : klip('havada', S.t * .5, A), S.air * (S.zp ? .75 : 1));
+  if (D === 'konus') kar(out, klip('konma', .04 + S.kn * .85, A), .5 * S.kg * (1 - cl(v / 2)) * ss(0, .06, S.kn) * (1 - ss(.22, .55, S.kn)));
   if (S.reach > .01) kar(out, klip('topla', .45, A), S.reach * .8);
   if (S.itis > .01) kar(out, klip('it', .2 + .06 * Math.sin(S.t * 5), A), S.itis);
   if (S.tumble > 0) S.sirt ? klip('sendele', cl(1 - S.tumble / 1.15), out) : klip('yuvarlan', cl(1 - S.tumble / 1.15), out); /* sırtında anası varken yuvarlanmaz, sendeler */
   if (S.mantle) klip('m_dur', 0, out); return out;
+}
+/* koşuda a bacağının yere bastığı an (adım evresi): atlayıştan inen ayak koşuya oradan girer */
+const BASMA = {}; function basma(who, a) { return BASMA[who + a] ??= (() => { let e = -9, u = 0; for (let i = 0; i < 40; i++) { const J = joints(yuru(who, 4.6, i / 40, new Float32Array(LEN)), who), k = J.P[a + 2].z - 3 * Math.max(0, J.P[a + 2].y - REST[who].j[a + 2].y - .05); if (k > e) { e = k; u = i / 40 } } return u })() }
+/* zıplayış. S.zp: s çıkıştan inişe 0..1 (düşey hızdan çıkar, uzun düşüşte 1'i geçer), h koşarak mı, on öndeki bacak.
+   Koşarken öndeki diz yukarı atılır, itiş bacağı geride uzar, inerken ön bacak yere uzanır. Yerinde iki bacak birden toplanır ve açılır */
+const ANAHTAR = [0, .25, .5, .8, 1, 2.2], es = (K, s) => { let i = 0; while (i < 4 && s > ANAHTAR[i + 1]) i++; const t = ss(0, 1, (s - ANAHTAR[i]) / (ANAHTAR[i + 1] - ANAHTAR[i])); return mix(K[i], K[i + 1], t) };
+/* uyluk açısı (öne +), diz büküğü, ayak ucu (aşağı +) */
+const ZB = { on: [[.55, 1.18, 1.12, .78, .46, .30], [.95, 1.45, 1.12, .48, .16, .35], [.15, .35, .20, -.12, -.10, .25]], ark: [[-.50, -.62, -.50, -.12, .10, -.10], [.12, .50, .95, 1.05, .80, .55], [.95, .85, .70, .40, .15, .35]], cift: [[.02, .25, .62, .50, .30, .32], [.05, .35, 1.05, .72, .40, .50], [.85, .60, .30, .05, -.05, .25]] };
+function sicra(J, S) {
+  const Z = S.zp, w = ss(0, .8, S.air), s = Z.s, sal = s > 1 ? Math.sin((S.hv || 0) * 9) * ss(1, 1.5, s) : 0; Z.on ||= J.P[16].z > J.P[20].z ? 14 : 18;
+  egil(J, w * mix(es([.10, .02, .16, .12, .16, .05], s), es([.16, .06, .10, .10, .18, .06], s), Z.h), 0, .8);
+  for (const a of [14, 18]) {
+    const on1 = a === Z.on, K = on1 ? ZB.on : ZB.ark, l = i => mix(es(ZB.cift[i], s) + (on1 ? .10 : -.06) * (i < 2 ? 1 : 0), es(K[i], s), Z.h), th = l(0) + sal * (on1 ? .22 : -.22), kn = Math.max(.04, l(1)), A = J.P[a], l1 = A.distanceTo(J.P[a + 1]), l2 = J.P[a + 1].distanceTo(J.P[a + 2]), x = a === 14 ? .06 : -.06;
+    uzan(J, a, V(A.x + x * (l1 + l2) * .5, A.y - l1 * Math.cos(th) - l2 * Math.cos(th - kn), A.z + l1 * Math.sin(th) + l2 * Math.sin(th - kn)), V(x, -Math.cos(th) + .02, Math.sin(th) + .02 + (kn < .3 ? 1 : 0)), w);
+    on(J, [a + 2, a + 3], Q().setFromAxisAngle(V(1, 0, 0), w * l(2))); const r = REST[J.who].j; J.P[a + 3].copy(r[a + 3]).sub(r[a + 2]).applyQuaternion(J.Q[a + 2]).add(J.P[a + 2])
+  }
+  /* kollar: koşarken ön bacağın karşısındaki kol önde, öteki geride açık; yerinde ikisi yukarı savrulur, inerken dengeye açılır */
+  for (const a of [7, 11]) { const d = a === 7 ? 1 : -1, one = (a === 7) !== (Z.on === 14), y = V(d * es([.10, .16, .30, .36, .30, .40], s), es([-.18, .10, -.06, -.16, -.24, .02], s) + sal * .06 * d, es([.30, .36, .24, .20, .24, .16], s)), k = one ? V(d * es([-.02, .02, .08, .16, .16, .36], s), es([-.20, -.06, -.10, -.20, -.26, 0], s), es([.32, .40, .38, .30, .18, .16], s)) : V(d * es([.16, .26, .34, .34, .24, .38], s), es([-.34, -.24, -.18, -.24, -.32, .04], s), es([-.24, -.28, -.20, -.06, .10, .10], s)); uzan(J, a, y.lerp(k, Z.h).add(J.P[a]), V(d * .7, -.5, -.6), w, true) }
 }
 /* Pozu dünyaya oturt: eğim, ayaklar, eller. ground(x,z) dünya yüksekliği */
 const YA = V(0, 1, 0), nr = V(), fp = V(), up1 = V(); 
 export function otur(S, f, ground, dt, out) {
   const J = joints(f, S.who), r = REST[S.who].j, sy = Math.sin(S.yaw), cy = Math.cos(S.yaw), gz = (x, z) => ground(S.x + x * cy + z * sy, S.z - x * sy + z * cy) - S.y, k = 1 - Math.exp(-dt * 22), ka = 1 - Math.exp(-dt * 70);
   if (S.mantle) { tirman(J, S); return uc(cik(J, out)) }
+  if (S.zp && S.air > .01) sicra(J, S);
+  if (S.durum === 'konus') { /* iniş: dizler yükü alır, sonra doğrulur */ const c = S.kg * mix(.17, .09, cl(S.v / 3)) * (1 - .8 * (S.crouch || 0)) * ss(0, .08, S.kn) * (1 - ss(.10, .44, S.kn)), e = [J.P[16].clone(), J.P[20].clone()]; if (c > .002) { J.P[0].y -= c; J.P[0].z -= c * .25; fk(J, 1); uzan(J, 14, e[0], V(.12, 0, 1), 1); uzan(J, 18, e[1], V(-.12, 0, 1), 1); egil(J, c * 1.7, 0, .75) } }
   const act = S.tumble > 0 ? 0 : 1 - S.air, up = cl(S.up, -.8, 1.3); egil(J, .30 * (S.sirt || 0) * (1 - .5 * S.crouch) + act * ((up > 0 ? .42 : .16) * up + .10 * S.stone + .22 * S.gust * cl(S.onRuzgar ?? 0, -.4, 1)), act * .16 * S.gust * (S.yanRuzgar || 0), .75);
   if (act > .02 && !S.on) {
     /* ayaklar gerçek zemine basar, kalça alttaki ayağa göre iner */
@@ -162,7 +183,7 @@ export function otur(S, f, ground, dt, out) {
   }
   /* fırtınada kolunu yüzüne siper eder; taşın yanındaysa taşa tutunur */
   if (S.tut > .02 && S.tutYer && !S.sirt) { for (const [a, s] of S.mesale > .02 ? [[7, 1]] : [[7, 1], [11, -1]]) { const h = S.tutYer, lx = (h.x - S.x) * cy - (h.z - S.z) * sy, lz = (h.x - S.x) * sy + (h.z - S.z) * cy, n = Math.hypot(lx, lz) || 1; /* arkasında kalan taşa el uzatmaz */ const on = S.tut * cl(lz / n * 2.5 + 1); if (on > .01) uzan(J, a, V(lx - lx / n * .24 + s * .15 * lz / n, 1.18 + s * .1, lz - lz / n * .24 - s * .15 * lx / n), V(s * .6, -.6, -.3), on, true) } }
-  if (S.mesale > .02 && act > .5) { uzan(J, 11, V(-.06, -.17, .38).add(J.P[11]), V(-.8, -.5, -.3), S.mesale * (1 - Math.min(1, S.reach * 1.2)), true); elCevir(J, 11, V(.30, -.16, 1), V(1, .12, -.25), S.mesale) } /* meşaleyi önünde tutar */
+  if (S.mesale > .02 && (act > .5 || S.zp)) { uzan(J, 11, V(-.06, -.17, .38).add(J.P[11]), V(-.8, -.5, -.3), S.mesale * (1 - Math.min(1, S.reach * 1.2)), true); elCevir(J, 11, V(.30, -.16, 1), V(1, .12, -.25), S.mesale) } /* meşaleyi önünde tutar */
   if (S.oksa > .02) { /* eğilip güvercine uzanır, gözü onda */ egil(J, (.42 + .46 * (S.crouch || 0)) * S.oksa, 0, .7); on(J, [5], Q().setFromAxisAngle(V(1, 0, 0), .28 * S.oksa)); fk(J, 1, 13); uzan(J, 11, S.okYer.clone(), V(-.8, -.35, -.5), S.oksa, true); elCevir(J, 11, V(.1, -.28, 1), V(.25, -1, -.2), S.oksa) }
   if (S.al > .02) { /* uzatılan matarayı sağ eliyle alır */ uzan(J, 11, S.alYer.clone(), V(-.8, -.55, -.35), S.al, true); elCevir(J, 11, V(.12, .05, 1), V(1, -.1, .1), S.al) }
   if (S.testi > .02) { /* testi: kolu yanda sarkar, dökerken öne uzanır */ const d = cl(S.dok || 0), y = J.P[13].z - J.P[11].z, w = S.testi * mix(.85, 1, d); uzan(J, 11, V(mix(S.who === 'm' ? -.19 : -.15, -.03, d), mix(-.49, -.10, d), mix(.05 + .42 * y, .53, d)).add(J.P[11]), V(-.7, -.4, -.8), w, true); elCevir(J, 11, V(.05, mix(-1, -.1, d), mix(.12, 1, d)), V(mix(1, .05, d), mix(0, -1, d), 0), S.testi) }
@@ -177,7 +198,7 @@ export const tirYol = (u, on) => ({ y: ss(.13, .68, u), ileri: ss(.02, .22, u) *
 function tirman(J, S) {
   const m = S.mantle, u = m.u, r = REST[S.who].j, cek = ss(.12, .52, u), bas = ss(.46, .74, u), kalk = ss(.74, .99, u), ta = m.tepe, on1 = Math.max(.1, m.on);
   J.P[0].y += -.10 * (1 - ss(0, .14, u)) - .16 * cek * (1 - bas) - .34 * bas * (1 - kalk); J.P[0].z += -.10 * cek * (1 - bas) - .06 * bas * (1 - kalk); fk(J, 1);
-  egil(J, -.10 * (1 - cek) * ss(0, .14, u) + .28 * cek * (1 - bas) + .95 * bas * (1 - kalk), Math.sin(u * 9) * .05 * (1 - kalk), .8);
+  egil(J, -.10 * (1 - cek) * ss(0, .14, u) + .42 * cek * (1 - bas) + .98 * bas * (1 - kalk), Math.sin(u * 9) * .05 * (1 - kalk), .8);
   /* eller kenarı bırakmaz, ta ki gövde üste geçene kadar */
   const hw = ss(0, .13, u) * (1 - ss(.72, .9, u)); for (const [a, s, g] of [[7, 1, 0], [11, -1, .035]]) { const gec = ss(g, .13 + g, u); uzan(J, a, V(s * .19, ta + .03 + .10 * Math.sin(gec * 3.14) * (1 - cek), Math.max(on1 + .05, .08)), V(s * .8, mix(-.6, .25, bas), mix(-.3, -.8, bas)), hw * gec, true) }
   /* ayaklar taşın yüzüne basarak çıkar; sağ diz tepeye atılır */

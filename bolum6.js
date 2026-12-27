@@ -185,5 +185,6 @@ class KirikKopru extends Sahne4 {
   gorev() { return this.hud().b }
   ipHud() { const I = this.ipY; if (I.hal === 'ip') return `İp ${I.i + 1} / ${IPY.length}, dayanma %${Math.max(0, Math.round(100 * (1 - I.ip[I.i].y)))}`; return I.bas ? 'Kalan üç ipten tepeye çık' : 'Yamaçtan sarkan iplere tutun' }
   hud() { return [{ a: 'Kırık Köprü', b: !this.gor ? 'Köprüden karşıya geç' : this.ckS >= 0 ? `Taştan taşa in: ${this.ckS + 1} / ${CK.length}` : 'Taş çıkıntılardan vadiye in' }, { a: 'Dereden Geçiş', b: 'Akıntıya karşı dereyi geç' }, { a: this.ipBit ? 'Yabancı Bir Kapı' : 'Kopan İpler', b: !this.ipBit ? this.ipHud() : this.o.me.z > 18 ? 'Evin kapısını çal' : 'Işığı yanan eve git' }, { a: 'Zirve', b: 'Rüzgârın estiği zirveye tırman' }][this.faz - 14] }
+  isYeri() { return this.faz === 16 && this.ipBit ? [[this.kapi.x, this.kapi.z]] : null }
 }
 for (const k of [14, 15, 16, 17]) sahneEkle(k, KirikKopru);
