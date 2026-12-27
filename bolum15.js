@@ -191,7 +191,7 @@ class Gol extends Karli {
   get tutYer() { return V(this.x9 - .02, .34, CZ + .30) }
   uzanan(t) { const M = V(this.x9 - .25, 3.15, DEL[1] + .95), H = this.tutYer, y = H.clone().sub(M).normalize(), l = M.distanceTo(H) + .22; this.sirik(M.addScaledVector(y, l - 2.6 * (1 - us(4.2, 6.1, t)) + .02 * Math.sin(t * 1.7)), y) }
   /* kurdun ağzından oyuncunun ellerine gerilen sırık */
-  gergin() { const M = this.bz.h.nokta(this.agN ??= this.bz.h.deri(...AG)), P = this.elH, y = P.clone().sub(M).normalize(); this.sirik(P.clone().addScaledVector(y, .24), y); this.sY = y }
+  gergin() { const M = this.bz.h.nokta(this.agN ??= this.bz.h.deri(...AG)), P = this.elH, y = P.clone().sub(M).normalize(); /* sırığın ucu ağzında biter, başından öteye geçmez */ this.sk.scale.y = 3.1 / 4.2; this.sirik(M.clone().addScaledVector(y, 3.07), y); this.sY = y }
   govde(rq) { if (!this.Q9) return null; rq.copy(this.Q9); return V() }
   /* dünya noktası, eğik gövdenin yerel ölçüsüne */
   yerelQ(p) { if (!this.Q9) return this.yerel9(p); const { me } = this.o; return p.clone().sub(V(me.x, me.y, me.z)).applyQuaternion(this.Q9.clone().invert()) }
