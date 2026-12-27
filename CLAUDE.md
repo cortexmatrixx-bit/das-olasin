@@ -40,7 +40,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | `ana.js`, `kadin.js`, `eskiya.js`, `cadi.js` | ana; kadınlar; eşkıya, atlı ve kervancı (`Adam`); cadı |
 | `hayvan.js`, `at.js`, `kus.js` | geyik, ayı, kurt (`deri`/`nokta`/`yuzey`: gövdedeki noktanın yeri; `uBo`/`uBa`/`uGk`: boyun, baş ve çene, göz kısma; kurt koşumu `Kosum` bolum14.js'te); at; güvercin |
 | `canavar.js`, `yilan.js`, `muhafiz.js` | kum canavarı; üç başlı yılan; Taş Muhafız |
-| `karabas.js`, `tren.js` | Karabaş (`Karabas`: havla, otur, takip, künye; gövdesi `model/kangal*`); buharlı tren (`Tren`, `rayKur`, `SuKulesi`, `Makas`, `sahanlik`) |
+| `karabas.js`, `tren.js` | Karabaş (`Karabas`: havla, otur, takip, künye; gövdesi `model/kangal*`); siyah kazanlı buharlı tren, siyah dumanlı (`Tren`, `rayKur`, `SuKulesi`, `Makas`, `sahanlik`) |
 | `ev.js`, `koyev.js`, `yikik.js`, `cesme.js` | zirvedeki ev; köy evi; yıkık ev; çeşme |
 | `ipler.js`, `kanat.js`, `yapim7.js`, `sihir.js` | kopan ipler; kanat; kanat yapımı; sihirli harita |
 | `kalp.js`, `fener.js`, `kar.js`, `kart.js` | altın kalp; yol fenerleri; kar, çam, alev, kızak; paylaşım kartı |
