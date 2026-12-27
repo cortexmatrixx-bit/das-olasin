@@ -2,7 +2,7 @@
 // mağara, kayıp yolcu ve gözetleme kulesi (bolum3b.js). Yolcu sahneleri yönetir; oyun.js yalnız Yolcu'yu bilir.
 import * as THREE from 'three';
 import { HAFIF, birlestir } from './telefon.js';
-import { FP, titret } from './insan.js';
+import { FP, titret, sik } from './insan.js';
 import { N, HALF, FN, clamp, fbm } from './dunya.js';
 import { hayvanYukle, Hayvan } from './hayvan.js';
 import { us, rasgele, dokular, zeminMat, Agaclar, Egrelti, gokYap, tahtaGeo, tahtaMat, kirisE, ipE, ipMat, govdeGeo, GazFeneri, Bocekler, Yasli } from './orman.js';
@@ -266,7 +266,7 @@ class Kopru extends Sahne {
   }
   asil(i) { const { me } = this.o, a = Math.floor(i), f = i - a; this.yer(Math.min(KP.n - 1, a), SV); const z = SV.z, y = SV.y; this.yer(Math.min(KP.n - 1, a + 1), SV); const h = us(0, 1, this.hang), y0 = mix(y, SV.y, f), z0 = mix(z, SV.z, f); me.y = mix(y0 + .03, y0 - .92, h); me.x = this.sal * .15; me.z = mix(z0, z0 - .42 - (this.zp || 0), h); this.basY = y0 }
   /* asılıyken eller ve ayaklar basamaklarda */
-  poz(J, uzan) { if (!(this.tutar && this.hang > .35)) return false; const { me } = this.o, k = us(.35, .9, this.hang), b = i => { this.yer(clamp(Math.round(i), KP.KOP, KP.n - 1), SV); return V(0, SV.y - me.y, SV.z - me.z) }, f = this.ti * .5 - Math.floor(this.ti * .5), l = f < .5 ? 0 : 1, A = b(this.ti + 1.4 + l), C = b(this.ti + 1.4 + (1 - l)), P = b(this.ti - 1.3 + (1 - l)), Q = b(this.ti - 1.3 + l); uzan(J, 7, V(.24, A.y + .05, A.z - .05), V(.8, -.5, -.6), k, true); uzan(J, 11, V(-.24, C.y + .05, C.z - .05), V(-.8, -.5, -.6), k, true); uzan(J, 14, V(.13, P.y + .12, P.z - .10), V(.5, .2, -1).negate().setX(.4), k); uzan(J, 18, V(-.13, Q.y + .12, Q.z - .10), V(-.4, -.2, 1), k); return true }
+  poz(J, uzan) { if (!(this.tutar && this.hang > .35)) return false; const { me } = this.o, k = us(.35, .9, this.hang), b = i => { this.yer(clamp(Math.round(i), KP.KOP, KP.n - 1), SV); return V(0, SV.y - me.y, SV.z - me.z) }, f = this.ti * .5 - Math.floor(this.ti * .5), l = f < .5 ? 0 : 1, A = b(this.ti + 1.4 + l), C = b(this.ti + 1.4 + (1 - l)), P = b(this.ti - 1.3 + (1 - l)), Q = b(this.ti - 1.3 + l); uzan(J, 7, V(.24, A.y + .05, A.z - .05), V(.8, -.5, -.6), k, true); uzan(J, 11, V(-.24, C.y + .05, C.z - .05), V(-.8, -.5, -.6), k, true); sik(J, k); uzan(J, 14, V(.13, P.y + .12, P.z - .10), V(.5, .2, -1).negate().setX(.4), k); uzan(J, 18, V(-.13, Q.y + .12, Q.z - .10), V(-.4, -.2, 1), k); return true }
   kam(a, b, dik) { const { me } = this.o; if (this.tutar) { const h = us(0, 1, this.hang); a.set(mix(3.4, dik ? 3.2 : 4.3, h), me.y + mix(2.2, 2.6, h), me.z - mix(4.2, dik ? 6 : 4.4, h)); b.set(0, me.y + mix(1, 1.5, h), me.z + mix(3, .4, h)); return [dik ? 72 : 62, 6] } return 0 }
   isik() { const k = this.kar, L = this.L, A = this.L0, C = this.L2; if (k > 0) { L.sis = A.sis.clone().lerp(C.sis, k); L.ust = A.ust.clone().lerp(C.ust, k); L.alt = A.alt.clone().lerp(C.alt, k); L.guc = mix(A.guc, .45, k); L.hemi = mix(A.hemi, 1.15, k); L.yog = mix(A.yog, .026, k); L.yagmur = us(.25, 1, k); L.gok.te = A.gok.te.clone().lerp(C.te, k); L.gok.br = A.gok.br.clone().lerp(C.br, k) } return L }
   ciz(dt, saat) { for (const m of this.sular) m.uniforms.uT.value = saat; this.yerlestir(dt); snd.level('yagmur', .30 + .3 * this.kar, mix(700, 5000, this.kar)) }

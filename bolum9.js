@@ -8,7 +8,7 @@ import { sahneEkle, A9 } from './bolum3.js';
 import { Tas, kayaOlsun } from './bolum4.js';
 import { kutle, DOKU, kucukTas } from './bolum8.js';
 import { V, mix, rnd, wrap, R3, son, YA, PI, gecici, suM, perdeM, tasUV, kirikTas, Basamakli, IpAgi } from './yapi9.js';
-import { uzan } from './insan.js';
+import { uzan, sik } from './insan.js';
 import * as snd from './ses.js';
 export const yukle9 = async () => { snd.paket(['d_tas0', 'd_tas1', 'd_carp', 'd_sutun', 'd_kilit', 'd_cark', 'd_nehir', 'd_cek', 'd_sav0', 'd_sav1', 'e_sel', 'e_tas', 'e_citir', 'e_kapak', 'o_makara', 'o_su', 'mz_savas', 'mz_takas']) };
 
@@ -197,8 +197,8 @@ class Kemer extends Basamakli {
     if (mode !== 'oyun') return 0; if (this.ok9) { const o = this.ok9, r = dik ? 1.5 : 1.12; a.copy(o.p).addScaledVector(o.n, r); a.y += .08; b.copy(o.p); return [56, 6] } if (me.z > UC && me.y > 15) { /* bacada kamera oyuncunun karşı duvarına yaslanır */ const y = this.o.bakis(), r = 2.1, x = clamp(me.x - Math.sin(y) * 2.9, -r, r), z = clamp(me.z - Math.cos(y) * 2.9, 71 - r, 71 + r); /* arkası duvarsa yukarı çıkıp aşağı bakar, oyuncu kadrajda kalır */ const k = us(1.7, .5, Math.hypot(x - me.x, z - me.z)); a.set(x, Math.min(me.y + mix(2.35, 2.9, k), RY - .5), z); b.set(me.x + Math.sin(y) * 1.2, me.y + mix(1.65, .9, k), me.z + Math.cos(y) * 1.2); return [mix(dik ? 86 : 74, dik ? 88 : 82, k), 7] } return 0
   }
   poz(J) {
-    super.poz(J); const { me } = this.o; if (this.vS && this.tt && this.vT) { const w = this.vT, e = this.yerel9(w.p), a = w.a * .5, d = a - Math.floor(a / 1.2) * 1.2 - .6; for (const [i, s] of [[7, 1], [11, -1]]) uzan(J, i, V(e.x + s * Math.cos(d) * .30, e.y + s * Math.sin(d) * .30, e.z - .06), V(s * .8, -.6, -.3), 1, true) } if (this.it9 > .01) for (const [i, s] of [[7, 1], [11, -1]]) uzan(J, i, V(s * .2, 1.98, .26), V(s * .8, -.2, -.5), this.it9, true);
-    if (this.tutar && !this.cik9) { const k = (this.kul || 0) * 4.2, a = Math.sin(k), z = Math.cos(k); uzan(J, 7, V(.42 + .20 * a, 1.22, .36 + .16 * z), V(.8, -.6, -.3), 1, true); uzan(J, 11, V(-.42 - .20 * a, 1.22, .36 + .16 * z), V(-.8, -.6, -.3), 1, true); uzan(J, 14, V(.12, .22 + .10 * a, -.10 + .22 * a), V(.2, .1, 1), .9); uzan(J, 18, V(-.12, .22 - .10 * a, -.10 - .22 * a), V(-.2, .1, 1), .9) }
+    super.poz(J); const { me } = this.o; if (this.vS && this.tt && this.vT) { const w = this.vT, e = this.yerel9(w.p), a = w.a * .5, d = a - Math.floor(a / 1.2) * 1.2 - .6; for (const [i, s] of [[7, 1], [11, -1]]) uzan(J, i, V(e.x + s * Math.cos(d) * .30, e.y + s * Math.sin(d) * .30, e.z - .06), V(s * .8, -.6, -.3), 1, true); sik(J) } if (this.it9 > .01) for (const [i, s] of [[7, 1], [11, -1]]) uzan(J, i, V(s * .2, 1.98, .26), V(s * .8, -.2, -.5), this.it9, true);
+    if (this.tutar && !this.cik9) { const k = (this.kul || 0) * 4.2, a = Math.sin(k), z = Math.cos(k); uzan(J, 7, V(.42 + .20 * a, 1.22, .36 + .16 * z), V(.8, -.6, -.3), 1, true); uzan(J, 11, V(-.42 - .20 * a, 1.22, .36 + .16 * z), V(-.8, -.6, -.3), 1, true); sik(J, 1, -.3); uzan(J, 14, V(.12, .22 + .10 * a, -.10 + .22 * a), V(.2, .1, 1), .9); uzan(J, 18, V(-.12, .22 - .10 * a, -.10 - .22 * a), V(-.2, .1, 1), .9) }
   }
   hud() { const f = this.faz, b = f === 26 ? 'Su kemerine ulaş' : f === 27 ? this.izg[1].a >= 1 ? 'Kanaldan çık' : 'Vanaları çevir, ızgaraları aç' : f === 28 ? this.kule ? 'Yarın içindeki kapıya koş' : 'Kuleye koş' : !this.vn[0] ? 'Vanayı çevir' : !this.vn[1] ? 'İkinci vanaya çık' : 'Demir kapağa tırman'; return { a: ['Kırık Kirişler', 'Su Baskını', 'Çöken Gözler', 'Tahliye Bacası'][f - 26], b } }
   gorev() { return this.hud().b }

@@ -12,7 +12,7 @@ import { Karli } from './bolum14.js';
 import { Gol, eldivenKur } from './bolum15.js';
 import { Istasyon, tunelAgzi, camUzak } from './bolum16.js';
 import { karli } from './kar.js';
-import { uzan, elCevir, tutus, egil, on } from './insan.js';
+import { uzan, elCevir, tutus, egil, on, yetis } from './insan.js';
 import { Adam } from './eskiya.js';
 import { Kadin } from './kadin.js';
 import { Karabas } from './karabas.js';
@@ -289,9 +289,9 @@ export class KaraTren extends Gol {
     if (S?.ad === 'ayir') { const w = us(2.4, 3.1, t); uzan(J, 7, V(.34, 1.86 + .03 * Math.sin(t * 7), .12), V(1, -.2, -.2), w); elCevir(J, 7, V(.22 * Math.sin(t * 7), 1, 0), V(0, 0, 1), w); const p = this.yerel9(V(-1.0, F + 1.0, ZF - LF + .1)); void p; gulumse(me.who, .9 * w); return }
     if (S?.ad === 'son') { if (S.uc) return; this.dizCok(J, 1, .95); egil(J, .34 + .012 * Math.sin(t * 1.5), .06, .1); this.oksa(J, 1, 1, true); uzan(J, 11, V(.20, .44, .40), V(-.9, -.4, -.4), 1, true); elCevir(J, 11, V(.7, -.2, .6), V(-.1, -.9, -.3), 1); return }
     const T = this.tt?.ad; if (T === 'kilit') { const p = this.yerel9(this.klt.position); el2((a, s) => { uzan(J, a, V(p.x + s * .05, p.y - .02, p.z - .03), V(s * .9, -.6, -.3), 1, true); elCevir(J, a, V(-s * .35, .25, .9), V(-s * .8, -.4, .1), 1) }); this.yum9 = [.7, .7] }
-    else if (T === 'reg') { const p = V(0, .50, 0).applyEuler(this.reg.rotation).add(this.reg.position), q = this.yerel9(p); egil(J, .06, 0, .1); this.kavra(J, q.x > -.05 ? 7 : 11, q, V(0, 1, 0).applyEuler(this.reg.rotation).applyAxisAngle(YA, -me.yaw), 1, V(0, 0, 1)); this.yum9 = [1, 1] }
-    else if (T === 'fren') { const c = this.yerel9(this.frn.position), r = this.frn.rotation.z % 1.57; egil(J, .10, 0, .1); el2((a, s) => { const f = (s > 0 ? .4 : PI - .4) - r + .78, p = V(c.x + Math.cos(f) * .19, c.y + Math.sin(f) * .19, c.z); this.kavra(J, a, p, V(-Math.sin(f), Math.cos(f), 0).multiplyScalar(s), 1, V(0, 0, 1)) }); this.yum9 = [1, 1] }
-    else if (T === 'ayir') { const p = this.yerel9(V(0, .70, 0).applyEuler(this.fv.rotation).add(this.fv.position)); egil(J, .30, 0, .1); el2((a, s) => this.kavra(J, a, p.clone().add(V(0, s > 0 ? -.10 : 0, 0)), V(0, 1, 0), 1, V(-s * .4, 0, 1))); this.yum9 = [1, 1] }
+    else if (T === 'reg') { const p = V(0, .50, 0).applyEuler(this.reg.rotation).add(this.reg.position), q = this.yerel9(p); egil(J, .06, 0, .1); yetis(J, [[q.x > -.05 ? 7 : 11, q]]); this.kavra(J, q.x > -.05 ? 7 : 11, q, V(0, 1, 0).applyEuler(this.reg.rotation).applyAxisAngle(YA, -me.yaw), 1, V(0, 0, 1)); this.yum9 = [1, 1] }
+    else if (T === 'fren') { const c = this.yerel9(this.frn.position), r = this.frn.rotation.z % 1.57; egil(J, .10, 0, .1); yetis(J, [[7, V(c.x + .14, c.y + .1, c.z)], [11, V(c.x - .14, c.y + .1, c.z)]]); el2((a, s) => { const f = (s > 0 ? .4 : PI - .4) - r + .78, p = V(c.x + Math.cos(f) * .19, c.y + Math.sin(f) * .19, c.z); this.kavra(J, a, p, V(-Math.sin(f), Math.cos(f), 0).multiplyScalar(s), 1, V(0, 0, 1)) }); this.yum9 = [1, 1] }
+    else if (T === 'ayir') { const p = this.yerel9(V(0, .70, 0).applyEuler(this.fv.rotation).add(this.fv.position)); egil(J, .30, 0, .1); yetis(J, [[7, p], [11, p]]); el2((a, s) => this.kavra(J, a, p.clone().add(V(0, s > 0 ? -.10 : 0, 0)), V(0, 1, 0), 1, V(-s * .4, 0, 1))); this.yum9 = [1, 1] }
     else if (T === 'kenar' || T === 'yapis') { const y = F + TABAN * 0 + 1.365, ya = T === 'yapis' ? 1 : 0; this.yp9 = (this.yp9 || 0) + (ya - (this.yp9 || 0)) * .2; const w = 1, ay = this.t * 3; el2((a, s) => { const k = (me.z + s * .24 + (me.v > .1 ? .08 * Math.sin(ay + (s > 0 ? 0 : PI)) : 0)), p = this.yerel9(V(1.40, y, k)); this.kavra(J, a, p, V(1, 0, 0), w, V(0, 0, 1)) }); egil(J, -.04 + .10 * this.yp9, 0, .1); this.yum9 = [1, 1] }
   }
 

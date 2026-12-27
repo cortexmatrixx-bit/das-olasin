@@ -12,7 +12,7 @@ import { Hayvan, hayvanYukle } from './hayvan.js';
 import { Isik } from './bolum11.js';
 import { Adam, kafes, cadir, mesale } from './eskiya.js';
 import { alevMat } from './kar.js';
-import { uzan, elCevir } from './insan.js';
+import { uzan, elCevir, parmakla } from './insan.js';
 import * as snd from './ses.js';
 /* ---------- sözler: kullanıcının kendi kayıtları, ses/b12_*.mp3 (kaynak-model/v2/bolum12-ses/kes.py keser; b13_, b14_, b15_ sonraki bölümlerin). [kim, yazı, kayıt yoksa saniye] ---------- */
 const SOZ = {
@@ -257,7 +257,7 @@ class Eskiya extends Isik {
   }
   poz(J) {
     Basamakli.prototype.poz.call(this, J); if (this.agU > .5 && this.dr.ag < 2) { const h = J.P[3]; for (const [a, s] of [[7, 1], [11, -1]]) { uzan(J, a, V(s * .30, h.y + .12, h.z + .40), V(s * .9, -.6, -.2), .95, true); elCevir(J, a, V(0, .85, .35), V(0, -.35, 1), .9) } }
-    const T = this.tt?.ad; if (T === 'kilit' || T === 'anah' || T === 'canta') { const p = this.yerel9(T === 'canta' ? CANTA.clone().setY(KY + .85) : T === 'anah' ? this.anh.position.clone().setY(KY + 1.28) : this.kfL(.80, .95).setY(KY + .98)); uzan(J, 11, p, V(-.8, -.6, -.3), us(0, .25, this.tt.u), true); if (T === 'canta') uzan(J, 7, p.clone().add(V(.16, 0, 0)), V(.8, -.6, -.3), us(0, .25, this.tt.u), true) }
+    const T = this.tt?.ad; if (T === 'kilit' || T === 'anah' || T === 'canta') { const p = this.yerel9(T === 'canta' ? CANTA.clone().setY(KY + .85) : T === 'anah' ? this.anh.position.clone().setY(KY + 1.28) : this.kfL(.80, .95).setY(KY + .98)); uzan(J, 11, p, V(-.8, -.6, -.3), us(0, .25, this.tt.u), true); parmakla(J, 11, .8, us(.2, .4, this.tt.u)); if (T === 'canta') uzan(J, 7, p.clone().add(V(.16, 0, 0)), V(.8, -.6, -.3), us(0, .25, this.tt.u), true) }
   }
 
   /* ---------- gösterge, ışık, çizim ---------- */
