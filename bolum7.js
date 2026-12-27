@@ -227,6 +227,7 @@ export class KanatPesinde extends Sahne4 {
   }
   gorev() { const q = this.hud(); return q.b }
   hud() { const n = Object.values(this.top).reduce((a, b) => a + b, 0), e = this.eksik(); return [{ a: 'Kanat Yapımı', b: this.sn ? '' : e ? `Malzeme topla: ${n} / 12` : 'Işıklı yere dön, kanadı yap' }, { a: 'Süzülüş', b: this.uc7 ? this.hi >= IKI ? 'Rüzgâra diren!' : `Halka ${this.hi + 1} / ${IKI}` : 'Uçurumdan atla' }, { a: this.tir ? 'Kaya Çıkıntısı' : 'Tek Kanat', b: this.tir ? `Tepeye ${Math.max(0, TER.y - this.o.me.y).toFixed(0)} m` : this.uc7 ? this.hi >= this.H.length ? 'Tutun!' : `Halka ${this.hi - IKI + 1} / ${this.H.length - IKI}` : 'Kenardan atla' }, { a: 'Taş Kapı', b: 'Vadinin sonundaki kapıya git' }][this.faz - 18] }
+  isYeri() { if (this.faz === 21) return this.on7 && [[this.on7.x, this.on7.z]]; if (this.faz !== 18) return null; return !this.dedi.basla7 || !this.eksik() ? [[IS.x, IS.z, undefined, .9]] : this.mlz.filter(q => !q.al && this.top[q.tur] < TUR[q.tur][1]).map(q => [q.x, q.z]) }
 }
 /* tırmanışın başladığı ayak yüksekliği ve ellerin ayaktan yüksekliği */
 const YERY = 56.35, TIR0 = 26.6, EL7 = 1.86;

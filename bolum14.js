@@ -59,6 +59,7 @@ export class Karli extends Isik {
     this.oy9 = mode === 'oyun' || mode === 'sahne9'; snd.level('yagmur', 0, 900); if (mode === 'oyun') this.izle9()
     /* soğukta nefes */ if (J && this.oy9 && (this.nf = (this.nf || 0) - dd) <= 0) { this.nf = this.o.me.v > 3 ? 1.6 : 2.8; this.o.puff(J.P[5].clone().add(V(0, -.02, .16)).applyMatrix4(root), 4, .22, 0xb8c6da, -.15, .9) }
   }
+  isYeri() { return null }
 }
 
 /* buz: donmuş damarlar, beyaz çatlaklar, içine sıkışmış hava */
@@ -170,6 +171,7 @@ if (z > 62 && !this.gc9) { this.gc9 = 1; this.B.sonraki() } if (z > 54) { this.a
     let yk = null, yd = 1e9; for (const q of this.at9) { if (!q.yan) continue; q.t += dd; const g = Math.min(1, q.t / 1.6), d = Math.hypot(q.x - me.x, q.z - me.z); q.al.forEach((e, i) => { e.visible = d < 60; e.material.uniforms.k.value = g; e.scale.set((1.15 - i * .3) * g * (.96 + .06 * Math.sin(saat * 13 + i * 2)), (1.25 - i * .35) * g * (.94 + .08 * Math.sin(saat * 9 + i)), 1) }); if (d < yd) { yd = d; yk = q } } if (yk) { this.isL.position.set(yk.x, yk.y + .95, yk.z); this.isL.intensity = 15 * Math.min(1, yk.t / 1.6) * (1 + .08 * Math.sin(saat * 11) * Math.sin(saat * 7.3)); this.kar.U.uLP.value.copy(this.isL.position) }
     const q = this.oy9; snd.level('ates', q ? .75 * clamp(1 - yd / 10) ** 1.6 : 0); snd.level('ruzgar', q ? mix(.22, .34, ac) + .5 * gk * (this.sig ? .5 : 1) : .12, 700 + 900 * gk); this.cubuk('Sıcaklık', mode === 'oyun' ? this.isi : null); this.aksiyon(dd, !q ? null : this.faz === 48 && z < 52 ? 'gizli' : null, 'mz_sakin')
   }
+  isYeri() { const q = this.faz === 47 && this.at9.find(e => !e.yan); return q ? this.odun < q.n ? this.dl9.filter(d => !d.al).map(d => [d.x, d.z]) : [[q.x, q.z, undefined, 1]] : null }
 }
 const me9 = me => me.fly || me.mantle || me.tumble > 0;
 for (const k of [47, 48]) sahneEkle(k, Tipi);
@@ -338,6 +340,7 @@ class Cig extends Karli {
     /* yalayan dil */ { const S = this.sn, d = this.dil, v = S?.ad === 'yavru' && S.yl > .5 && S.q < 0; d.visible = !!v; if (v) { const K = S.K, u = .5 + .5 * Math.sin(S.t * 11 + 1); K.h.nokta(K.n9.ag, d.position); d.scale.set(.013, .004, .018 + .016 * u); d.rotation.set(-.5 - .5 * u, K.yaw, 0, 'YXZ') } }
     snd.level('kizak', q0 && this.h9 <= 0 && this.v9 > .3 ? .14 + .035 * this.v9 : 0, 2400 + this.v9 * 250); snd.level('taslasma_dongu', q0 && this.cig ? .30 + .7 * clamp(1 - this.ara9 / 32) : 0, 520); snd.level('ruzgar', q0 ? .2 + .012 * this.v9 : .1, 700 + this.v9 * 40); this.cubuk('Çığla ara', mode === 'oyun' && this.cig ? this.ara9 / 30 : null); this.aksiyon(dd, q0 && this.cig ? 'aksiyon' : null, this.on9 ? 'mz_aile' : null)
   }
+  isYeri() { if (!this.on9) return null; const b = this.bz, g = this.kg.position; return !this.bg9 ? [[b.x, b.z, undefined, .9]] : this.sp[0] + this.sp[1] < 2 ? this.yv.map((q, i) => this.sp[i] ? null : [q.x, q.z]) : [[g.x, g.z, undefined, 1.2]] }
 }
 const me0 = (S, s) => Z0 + s - S.lap * PER, kY = z => Math.atan2(kx(z + .5) - kx(z - .5), 1), dun9 = (m, x, z) => V(x, 0, z).applyMatrix4(m);
 sahneEkle(46, Cig);
@@ -392,5 +395,6 @@ class Kulube extends Karli {
     this.rz.set(.7 + .5 * Math.sin(saat * .35), 0, -.5); for (const u of this.uf) u.m.color.copy(u.a).lerp(this.L.sis, .74); const ic = this.icS9 = (this.icS9 || 0) + ((this.icerde() ? 1 : 0) - (this.icS9 || 0)) * .08; this.kM9 = .42 * (1 - ic); super.ciz(dt, saat, mode, J, root); this.kap.rotation.y = 1.75 * this.kd; this.icL.intensity = 2.2 + 1.2 * ic; this.kor9.color.setRGB(.9 + .3 * Math.sin(saat * 1.7), .18 + .05 * Math.sin(saat * 1.7), .03); if (this.oy9 && this.ac9 && (this.dmT = (this.dmT || 0) - dt) < 0) { this.dmT = .5; this.o.puff(this.l9(-1.55, .95, -1.35), 1, .15, 0x8a8a90, -.35, 1.6) } if (this.oy9 && (this.bcT = (this.bcT || 0) - dt) < 0) { this.bcT = .35; this.o.puff(this.l9(1.7, 5.0, -.6), 2, .35, 0x9a9ca4, -.5, 2.2) }
     snd.level('ruzgar', this.oy9 ? mix(.24, .07, ic) : .1, mix(650, 320, ic)); this.aksiyon(Math.min(dt, .05), null, 'mz_sakin')
   }
+  isYeri() { const K = this.E.kapi; return !this.ac9 ? [[K.x, K.z - 1.1]] : this.bn < 3 ? this.bul9.filter(q => !q.g).map(q => [q.p.x, q.p.z, undefined, .5]) : this.ort.filter(q => q.u < 1).map(q => [q.x, q.z, undefined, .9]) }
 }
 sahneEkle(49, Kulube);

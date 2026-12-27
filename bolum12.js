@@ -283,5 +283,6 @@ class Eskiya extends Isik {
   agCiz(I) {
     const { me, W } = this.o, u = this.agU, y0 = W.h(0, AGZ), N = HAFIF ? 9 : 11, M = 6, [a, s, c] = this.agM9 || [0, 0, 1], T = this.agD, L = T.y - this.agY, P = (i, j) => { const f = i / N * 6.283, t = j / M, r1 = 1.9 * t, r2 = .62 * Math.sin(PI * Math.pow(t, .56)) * (1 + .1 * Math.cos(f * 3)) + .05, yb = -.50 + 2.45 * Math.pow(t, 1.2), k = V(Math.cos(f) * r2, -L + yb, Math.sin(f) * r2), d = V(T.x + k.x * c - k.y * s, T.y + k.x * s + k.y * c, AGZ + k.z); return V(Math.cos(f) * r1, y0 + .05, AGZ + Math.sin(f) * r1).lerp(d, u) }; const G = []; for (let i = 0; i < N; i++) { G.push([]); for (let j = 0; j <= M; j++) G[i].push(P(i, j)) } for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const q = G[(i + 1) % N]; I.kos(G[i][j], G[i][j + 1], .009); if (j) I.kos(G[i][j], q[j], .009); I.kos(G[i][j], q[j + 1], .007) } const t = G[0][M].clone().add(G[N >> 1][M]).multiplyScalar(.5); I.kos(t, T, .022)
   }
+  isYeri() { const d = this.dr, p = q => [[q.x, q.z]]; if (this.faz === 40) return !d.canta ? [[CANTA.x - .9, CANTA.z]] : !d.cakil && this.nb[2].hal === 'gez' ? p(CAKIL) : [[YKF.x, YKF.z, undefined, 1.15]]; if (this.faz !== 41) return null; return !d.anah ? p(ANAH) : !d.kerv ? p(this.kfL(.3, 1.5)) : null }
 }
 for (const k of [38, 39, 40, 41]) sahneEkle(k, Eskiya);

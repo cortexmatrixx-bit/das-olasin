@@ -5,6 +5,7 @@ import { FP, titret } from './insan.js';
 import { N, HALF, clamp, fbm } from './dunya.js';
 import { Col, kumul } from './seviye4.js';
 import { KoyEv, KAPI } from './koyev.js';
+import { Hedefler } from './hedef.js';
 import * as snd from './ses.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), YA = V(0, 1, 0), mix = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), us = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t) };
 /* ayar: tas taşlaşma hızı (saniyede), dur dururken katı, tipi fırtınada açıktayken eklenen, batak batakta eklenen, su kuyunun, kalp kalbin götürdüğü; isi güneşte bunalma hızı, golge serinleme hızı */
@@ -26,7 +27,7 @@ export class Kuslar extends Col {
     if (this.kurulu) return; super.hazirla(); const { scene, ev } = this.o; for (const e of [this.tikac, this.gol, this.cesme, this.hurma, this.ot]) e.visible = false;
     /* ufka kadar tepeler */
     const uf = this.g.children.find(e => e.geometry?.type === 'RingGeometry'); if (uf) { const g = new THREE.RingGeometry(93, 640, HAFIF ? 90 : 160, HAFIF ? 16 : 30).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); const q = 93 + 547 * Math.pow(Math.max(0, r - 93) / 547, 2.1); x *= q / r; z *= q / r; r = q; const t = us(94, 150, r); p.setXYZ(i, x, 6.6 - .4 * (1 - t) + t * (6 * (kumul(x * .42 + 9, z * .42) - .35) + 13 * us(110, 420, r) * Math.pow(fbm(x * .011 + 7, z * .011 + 2, 3), 1.3)), z) } g.computeVertexNormals(); uf.geometry.dispose(); uf.geometry = g; uf.position.y = 0; uf.material.color.setHex(0xb48249) }
-    this.ev = new KoyEv(scene, ev.mat);
+    this.ev = new KoyEv(scene, ev.mat); this.hd = new Hedefler(scene);
     /* uzaktaki güvercini belli eden sıcak ışık */
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.12, 'rgba(255,248,225,.75)'); g.addColorStop(.35, 'rgba(255,226,160,.20)'); g.addColorStop(1, 'rgba(255,210,130,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
     this.nur = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, fog: false, opacity: 0 })); this.nur.renderOrder = 19; scene.add(this.nur);
@@ -34,7 +35,7 @@ export class Kuslar extends Col {
     this.hale = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.nur.material.map, color: 0xffb75c, blending: THREE.AdditiveBlending, transparent: false, depthTest: false, depthWrite: false, fog: false, opacity: 0 })); this.hale.renderOrder = 1; /* yerin üstüne, ananın ve oyuncunun altına çizilir */ this.hale.material.color.multiplyScalar(3.4); this.hale.visible = false; scene.add(this.hale);
     { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), d = x.createImageData(128, 128); for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) { const u = (i - 63.5) / 64, v = (j - 63.5) / 64, n = fbm(i * .045 + 3, j * .045 + 9, 4), q = (j * 128 + i) * 4, t = .80 + .28 * n; d.data[q] = d.data[q + 1] = d.data[q + 2] = 255 * Math.min(1, t); d.data[q + 3] = 255 * clamp(us(1, .25, Math.hypot(u, v) + (n - .5) * .55) * (.55 + .7 * n)) } x.putImageData(d, 0, 0); const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; this.bulut = Array.from({ length: 22 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T, transparent: true, depthWrite: false, opacity: 0, rotation: i * 1.7 })); s.renderOrder = 6; s.visible = false; s.a = i * 2.4; s.h = (i % 6) / 5; s.r = .35 + .65 * ((i * 7) % 11) / 11; scene.add(s); return s }) }
   }
-  goster(v) { super.goster(v); if (!this.kurulu) return; this.nur.visible = v; if (!v) this.ev.g.visible = false; this.tikac.visible = this.gol.visible = this.cesme.visible = this.hurma.visible = this.ot.visible = false }
+  goster(v) { super.goster(v); if (!this.kurulu) return; this.nur.visible = v; if (!v) { this.ev.g.visible = false; this.hd.gizle() } this.tikac.visible = this.gol.visible = this.cesme.visible = this.hurma.visible = this.ot.visible = false }
   kapat() { super.kapat(); if (this.kurulu) { this.o.kus.gizle(); this.o.kus.vardi = null; this.o.ana.uL.value = -9; this.o.ana.goster(true); this.isilt(0); for (const b of this.bulut) b.visible = false; this.o.kus.buyuk = 1 } this.zaman = 1; this.sal = this.bun = 0; this.aks = this.bat = 0 }
   /* serabın ananın üstüne vuran yumuşak ışığı */
   isilt(k) { const m = this.o.ana.e.material; this.isL = k; m.emissive.setRGB(1, .80, .52); m.emissiveIntensity = .14 * k; this.hale.material.opacity = .62 * k; this.hale.visible = k > .01; this.o.ana.e.renderOrder = k > .01 ? 2 : 0; for (const e of this.o.onde()) e.renderOrder = k > .01 ? 3 : 0 }
@@ -134,6 +135,7 @@ export class Kuslar extends Col {
     if (this.hale.visible) { const dx = y.x - kam.p.x, dz = y.z - kam.p.z, l = Math.hypot(dx, dz) || 1; this.hale.position.set(y.x + dx / l * .3, y.y + .95, y.z + dz / l * .3); this.hale.scale.set(4.4, 5.2, 1).multiplyScalar(1 + .04 * Math.sin(saat * 1.8)) }
   }
   ciz(dt, saat, mode, J, root, kam, uPx) {
+    /* görev çemberi: dolu kuyu, sonunda evin kapısı */ this.hd.ciz(dt, saat, this.o.me, mode !== 'oyun' ? null : this.ev.g.visible ? [[this.kapi.x, this.kapi.z]] : this.kuyu.filter(k => k.dol >= 1).map(k => [k.x, k.z, undefined, 1.35]), (x, z) => this.o.W.h(x, z));
     super.ciz(dt, saat, mode, J, root, kam, uPx); if (!this.kurulu) return; const { kus, ana, me } = this.o; if (mode === 'son' || mode === 'tas') { this.zaman = 1; this.sal = this.bun = 0 } this.bulutCiz(dt, saat, kam); ana.adim(dt, saat, this.anaYer, V(me.x, 0, me.z), null, 0);
     /* uzakta kuş büyür: gözde hep sekiz metredeki kadar görünür */ { const d = kam.p.distanceTo(kus.pos), k = kus.g.visible && (mode === 'oyun' || mode === 'tas') ? us(9, 20, d) * (.26 + .06 * Math.sin(saat * 3.1)) * (1 - .55 * clamp(this.o.gust.k)) : 0; this.nur.position.copy(kus.pos); this.nur.position.y += .16; this.nur.scale.setScalar(d * .075 + .2); this.nur.material.opacity = k; kus.buyuk = (kus.buyuk || 1) + (((mode === 'oyun' || mode === 'tas' || (mode === 'giris8' && kus.hal === 'uc' && d > 5)) ? clamp(d / 8, 1, 4.2) : 1) - (kus.buyuk || 1)) * (1 - Math.exp(-dt * 3)) }
     this.ev.isikM.color.setRGB(2.4, 1.25, .42).multiplyScalar((mix(.35, .72, this.aks) + .5 * this.bat) * (1 + .05 * Math.sin(saat * 9) * Math.sin(saat * 5.3)));

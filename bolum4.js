@@ -119,6 +119,7 @@ class Koy extends Sahne4 {
   }
   ciz(dt, saat, mode, J, root) { super.ciz(dt, saat, mode, J, root); const s = Math.sin(saat * 1.05) * .17 + Math.sin(saat * .43) * .06; this.canE.rotation.z = s; this.li.intensity = 16 * (1 + .06 * Math.sin(saat * 9) * Math.sin(saat * 5.3)); snd.dongu('d_yaprak', mode === 'oyun' ? .22 : 0) }
   hud() { return { a: 'Terk Edilmiş Köy', b: this.o.me.z > 24 ? 'Işığı yanan evin kapısını çal' : 'Köyü dolaş, birini ara' } }
+  isYeri() { const a = this.ar, h = this.han, s = Math.sin(a.yaw), c = Math.cos(a.yaw), D = 2.55 * a.u - 1.9; return a.u < 1 ? [[a.x + s * D, a.z + c * D]] : h.ac ? null : [[h.x, h.z - .9]] }
 }
 sahneEkle(7, Koy);
 
@@ -238,6 +239,7 @@ class Gecit extends Sahne4 {
     for (const f of this.ate) f.yak(1, .1 * Math.sin(saat * 3))
   }
   hud() { if (this.faz === 'yol') return { a: 'Taş Geçit', b: 'Ormanı geç, geçide ulaş' }; if (this.faz === 'savas' || this.faz === 'cokus') { const n = this.y.b.filter(b => b.can <= 0).length, c = this.y.b.reduce((a, b) => a + Math.max(0, b.can), 0); return { a: 'Üç Başlı Yılan', b: `Taş kesilen baş ${n} / 3`, c: c ? `Yılanın gücü ${'●'.repeat(c)}${'○'.repeat(9 - c)}` : '', y: 1 } } return { a: 'Taş Geçit', b: this.kpY > 2 ? 'Geçitten çık' : `Kalp taşı ${this.top} / 5` } }
+  isYeri() { return this.faz === 'yol' || this.faz === 'savas' || this.faz === 'cokus' || this.koy ? null : this.top < 5 ? this.kt.filter(k => !k.al).map(k => [k.x, k.z, k.y + .03]) : [[0, KAPI2 - 1, undefined, .8]] }
 }
 sahneEkle(8, Gecit);
 
@@ -281,5 +283,6 @@ export class Degirmen extends Sahne4 {
     super.ciz(dt, saat, mode, J, root); const { me, puff } = this.o; this.su.uniforms.uT.value = saat; this.ck.rotation.z = -saat * .55; const o = mode === 'oyun' || mode === 'sahne9', d = Math.hypot(me.x - this.cy.x, me.z - this.cy.z), n = Math.abs(me.z - NZ); snd.dongu('d_nehir', o ? .55 * clamp(1 - n / 70) ** 2 : 0); snd.dongu('d_cark', o ? .7 * clamp(1 - d / 45) ** 2 : 0); snd.dongu('d_yaprak', o ? .12 : 0); if (o && d < 40 && (this.dm = (this.dm || 0) - dt) < 0) { this.dm = .09; puff(V(this.cy.x - 2.3 + rnd(-.4, .4), SU + rnd(.1, 1.2), this.cy.z + rnd(-.5, .5)), 2, .8, 0xbfd4da, 7, .6) } const k = this.isk || 0; this.kl.intensity += (12 * k - this.kl.intensity) * (1 - Math.exp(-dt * 9)); this.icM.color.setRGB(.02 + .9 * k, .012 + .42 * k, .006 + .13 * k)
   }
   hud() { return { a: 'Eski Değirmen', b: this.o.me.z > 24 ? 'Değirmenin kapısına git' : 'Irmağı geç, değirmene ulaş' } }
+  isYeri() { return [[this.kd.x - .9, this.kd.z, undefined, .7]] }
 }
 sahneEkle(9, Degirmen);

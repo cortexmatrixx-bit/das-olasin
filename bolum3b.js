@@ -92,6 +92,7 @@ class Magara extends Sahne {
     snd.level('yagmur', .10, 900); snd.level('ruzgar', .05 + .5 * (this.hava || 0), 500)
   }
   hud() { const g = Math.round(this.B.gaz * 100); return { a: 'Karanlık Mağara', b: `Çıkışa ${Math.max(0, Math.round(this.kalan || 0))} m`, c: this.al ? g ? `Fener %${g}` : 'Fener söndü' : '', y: g < 30 } }
+  isYeri() { const { me } = this.o; if (!this.al) return this.fy && [[this.fy.x, this.fy.z, undefined, .75]]; const l = this.lm.filter(q => !q.yan).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0]; return l && [[l.x - Math.sin(l.a) * .7, l.z - Math.cos(l.a) * .7]] }
 }
 sahneEkle(4, Magara);
 
@@ -170,6 +171,7 @@ class Kayip extends Sahne {
     if (this.faz === 'don' && this.canta.visible) { /* çanta omzunda sallanır */ const c = Math.cos(me.yaw), s = Math.sin(me.yaw), x = .30, z = .02; this.canta.position.set(me.x + x * c + z * s, me.y + .66 + .02 * Math.sin(me.ph * 12.6), me.z - x * s + z * c); this.canta.rotation.set(0, me.yaw + Math.PI / 2, .08 * Math.sin(me.ph * 6.3)) } snd.level('yagmur', .05, 800)
   }
   hud() { if (this.faz === 'ara') return { a: 'Kayıp Yolcu', b: 'Çantayı bul', ...(this.yakin && !this.kac ? { c: this.al9 ? 'Nefes alıyor, yürü' : 'Nefes veriyor, DUR', y: !this.al9 || this.uyan > .6 } : {}) }; if (this.faz === 'don') return { a: 'Kayıp Yolcu', b: 'Çantayı yaşlıya götür' }; return { a: 'Kayıp Yolcu', b: 'Yaşlıyla ormandan çık', c: this.uz > 11 ? `Yaşlı ${Math.round(this.uz)} m geride` : '', y: this.uz > 15 } }
+  isYeri() { const k = this.kk, y = this.B.yasli.pos; return this.faz === 'ara' ? [[this.cy.x, this.cy.z, undefined, .7]] : this.faz === 'don' ? [[y.x, y.z, undefined, .9]] : this.khal === 2 ? [[k.x + .7, k.z + 1.4]] : this.khal ? null : [[k.x, k.z - 1.6]] }
 }
 /* kenarları yumuşak yastık kutu */
 function yastik(x, y, z) { const g = new THREE.BoxGeometry(x, y, z, 6, 6, 4), p = g.attributes.position, a = V(), b = V(x / 2, y / 2, z / 2), r = Math.min(x, y, z) * .32; for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); const c = V(clamp(a.x + b.x, r, x - r) - b.x, clamp(a.y + b.y, r, y - r) - b.y, clamp(a.z + b.z, r, z - r) - b.z), d = a.clone().sub(c); if (d.lengthSq() > 0) a.copy(c).addScaledVector(d.normalize(), r); p.setXYZ(i, a.x, a.y, a.z) } g.computeVertexNormals(); return g }
@@ -276,5 +278,6 @@ class Kule extends Sahne {
     { const a = saat * .16, M = new THREE.Matrix4(), Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, a + Math.PI / 2, -.35, 'YXZ')); this.kr.setMatrixAt(0, M.compose(V(18 + Math.sin(a) * 38, KU.ust + 9 + 3 * Math.sin(saat * .3), 55 + Math.cos(a) * 38), Q, V(3.2, 3.2, 3.2))); this.kr.instanceMatrix.needsUpdate = true } snd.level('ruzgar', .22 + .45 * (this.rK || 0), 1500)
   }
   hud() { const { me } = this.o; if (this.faz === 'tepe') return { a: 'Gözetleme Kulesi', b: `Sepet %${Math.round((this.sepet || 0) * 100)}`, c: this.rH ? 'Rüzgâr var, çevirme' : '', y: 1 }; return { a: 'Gözetleme Kulesi', b: `Tepeye ${Math.max(0, Math.ceil(KU.ust - me.y))} m` } }
+  isYeri() { return this.faz === 'yer' ? [[0, 0, KU.y + .05, .7]] : this.faz === 'tepe' && this.sepet < 1 ? [[.5, 1.6, KU.ust]] : null }
 }
 sahneEkle(6, Kule);

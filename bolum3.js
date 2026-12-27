@@ -6,6 +6,7 @@ import { FP, titret, sik } from './insan.js';
 import { N, HALF, FN, clamp, fbm } from './dunya.js';
 import { hayvanYukle, Hayvan } from './hayvan.js';
 import { us, rasgele, dokular, zeminMat, Agaclar, Egrelti, gokYap, tahtaGeo, tahtaMat, kirisE, ipE, ipMat, govdeGeo, GazFeneri, Bocekler, Yasli } from './orman.js';
+import { Hedefler } from './hedef.js';
 import * as snd from './ses.js';
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), YA = V(0, 1, 0), mix = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), R3 = h => new THREE.Color(h);
 /* ayar: tas taşlaşma hızı (saniyede), dur dururken katı, kalp kalbin götürdüğü, dus düşmenin eklediği */
@@ -64,12 +65,15 @@ export class Sahne {
   }
   /* p'yi baştan (bas: yerden yükseklik) duvara gelmeden önceki noktaya çeker. Yer çok darsa kamera duvarı delmez, başın üstüne çıkar. dolu: sahneninkinden başka bir sınama */
   kisalt(p, bas = 1.5, dolu = (x, y, z) => this.dolu(x, y, z)) {
+    if (this.B.dar === null) { this.B.dar = { bas, dolu }; return } /* oynarken yerini Yolcu.darKam bulur */
     const { me } = this.o, a = V(me.x, me.y + bas, me.z), d = p.clone().sub(a), l = d.length(), var_ = t => dolu(a.x + d.x * t, a.y + d.y * t, a.z + d.z * t); if (l < .1 || var_(0)) return; const n = Math.max(12, Math.ceil(l / .16)); let i = 1; while (i <= n && !var_(i / n)) i++; if (i > n) return;
     let u = (i - 1) / n, v = i / n; for (let k = 0; k < 5; k++) { const m = (u + v) / 2; if (var_(m)) v = m; else u = m } const s = Math.max(.12, u * l - .1); p.copy(a).addScaledVector(d, s / l); for (let y = (1.2 - s) * .95; y > .04; y -= .12) if (!dolu(p.x, p.y + y + .1, p.z) && !dolu(p.x, p.y + y * .5, p.z)) { p.y += y; break }
   }
   isik() { return this.L } ciz() { } kam() { return 0 } kamDuzelt() { return 0 } sahneAdim() { } hud() { return null }
   hiz(still) { return A9.kolay * A9.tas * (still > .5 ? A9.dur : 1) }
   kapat() { const { scene } = this.o; scene.remove(this.g); this.g.traverse(e => { if (e.isMesh || e.isPoints) { if (e.geometry !== this.o.kayaGeo && !e.geometry.kalici) e.geometry.dispose(); if (e.material.gecici) { e.material.map?.dispose(); e.material.dispose() } } }) }
+  /* görev çemberinin yeri */
+  isYeri() { return null }
 }
 /* ---------- ağaca kazınmış işaret, üstünü yosun örtmüş ---------- */
 const CV = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
@@ -103,6 +107,20 @@ export function ormanPerde(S, x, y, z, a, { h = 24, r = 19, renk = ['#8d9c9f', '
   const R = rasgele(1280), t = CV(1024, 256, c => { const g = c.createLinearGradient(0, 0, 0, 256); renk.forEach((k, i) => g.addColorStop([0, .55, 1][i], k)); c.fillStyle = g; c.fillRect(0, 0, 1024, 256); for (let k = 0; k < 3; k++) { c.fillStyle = `rgba(${G.map(v => Math.round(v * (1 - k * .2)))},${.22 + k * .16})`; for (let i = 0; i < 34; i++) { const x = R(1024), w = R(3, 7) * (1 + k * .7); c.beginPath(); c.moveTo(x - w, 256); c.lineTo(x - w * .5, 0); c.lineTo(x + w * .5, 0); c.lineTo(x + w, 256); c.fill(); for (let j = 0; j < 7; j++) { const Y = R(150), l = R(18, 46) * (1 + k * .4), s = R() < .5 ? -1 : 1; c.beginPath(); c.moveTo(x, Y); c.quadraticCurveTo(x + s * l * .6, Y + 3, x + s * l, Y + 16); c.quadraticCurveTo(x + s * l * .5, Y + 12, x, Y + 7); c.fill() } } } });
   const m = new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false }); m.gecici = 1; const e = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40, 1, true, a - 1.5, 3), m); e.position.set(x, y + h / 2, z); S.g.add(e); return e
 }
+/* ---------- kamera için engel ızgarası ----------
+   dolu() yalnız duvarları bilir; direk, kiriş, makine, çatı gibi duran parçalar sahnenin kendi üçgenlerinden 25 cm'lik kutulara yazılır (sahne kurulurken bir kez).
+   Yerinden oynayan ya da gizlenen parçanın kutuları silinir: açılan kapı kameraya engel sayılmaz */
+class Engel {
+  constructor(g) {
+    this.m = new Map(); this.l = []; this.t = 0; g.updateMatrixWorld(true); const a = V(), c = V(), u = V(), v = V(), p = V(), L = [];
+    const gez = e => { if (!e.visible) return; for (const q of e.children) gez(q); if (!e.isMesh || e.isInstancedMesh || e.isSkinnedMesh) return; const M = Array.isArray(e.material) ? e.material[0] : e.material; if (!M || M.transparent || M.depthWrite === false || M.isShaderMaterial) return; const G = e.geometry; if (!G.attributes.position) return; if (!G.boundingSphere) G.computeBoundingSphere(); const R = G.boundingSphere.radius * e.matrixWorld.getMaxScaleOnAxis(); if (R > .5 && R < 90) L.push([R, e]) }; for (const e of g.children) gez(e); L.sort((a, b) => a[0] - b[0]);
+    /* küçük parçalar önce; ızgara dolarsa en büyükler (zemin, dış cephe) dışarıda kalır, duvarları zaten dolu() bilir */ for (const [, e] of L) { if (this.m.size > 1.6e5) break; const G = e.geometry, P = G.attributes.position, I = G.index, n = I ? I.count : P.count, S = new Set(); for (let i = 0; i + 2 < n; i += 3) { const k = j => I ? I.getX(i + j) : i + j; a.fromBufferAttribute(P, k(0)).applyMatrix4(e.matrixWorld); u.fromBufferAttribute(P, k(1)).applyMatrix4(e.matrixWorld).sub(a); v.fromBufferAttribute(P, k(2)).applyMatrix4(e.matrixWorld).sub(a); const q = Math.ceil(Math.max(u.length(), v.length(), c.copy(u).sub(v).length()) / .24); if (q > 50) continue; if (q < 2) { S.add(this.no(a.x + (u.x + v.x) / 3, a.y + (u.y + v.y) / 3, a.z + (u.z + v.z) / 3)); continue } for (let x = 0; x <= q; x++) for (let y = 0; y <= q - x; y++) { p.copy(a).addScaledVector(u, x / q).addScaledVector(v, y / q); S.add(this.no(p.x, p.y, p.z)) } }
+      for (const k of S) this.m.set(k, (this.m.get(k) || 0) + 1); this.l.push({ e, S, w: e.matrixWorld.clone() }) }
+  }
+  no(x, y, z) { return ((Math.floor(x * 4) + 512 & 1023) << 20) | ((Math.floor(y * 4) + 256 & 1023) << 10) | (Math.floor(z * 4) + 512 & 1023) }
+  var(x, y, z) { return this.m.has(this.no(x, y, z)) }
+  adim(dt) { if ((this.t -= dt) > 0) return; this.t = .3; this.l = this.l.filter(q => { const a = q.e.matrixWorld.elements, b = q.w.elements; let d = 0; for (let i = 0; i < 16; i++) d += Math.abs(a[i] - b[i]); let g = d < .06; for (let e = q.e; g && e; e = e.parent) g = e.visible; if (g) return true; for (const k of q.S) { const n = this.m.get(k) - 1; if (n > 0) this.m.set(k, n); else this.m.delete(k) } return false }) }
+}
 /* ---------- yöneten ---------- */
 const SINIF = {}; export const sahneEkle = (k, C) => { SINIF[k] = C };
 export class Yolcu {
@@ -111,17 +129,17 @@ export class Yolcu {
   async yukle() { if (this.V) return; const [T, geyik, ayi, y] = await Promise.all([dokular(), hayvanYukle('geyik'), hayvanYukle('ayi'), this.o.yasliYukle()]); this.T = T; this.V = { geyik, ayi, y } }
   hazirla() {
     if (this.kurulu) return; this.kurulu = true; const { scene, U, uWi } = this.o, T = this.T; this.UO = { uMg: { value: 0 }, uIs: { value: .3 }, uYk: { value: 1 }, uKy: { value: 999 } }; this.zm = zeminMat(T, this.UO); this.ag = new Agaclar(scene, T, U, uWi, this.UO); this.eg = new Egrelti(scene, T, U, uWi, this.UO); this.gok = gokYap(scene, U); this.tm = tahtaMat(T, 0xb8a898); this.tk = tahtaMat(T, 0x4a4038); this.bo = new Bocekler(scene);
-    this.gf = new GazFeneri(U); this.gf.g.visible = false; scene.add(this.gf.g); this.geyik = new Hayvan(scene, U, this.V.geyik, {}); this.yavru = new Hayvan(scene, U, this.V.geyik, { boynuzsuz: true, benek: .8 }); this.yavru.boy = .48; this.ayi = new Hayvan(scene, U, this.V.ayi, { kaba: 1.6 }); this.yasli = new Yasli(scene, U, this.V.y.govde, this.V.y.doku, T); this.fk = 0; this.gaz = 1
+    this.hd = new Hedefler(scene); this.gf = new GazFeneri(U); this.gf.g.visible = false; scene.add(this.gf.g); this.geyik = new Hayvan(scene, U, this.V.geyik, {}); this.yavru = new Hayvan(scene, U, this.V.geyik, { boynuzsuz: true, benek: .8 }); this.yavru.boy = .48; this.ayi = new Hayvan(scene, U, this.V.ayi, { kaba: 1.6 }); this.yasli = new Yasli(scene, U, this.V.y.govde, this.V.y.doku, T); this.fk = 0; this.gaz = 1
   }
   /* çevre ışığı ormanın kendi göğünden */
   get cevreS() { this.gokGuncel(); if (!this.cS) { this.cS = new THREE.Scene(); const g = new THREE.Mesh(this.gok.geometry, this.gok.material); g.frustumCulled = false; this.cS.add(g) } return this.cS }
   gokGuncel() { const L = this.s.isik(), u = this.gok.u, g = L.gok; u.uUf.value.copy(g.uf || L.sis); u.uTe.value.copy(g.te); u.uGr.value.copy(g.gr || SIYAH); u.uGy.value.copy(g.gy || L.yon); u.uBu.value = g.bu ?? .5; u.uBr.value.copy(g.br || L.sis) }
-  gizle() { this.geyik.goster(false); this.yavru.goster(false); this.ayi.goster(false); this.yasli.goster(false); this.gf.g.visible = false }
+  gizle() { this.hd.gizle(); this.geyik.goster(false); this.yavru.goster(false); this.ayi.goster(false); this.yasli.goster(false); this.gf.g.visible = false }
   /* k. sahneyi kurar, öncekini bellekten atar */
   kur(k) {
     this.gc9 = null;    if (k !== this.k0) this.mY = null; this.sakli = 0; this.ag.yk = 0;
     this.hazirla(); this.s?.kapat(); this.o.env.kilit = 0; /* önceki sahne çantayı kilitli bırakmış olabilir */ this.gizle(); const { W, me } = this.o; W.base(true, { kat: [] }); W.pur = .10; W.st = []; W.ev = { x: 0, z: -400, cx: 0, cz: -400, nx: 0, nz: 1, yaw: 0 }; W.engel = []; W.peak = { x: 0, z: -400, h: 0 }; W.box = [0, 0, N - 1, N - 1]; me.crouch = 0; this.UO.uMg.value = 0; this.UO.uIs.value = .3; this.UO.uYk.value = 1; this.UO.uKy.value = 999; this.eg.kur(null); this.ag.uz = 40; this.fk = 0; this.gaz = 1; this.tut = 0;
-    this.k = this.k0 = k; const s = this.s = new SINIF[k](this); s.kur(); W.oturt(); s.sonra?.(); this.ag.kur(s.agac); this.ag.goster(s.agac.length > 0); this.eg.goster(!!this.eg.yog); me.y = Math.max(W.h(me.x, me.z), s.zemin(me.x, me.z, s.ilkY ?? 99) ?? -99); W.dirty = true; return s
+    this.k = this.k0 = k; const s = this.s = new SINIF[k](this); s.kur(); W.oturt(); s.sonra?.(); this.ag.kur(s.agac); this.ag.goster(s.agac.length > 0); this.eg.goster(!!this.eg.yog); me.y = Math.max(W.h(me.x, me.z), s.zemin(me.x, me.z, s.ilkY ?? 99) ?? -99); W.dirty = true; this.dk = null; this.engel = s.dolu ? new Engel(s.g) : null; return s
   }
   goster(v) { if (!this.kurulu) return; this.gok.visible = v; if (!v) { this.ag.goster(false); this.eg.goster(false); this.bo.e.visible = false; this.gizle() } }
   kapat() { if (!this.kurulu) return; this.s?.kapat(); this.s = null; this.goster(false) }
@@ -142,18 +160,36 @@ export class Yolcu {
     this.agT = f < l ? Math.min(.6, (this.agT || 0) + dt) : Math.max(0, (this.agT || 0) - dt * 2); const ac = this.agT > .4 && f < l; if (ac && this.agD === undefined) this.agD = l; if (this.agD === undefined) return;
     this.agD += ((ac ? f : l + .3) - this.agD) * (1 - Math.exp(-dt * 6)); if (!ac && this.agD > l) { this.agD = undefined; return } const x = p.x - me.x, z = p.z - me.z, d = Math.hypot(x, z); if (d > this.agD) { p.x = me.x + x / d * this.agD; p.z = me.z + z / d * this.agD }
   }
+  /* Dar yerde kamera. Sahnenin dolu'su varsa çalışır: baştan kameraya giden yol açıksa hiçbir şeye karışmaz. Kapalıysa oyuncuyu tam gösterecek en yakın açıyı arar
+     (önce yukarıdan, sonra yandan), oraya yumuşakça döner ve duvarın önünde durur. dönüş: görüş açısına eklenecek derece */
+  darKam(p, at, dt, es) {
+    const S9 = this.s, q = this.dar || (S9.dolu && !S9.sn && !S9.tutar && !S9.kop ? { bas: mix(1.5, .85, this.o.me.crouch), dolu: (x, y, z) => S9.dolu(x, y, z) } : null); this.dar = undefined; if (!q) { this.dk = null; return 0 } const { me, W } = this.o, D = es || !this.dk ? this.dk = { y: 0, e: 0, hy: 0, he: 0, l: 99, n: 0, ac: 9, f: 0 } : this.dk, ax = me.x, ay = me.y + q.bas, az = me.z, dx = p.x - ax, dy = p.y - ay, dz = p.z - az, L0 = Math.hypot(dx, dy, dz), L = Math.max(L0, q.L || 0); if (L0 < .15) return 0;
+    const Y = Math.atan2(dx, dz), E = Math.asin(clamp(dy / L0, -1, 1)), kapali = (x, y, z) => q.dolu(x, y, z) || y < W.h(x, z) + .08;
+    /* kapalı bir yerde mi: çevrede duvar çoksa ızgara da sayılır, açık alandaki çit ve kaya kamerayı oynatmaz */
+    const N = this.engel; if (N) { N.adim(dt); if ((D.iT = (D.iT ?? 0) - dt) <= 0) { D.iT = .25; let n = 0; for (let i = 0; i < 8; i++) for (const r of [1, 2, 3.4]) if (q.dolu(ax + Math.sin(i * .785) * r, ay, az + Math.cos(i * .785) * r)) { n++; break } D.ic = n > 2 } }
+    /* bu yönde duvara kadar açık yol; yanlardaki iki ışın kameranın enini de sayar. Izgaradaki parça ancak üç ışından ikisini kesince engeldir: ince direk oyuncuyu örtmez */
+    const acik = (y, e, L) => { const c = Math.cos(e), sx = Math.sin(y) * c, sy = Math.sin(e), sz = Math.cos(y) * c, k = .17, nx = Math.cos(y) * k, nz = -Math.sin(y) * k; let g = 0, b = 0; for (let t = .08; t < L + .3; t += .12) { const x = ax + sx * t, yy = ay + sy * t, z = az + sz * t, w = Math.min(1, t / .5), s = kapali(x, yy, z) || kapali(x + nx * w, yy, z + nz * w) || kapali(x - nx * w, yy, z - nz * w); if (s) { if (g || t > .45) return Math.max(.1, t - .3) } else g = 1; if (D.ic && N && t > .5) { if (N.var(x, yy, z)) b |= 1; if (N.var(x + nx, yy, z + nz)) b |= 2; if (N.var(x - nx, yy, z - nz)) b |= 4; if (b === 3 || b > 4) return Math.max(.1, t - .35) } } return g ? L : .1 };
+    const TAM = Math.min(L, 2.7), ust = Math.max(E, 1.38), a0 = acik(Y, E, L);
+    if (a0 >= TAM - .05) { D.ac += dt; if (D.ac > .35 && a0 >= Math.min(L, TAM + .35)) D.hy = D.he = 0 } else { D.ac = 0; if (--D.n < 0 || es) { D.n = 4; let b = -9, by = 0, be = 0; const bak = (y, e) => { const l = acik(Y + y, Math.min(ust, E + e), TAM), s = l - 1.4 * Math.max(0, 1.7 - l) - .6 * Math.abs(y) - .35 * e - .5 * Math.max(0, e - .55) + (Math.abs(y - D.hy) + Math.abs(e - D.he) < .05 ? .3 : 0); if (s > b) { b = s; by = y; be = e } }; bak(D.hy, D.he); for (const e of [0, .3, .6, .9, 1.25]) for (const y of [0, .35, -.35, .7, -.7, 1.1, -1.1]) bak(y, e); if (b < TAM * .5) for (const e of [.2, .8]) for (const y of [1.6, -1.6, 2.2, -2.2, 3.1]) bak(y, e); D.hy = by; D.he = be } }
+    const h = es ? 1 : 1 - Math.exp(-dt * 5); D.y += (D.hy - D.y) * h; D.e += (D.he - D.e) * h; if (Math.abs(D.y) + Math.abs(D.e) < .004) D.y = D.e = 0; const y = Y + D.y, e = Math.min(ust, E + D.e), a = acik(y, e, L);
+    /* yandan yaklaşan duvarı önceden sezer, öne atlamadan yavaşça sokulur; duvarı ise hiç geçmez */
+    const on = Math.min(a, acik(y + .22, e, L) + .9, acik(y - .22, e, L) + .9); if (es || D.l > L + .5) D.l = Math.min(L, a); D.l += (on - D.l) * (1 - Math.exp(-dt * (on < D.l ? 9 : 3.2))); const l = Math.min(D.l, a, L); D.l = Math.min(D.l, a);
+    if (l > L - .02 && !D.y && !D.e) { D.f += -D.f * h; return D.f } const c = Math.cos(e); p.set(ax + Math.sin(y) * c * l, ay + Math.sin(e) * l, az + Math.cos(y) * c * l);
+    /* yaklaştıkça ve döndükçe oyuncunun gövdesine bakar, görüş açısı açılır */ const k = Math.max(us(2.9, 1.5, l), us(.05, .6, Math.abs(D.y) + Math.abs(D.e))); at.lerp(KB.set(me.x, me.y + q.bas * mix(.68, .6, k), me.z), k); D.f += (15 * us(2.6, 1.3, l) - D.f) * h; return D.f
+  }
   kam(a, b, dik, mode) { return this.s ? this.s.kam(a, b, dik, mode) : 0 }
   /* bitince sıradaki sahneye geçer */
   sonraki() { if (this.s.bitti) return; this.s.bitti = true; this.o.gec(this.k + 1) }
   ciz(dt, saat, mode, J, root, kam) {
     const s = this.s; if (!s) return; const { me, U } = this.o; this.ag.ciz(dt, kam, this.o.gorur); this.eg.ciz(V(me.x, 0, me.z), this.o.W); s.ciz(dt, saat, mode, J, root, kam); this.geyik.adim(dt); this.yavru.adim(dt); this.ayi.adim(dt); for (const h of [this.geyik, this.yavru, this.ayi]) h.u.uIs.value = this.UO.uIs.value;
+    /* sıradaki işin yerindeki ışıklı halka */ this.hd.ciz(dt, saat, me, mode === 'oyun' && !s.sn && !s.bitti && !this.gc9 ? s.isYeri() : null, (x, z) => Math.max(this.o.W.h(x, z), s.zemin(x, z, me.y + .5) ?? -99));
     this.gokGuncel();
     /* elindeki gaz feneri */ { const G = this.gf, v = this.fk > .01 && J && mode !== 'son' && !this.sakli; if (v) { const p = (this.o.env.acik ? this.o.env.el(J) : this.o.el(J)).applyMatrix4(root); this.sl = this.sl || V(); const h = V(-me.vx, 0, -me.vz).multiplyScalar(.018); this.sl.lerp(h, 1 - Math.exp(-dt * 5)); G.g.position.copy(p).add(V(this.sl.x, -G.sap, this.sl.z)); G.g.quaternion.setFromUnitVectors(YA, V(-this.sl.x, G.sap, -this.sl.z).normalize()); G.g.visible = true; this.fp = G.g.position.clone(); this.fp.y += .14 } else if (!s.fenerYeri) G.g.visible = false; G.yak(s.fenerYeri ? 1 : this.fk * mix(.35, 1, this.gaz), s.egim || 0) }
   }
   /* oyuncunun yanındaki tek noktasal ışık: gaz feneri yanıyorsa ondan gelir */
   dolgu(f, saat) { const s = this.s, k = s.fenerYeri ? 1 : this.sakli ? 0 : this.fk; if (k > .02 && (this.fp || s.fenerYeri)) { f.position.copy(s.fenerYeri ? s.fenerYeri.clone().add(V(0, .14, 0)) : this.fp); f.color.setHex(0xffa050); const g = s.fenerYeri ? 1 : mix(.22, 1, us(0, .55, this.gaz)); f.distance = s.fenerYeri && s.fenerU || mix(5, 19, g); f.decay = 1.35; f.intensity = k * (s.fenerK || 1) * mix(2.5, 15, g) * (1 + .05 * Math.sin(saat * 13) * Math.sin(saat * 7.7)) } else { f.color.setHex(0xffd9a8); f.distance = 3.2; f.decay = 1.6; f.intensity = 1.3 * s.lamba } }
 }
-const SIYAH = R3(0);
+const SIYAH = R3(0), KB = V();
 
 /* ================= 1. Sisli Orman ================= */
 class SisliOrman extends Sahne {
@@ -198,6 +234,7 @@ class SisliOrman extends Sahne {
   /* düşme sınırı: kütüğün altından eğilerek geçilir */
   carp(me) { super.carp(me); for (const i of this.isr) if (i.yat) kutukCarp(me, i.a, i.b, i.r, this.o.W.h(i.x, i.z) + 1.02 - this.o.W.h(me.x, me.z)) }
   hud() { return { a: 'Sisli Orman', b: 'Doğru yolu bul' } }
+  isYeri() { return this.isr.filter(q => q.sil < 1 && !q.yat).map(q => [q.x + Math.sin(q.yaw) * 1.25, q.z + Math.cos(q.yaw) * 1.25]) }
 }
 /* yatan kütük: altı `alt` metre açıksa eğilen geçer, değilse gövdesi durdurur */
 export function kutukCarp(me, A, B, r, alt) { const dx = B[0] - A[0], dz = B[1] - A[1], l2 = dx * dx + dz * dz, t = clamp(((me.x - A[0]) * dx + (me.z - A[1]) * dz) / l2), x = me.x - A[0] - dx * t, z = me.z - A[1] - dz * t, d = Math.hypot(x, z) || .01, R = r + .22; if (d > R || (alt > .8 && me.crouch > .55)) return false; me.x += x / d * (R - d); me.z += z / d * (R - d); return true }
@@ -345,6 +382,7 @@ class Firtina extends Sahne {
     if (this.selE.visible) { const { W } = this.o, p = this.selE.geometry.attributes.position, nx = this.selE.geometry.parameters.widthSegments + 1; this.selE.material.uniforms.uT.value = saat; for (let i = 0; i < p.count; i++) { const v = Math.floor(i / nx) / (p.count / nx - 1), u = (i % nx) / (nx - 1) * 2 - 1, s = this.selS - v * 26, [x, z, dx, dz] = this.nokta(Math.max(-40, s)), X = x + dz * u * 6.5, Z = z - dx * u * 6.5, yk = 1.5 * us(0, .07, v) + .28 * Math.sin(saat * 6 + u * 5 + v * 30) + .2 * Math.sin(saat * 9 - u * 9 + v * 17); p.setXYZ(i, X, Math.min(W.h(x, z) + 2.2, Math.max(W.h(x, z), W.h(X, Z) - 1) + yk - .25), Z) } p.needsUpdate = true; this.selE.geometry.computeVertexNormals(); this.selK.forEach((e, i) => { const [x, z] = this.nokta(this.selS - 1.6 - i * 2.2); e.position.set(x + Math.sin(i * 2.4 + saat * .4) * 2.4, W.h(x, z) + 1.35 + .25 * Math.sin(saat * 5 + i), z); e.rotation.set(.2 * Math.sin(saat * 3 + i), i * 1.3 + saat * .5, 0) }) }
   }
   hud() { return this.faz === 'sel' ? { a: 'Işığa koş!', b: `Sığınağa ${Math.max(0, Math.round(this.Y.yol(this.o.me.x, this.o.me.z, 'M').l))} m`, c: `Sel ${Math.max(0, Math.round(this.ara || 13))} m arkanda`, y: (this.ara || 9) < 6 } : { a: 'Şiddetli Yağmur', b: 'Sığınak bul' } }
+  isYeri() { const g = this.gev, y = this.B.yavru.pos; return this.faz === 'sel' ? [[-4, 73.2, undefined, 1]] : [g.hal ? null : [g.x, g.z - 1], this.gecti && !this.yavruSerbest ? [y.x, y.z, undefined, .9] : null] }
 }
 export function suMat(renk, hiz, kop = .35) { return new THREE.ShaderMaterial({ fog: true, side: THREE.DoubleSide, transparent: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 }, uC: { value: R3(renk) }, uI: { value: 1 } }]), vertexShader: '#include <fog_pars_vertex>\nvarying vec3 w;varying vec2 u;void main(){u=uv;w=(modelMatrix*vec4(position,1.)).xyz;vec4 mvPosition=viewMatrix*vec4(w,1.);gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}', fragmentShader: `#include <fog_pars_fragment>\nvarying vec3 w;varying vec2 u;uniform float uT,uI;uniform vec3 uC;float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}void main(){vec2 p=w.xz*vec2(.55,1.5)-vec2(uT*${hiz.toFixed(1)},0.);float a=n(p+n(p*1.7)*1.4)*.6+n(p*3.1-vec2(uT*1.7,0.))*.4,b=smoothstep(.56,.80,a);vec3 V=normalize(cameraPosition-w);float f=pow(1.-max(V.y,0.),3.);vec3 c=uC*(.45+1.1*a)+vec3(.30,.36,.42)*f*.16*uI+vec3(.42,.38,.31)*b*${kop.toFixed(2)}*uI;gl_FragColor=vec4(c,.94);\n#include <fog_fragment>\n}` }) }
 sahneEkle(3, Firtina);
