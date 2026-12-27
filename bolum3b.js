@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { HAFIF, birlestir } from './telefon.js';
 import { N, HALF, clamp, fbm } from './dunya.js';
+import { sik } from './insan.js';
 import { alevMat } from './kar.js';
 import { us, rasgele, kirisE, ipE, ipMat, tahtaGeo, govdeGeo, GazFeneri } from './orman.js';
 import { Sahne, Yollar, Isaret, sahneEkle, kutukCarp, suMat, ormanPerde, A9, V, YA, mix, rnd, wrap, R3 } from './bolum3.js';
