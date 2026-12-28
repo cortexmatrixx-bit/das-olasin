@@ -109,8 +109,11 @@ class Fener extends Deniz {
   this.rx=ESIK17.sal[0];this.rz=ESIK17.sal[1];
   if(this.id===66){
    for(const [x,z] of gaps)for(const d of [-1,1])for(let j=0;j<5;j++)this.rock(x+d*(6+4*j),z,2.65);
-   this.crest=this.mesh(new T.TorusGeometry(12,.35,6,44,PI),this.foam,0,0,0);
-   this.crest.rotation.x=-PI/2;this.crest.scale.y=.14;
+   // Geçidin köpüğünü dalga yüzeyine oturt. Tek ağ, farklı köpük boyları.
+   this.crest=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),this.foam,96);
+   this.crest.frustumCulled=false;this.g.add(this.crest);
+   this.froth=Array.from({length:96},()=>[this.rng(-3.1,3.1),this.rng(-.65,.65),this.rng(.035,.13),this.rng(0,6.28)]);
+   this.fleck=new T.Object3D();
   }
  }
  dive(){
@@ -357,7 +360,7 @@ class Fener extends Deniz {
  kam(a,b,dik,mode){
   const m=this.o.me,t=this.t;
   switch(this.id){
-   case 66:a.set(m.x,m.y+5,m.z-7);b.set(m.x,.8,m.z+5);break;
+   case 66:a.set(m.x,m.y+5,m.z-7.8);b.set(m.x,1.55,m.z+5);break;
    case 67:return super.kam(a,b,dik,mode);
    case 68:a.set(m.x*.6+X*.4,H+3.6,quay-6);b.set(m.x*.75+X*.25,H+.6,quay+.3);break;
    case 69:{
@@ -412,7 +415,17 @@ class Fener extends Deniz {
   pts.needsUpdate=true;
   if(this.crest){
    const p=gaps[this.n];this.crest.visible=!!p;
-   if(p)this.crest.position.set(p[0],dalga(p[0],p[1])+.34,p[1]+.55*sin(4*t));
+   if(p){
+    const f=this.fleck;
+    this.froth.forEach(([dx,dz,r,phase],i)=>{
+     const x=p[0]+dx+.12*sin(phase+t*2),z=p[1]+dz+.49*sin(t*2+dx*.35);
+     const h=Math.max(0,sin(t*4+phase));
+     f.position.set(x,dalga(x,z)+.04+h*h*r,z);
+     f.scale.set(r*(1.2+h),r*(.31+h*.4),r*.87);f.updateMatrix();
+     this.crest.setMatrixAt(i,f.matrix);
+    });
+    this.crest.instanceMatrix.needsUpdate=true;
+   }
   }
   if(this.ship){
    this.bp.y=dalga(this.bp.x,this.bp.z);this.ship.position.copy(this.bp);
