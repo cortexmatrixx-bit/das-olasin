@@ -64,6 +64,6 @@ export class Envanter {
     const v = this.k > .25 && gorunsun && J; this.g.visible = !!v; if (!v) { this.iz.visible = false; this.izP.length = 0; return } const p = tutus(J, 11).p.applyMatrix4(root), q = new THREE.Quaternion().setFromRotationMatrix(root), d = (this.d || V(0, 1, 0)).clone().applyQuaternion(q), yan = V(1, 0, 0).applyQuaternion(q); const z = V().crossVectors(yan, d).normalize(), x = V().crossVectors(d, z); this.g.position.copy(p); this.g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(z, d, x.negate())); this.uc = p.clone().addScaledVector(d, .9);
     const o = this.izP; if (this.s > .12 && this.s < 1) { o.unshift([p.clone().addScaledVector(d, .3), this.uc.clone()]); if (o.length > this.n) o.pop() } else if (o.length) o.pop(); this.iz.visible = o.length > 2; if (this.iz.visible) { const a = this.iz.geometry.attributes.position; for (let i = 0; i < this.n; i++) { const e = o[Math.min(i, o.length - 1)]; e[0].toArray(a.array, i * 6); e[1].toArray(a.array, i * 6 + 3) } a.needsUpdate = true; this.iz.material.uniforms.k.value = 1 }
   }
-  /* fenerin tutulduğu el: kılıç eldeyse sol */
-  el(J) { return tutus(J, this.k > .5 ? 7 : 11).p }
+  /* fenerin tutulduğu el: kılıç eldeyse sol. Kılıç çekilirken fener bir elden ötekine sıçramaz, kayarak geçer */
+  el(J) { const t = Math.max(0, Math.min(1, (this.k - .2) / .6)), p = tutus(J, t < 1 ? 11 : 7).p; return t > 0 && t < 1 ? p.lerp(tutus(J, 7).p, t * t * (3 - 2 * t)) : p }
 }
