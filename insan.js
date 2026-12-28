@@ -102,7 +102,19 @@ export function parmak(e, n, ix, who, sira = 0) {
 const SAP = .027, BAS = [-.004, .029, .030]; /* kapalı elde parmak ortasının sap eksenine uzaklığı; başparmak ucunun saptan kayması */
 /* gövdeyi öne/yana eğ: her omur biraz katılır */
 export function egil(J, x, z = 0, bas = .6) { if (Math.abs(x) + Math.abs(z) < .002) return; const e = new THREE.Euler(); const k = f => Q().setFromEuler(e.set(x * f, 0, z * f)); on(J, [1], k(.35)); on(J, [2], k(.7)); on(J, [3, 6, 7, 8, 9, 10, 11, 12, 13], k(1)); on(J, [4], k(1 - bas * .4)); on(J, [5], k(1 - bas)); fk(J, 1, 13) }
-export function bones(J, who, root, out, off = 0) { const r = REST[who].j, m = new THREE.Matrix4(), one = V(1, 1, 1); for (let b = 0; b < 22; b++) { const p = t1.copy(r[b]).negate().applyQuaternion(J.Q[b]).add(J.P[b]); m.compose(p, J.Q[b], one).premultiply(root); const e = m.elements, o = off + b * 12; for (let i = 0; i < 3; i++) { out[o + i * 4] = e[i]; out[o + i * 4 + 1] = e[4 + i]; out[o + i * 4 + 2] = e[8 + i]; out[o + i * 4 + 3] = e[12 + i] } } return J.Q }
+
+/* son bakış: el önkoldan en çok 70 derece ayrılır. Fazlası varsa bilek açılır, tutulan yer aynı kalsın diye kol yeniden uzanır.
+   Elin kendi ekseninde dönüşünün fazlasını önkol üstlenir (gerçek kolda da önkol döner), bilek burkulmaz */
+const BIL = 1.22, BUR = 1.15;
+function bilek(J) {
+  const r = REST[J.who].j; for (const a of [7, 11]) {
+    const x = r[a + 2].clone().sub(r[a + 1]).normalize(), yon = () => x.clone().applyQuaternion(J.Q[a + 2]), kol = () => J.P[a + 2].clone().sub(J.P[a + 1]).normalize(); if (yon().angleTo(kol()) > BIL) {
+      const G = J.P[a + 2].clone().addScaledVector(yon(), .085); for (let i = 0; i < 4; i++) { const d = yon(), f = kol(), k = d.angleTo(f); if (k > BIL) { const e = d.clone().cross(f); if (e.lengthSq() < 1e-5) e.copy(J.P[a + 1]).sub(J.P[a]).cross(f); J.Q[a + 2].premultiply(Q().setFromAxisAngle(e.normalize(), k - BIL)) } const h = G.clone().addScaledVector(yon(), -.085); if (h.distanceTo(J.P[a + 2]) < .004) break; uzan(J, a, h, J.P[a + 1].clone().multiplyScalar(2).sub(J.P[a]).sub(J.P[a + 2]), 1, true) }
+    }
+    const q = J.Q[a + 1].clone().invert().multiply(J.Q[a + 2]); let w = 2 * Math.atan2(q.x * x.x + q.y * x.y + q.z * x.z, q.w); if (w > Math.PI) w -= 2 * Math.PI; if (w < -Math.PI) w += 2 * Math.PI; const e = w - cl(w, -BUR, BUR); if (e) J.Q[a + 1].premultiply(Q().setFromAxisAngle(kol(), cl(e, -1.6, 1.6)))
+  }
+}
+export function bones(J, who, root, out, off = 0) { if (J.P[13]) bilek(J); const r = REST[who].j, m = new THREE.Matrix4(), one = V(1, 1, 1); for (let b = 0; b < 22; b++) { const p = t1.copy(r[b]).negate().applyQuaternion(J.Q[b]).add(J.P[b]); m.compose(p, J.Q[b], one).premultiply(root); const e = m.elements, o = off + b * 12; for (let i = 0; i < 3; i++) { out[o + i * 4] = e[i]; out[o + i * 4 + 1] = e[4 + i]; out[o + i * 4 + 2] = e[8 + i]; out[o + i * 4 + 3] = e[12 + i] } } return J.Q }
 export const pack = f => { let s = ''; for (let i = 0; i < LEN; i++)s += String.fromCharCode(cl(Math.round(f[i] * (i < 88 ? 127 : 100)), -127, 127) + 128); return btoa(s) };
 export const unpack = s => { const b = atob(s); if (b.length !== LEN) { const k = Object.keys(FP); return new Float32Array(FP[k[b.charCodeAt(3) % k.length]]) } const o = new Float32Array(LEN); for (let i = 0; i < LEN; i++)o[i] = (b.charCodeAt(i) - 128) / (i < 88 ? 127 : 100); return o };
 /* taşlar birbirinin kopyası olmasın */

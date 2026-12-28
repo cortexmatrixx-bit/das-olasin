@@ -116,7 +116,8 @@ export class KanatPesinde extends Sahne4 {
     g.hidden = !(uc || ti); if (uc || ti) { const b = uc ? 'Kanat gücü' : 'Denge'; if (g.firstElementChild.textContent !== b) g.firstElementChild.textContent = b; g.classList.toggle('denge', !!ti); const i = g.lastElementChild.firstElementChild; i.style.transform = ti ? `translateX(${(clamp(this.tir.th, -1, 1) * 50).toFixed(1)}%)` : `scaleX(${this.gu.toFixed(3)})`; g.classList.toggle('az', ti ? Math.abs(this.tir.th) > .6 : this.gu < .25) } y.hidden = !(this.yv > 0); if (this.yv > 0) y.textContent = `Taşlaşma yavaşladı ${Math.ceil(this.yv)} sn`
   }
   /* ---------- yürünür yerler ---------- */
-  zemin(x, z) { return this.faz === 20 && x > YUZ + .1 && x < -28.5 && Math.abs(z - TER.z) < 5.4 ? Math.max(TER.y + .02, this.o.W.h(x, z)) : null }
+  /* çıkıntının kenarında otururken ayaklar uçurumun dibini aramaz */ get taban9() { return this.sn?.ad === 'sik' }
+  zemin(x, z) { return this.faz === 20 && x > YUZ + .1 && x < -28.5 && Math.abs(z - TER.z) < 5.4 ? Math.max(TER.y + .02, this.o.W.h(x, z)) : /* kapının önündeki iki taş basamak (kapiKur) */ this.faz === 21 && Math.abs(x - KAPI7.x) < 2.05 && z > KAPI7.z - .6 && z < KAPI7.z + 2.3 && (Math.abs(x - KAPI7.x) < 1.75 || z > KAPI7.z + 1.6) ? Math.max(KAPI7.y + (z < KAPI7.z + 1.6 ? .05 : -.13), this.o.W.h(x, z)) : null }
   carp(me) { super.carp(me); this.T.carp(me); if (this.faz < 20) { me.x = clamp(me.x, -17.4, 16.6); me.z = clamp(me.z, -88.4, KEN - (Math.abs(me.x) > 4 ? .012 * (Math.abs(me.x) - 4) ** 2 : 0)) } else if (this.faz === 20) { me.x = clamp(me.x, YUZ + .25, -27.4); me.z = clamp(me.z, TER.z - 4.6, TER.z + 4.6) } else { me.x = clamp(me.x, GX - 3.4, GX + 3.4); me.z = clamp(me.z, -81.2, -58) } }
   dolu(x, y, z) { return this.T.dolu(x, y, z) }
   hiz(s) { return super.hiz(s) * (this.uc7 ? .8 : .5) * (this.yv > 0 ? .28 : 1) }
