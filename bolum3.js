@@ -178,7 +178,7 @@ export class Yolcu {
   sahneAdim(dt) { this.s.t += dt; this.s.sahneAdim(dt) }
   /* ormanda kameranın dibinde duran gövde ekranı kapatınca kamera yarım saniye sonra gövdenin önüne süzülür; önünden geçip giderken kıpırdamaz */
   agacKam(p, is, dt) {
-    const { me } = this.o, dx = is.x - me.x, dz = is.z - me.z, l = Math.hypot(dx, dz); let f = 9; if (l > 1 && !this.s.tutar) for (const a of this.ag.l || []) { if (a.gizli || a.yatik || a.tip > 1) continue; const x = a.x - me.x, z = a.z - me.z, t = (x * dx + z * dz) / l, r = a.r + .16; if (t < .8 || t > l + r) continue; const q = Math.abs(x * dz - z * dx) / l; if (q < r) f = Math.min(f, t - Math.sqrt(r * r - q * q) - .12) } if (f < 1.6) f = 9;
+    const { me } = this.o, dx = is.x - me.x, dz = is.z - me.z, l = Math.hypot(dx, dz); let f = 9; if (l > 1 && !this.s.tutar) for (const a of this.ag.l || []) { if (a.gizli || a.yatik) continue; const x = a.x - me.x, z = a.z - me.z, t = (x * dx + z * dz) / l, /* genç çamın dalları da örter */ r = a.tip > 1 ? .7 * a.k : a.r + .16; if (t < .8 || t > l + r) continue; const q = Math.abs(x * dz - z * dx) / l; if (q < r) f = Math.min(f, t - Math.sqrt(r * r - q * q) - .12) } if (f < 1.6) f = 9;
     this.agT = f < l ? Math.min(.6, (this.agT || 0) + dt) : Math.max(0, (this.agT || 0) - dt * 2); const ac = this.agT > .2 && f < l; if (ac && this.agD === undefined) this.agD = l; if (this.agD === undefined) return;
     this.agD += ((ac ? f : l + .3) - this.agD) * (1 - Math.exp(-dt * 6)); if (!ac && this.agD > l) { this.agD = undefined; return } const x = p.x - me.x, z = p.z - me.z, d = Math.hypot(x, z); if (d > this.agD) { p.x = me.x + x / d * this.agD; p.z = me.z + z / d * this.agD }
   }
