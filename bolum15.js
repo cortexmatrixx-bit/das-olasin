@@ -113,12 +113,17 @@ class Gol extends Karli {
   suSic(x, z, k = 1) { snd.play('o_su', k, rnd(.85, 1)); this.o.puff(V(x, SU + .1, z), 30, 2.6, 0xa8c4d4, 7, .8) }
   /* kurdun sıradaki kütlesi */
   adimY(j, i) { const s = [.55, -.6, .1][i], w = [.35, -.25, -.45][i]; if (j < 0) return V(s * 1.6, GOL, KN - 1.6 + w); if (j > 7) return V(s * 1.6, GOL, UZ + 1.8 + w); const q = this.kt9[j]; return V(q.X + s * (q.w > 1.4 ? 1 : .6), this.ust(q.p), q.Z + w * .8) }
+  /* aynı kütledeki oyuncuya yer açar: kütlenin boş yanına çekilir, kenardan taşmaz */
+  yanY(b, K, dt) {
+    const { me } = this.o, q = this.kt9[K.wi], sg = (x, z) => q ? [clamp(x, q.X - q.w + .3, q.X + q.w - .3), clamp(z, q.Z - q.d + .4, q.Z + q.d - .4)] : [x, z]; let en = [b.x, b.z], uz = -1; const olc = (x, z) => { const [X, Z] = sg(x, z), d = Math.min(.95, Math.hypot(X - me.x, Z - me.z)) - .04 * Math.hypot(X - b.x, Z - b.z); if (d > uz) { uz = d; en = [X, Z] } };
+    olc(b.x, b.z); if (uz < .9 && Math.abs(me.y - b.y) < 1.5) for (let i = 0; i < 8; i++) olc(me.x + .98 * Math.sin(i * .785), me.z + .98 * Math.cos(i * .785)); const k = son(4, dt); K.kx = (K.kx || 0) + (en[0] - b.x - (K.kx || 0)) * k; K.kz = (K.kz || 0) + (en[1] - b.z - (K.kz || 0)) * k; return { x: b.x + K.kx, z: b.z + K.kz }
+  }
   kurtlar51(dt) {
     const { me } = this.o; let n = -1; this.kt9.forEach(q => { if (q.Z - q.d - .9 < me.z && (q.i < 4 || this.ayri === 2)) n = q.i }); if (me.z > UZ - .8) n = 8;
     this.hep.forEach((K, i) => { if (i === 2 && this.ayri !== 2) { const q = this.kt9[4]; K.x = q.X; K.z = q.Z; K.yy = this.ust(q.p); K.yh = 1; K.v = 0; K.h.hiz = 1; K.h.oyna(this.tt?.ad === 'cek' ? 'dur' : 'kork', .4); this.bakK(K, dt, me, 3); if ((this.yvT = (this.yvT ?? 1) - dt) < 0) { this.yvT = rnd(3, 5); this.ses('o_yavru', K, .9, rnd(1, 1.15)) } return }
       let h = clamp(n + (i ? 0 : 1) - (i > 1 ? 1 : 0), -1, 8); if (this.ayri !== 2) h = Math.min(h, 3); K.wi ??= clamp(n, -1, 8); K.yh = 1; K.v = 0; K.gt = 0;
       if (K.zz) { const q = K.zz, b = this.adimY(K.wi, i); q.t += dt; const u = clamp(q.t / q.s), a = q.a; K.x = mix(a.x, b.x, u); K.z = mix(a.z, b.z, u); K.yy = mix(a.y, b.y, u) + 2.2 * u * (1 - u); K.yaw += wrap(q.yaw - K.yaw) * son(14, dt); K.h.oyna('atil', .08); K.h.hiz = .8; if (u >= 1) { K.zz = null; K.h.oyna('dur', .2); this.ses('adim_kar' + (rnd(4) | 0), K, .5) } return }
-      if (K.wi !== h) { K.wi += Math.sign(h - K.wi); const a = V(K.x, K.yy ?? GOL, K.z), b = this.adimY(K.wi, i); K.zz = { a, t: -.12 * i, s: .5 + .05 * a.distanceTo(b), yaw: Math.atan2(b.x - a.x, b.z - a.z) } } else { const b = this.adimY(K.wi, i); K.x = b.x; K.z = b.z; K.yy = b.y; K.h.hiz = 1; K.h.oyna('dur', .4); this.bakK(K, dt, me, 3) } })
+      if (K.wi !== h) { K.wi += Math.sign(h - K.wi); const a = V(K.x, K.yy ?? GOL, K.z), b = this.adimY(K.wi, i); K.kx = K.kz = 0; K.zz = { a, t: -.12 * i, s: .5 + .05 * a.distanceTo(b), yaw: Math.atan2(b.x - a.x, b.z - a.z) } } else { const b = this.adimY(K.wi, i), c = this.yanY(b, K, dt); K.x = c.x; K.z = c.z; K.yy = b.y; K.h.hiz = 1; K.h.oyna('dur', .4); this.bakK(K, dt, me, 3) } })
   }
   /* ince buzda Boz Kurt önden gider, yavrular arkadan */
   kurtlar50(dt) { const { me } = this.o, z = me.z; [[this.bz, 3.6], [this.yv[0], -1.5], [this.yv[1], -2.4]].forEach(([K, d], i) => { const Z = clamp(z + d, -90, KN - 1.3), X = Z < -82 ? me.x + [1.2, -1, .3][i] : yolX(Z) + [0, .6, -.5][i], u = this.gitK(K, dt, X, Z, Math.hypot(X - K.x, Z - K.z) > 3 ? 6 : 3.4, .4); if (u < .5) { K.v = 0; K.h.oyna(i === 2 ? 'otur' : 'dur', .5); if (!i) this.bakK(K, dt, me, 2) } this.kurtCarp(K) }) }
