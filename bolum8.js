@@ -209,7 +209,7 @@ class Muhurlu extends Sahne4 {
   alcak(x, z) { return z > 71.2 && z < 72.7 && this.kapi > .9 ? 1 : x < -8.1 && x > -10.5 && Math.abs(z + 19) < .7 && z < -18 ? 2 : 0 }
   suAk(saat, K) { KanatPesinde.prototype.suAk.call(this, saat, K) }
   derin(x, z) { return z > 73 && Math.abs(x + VX - dereX(z + VZ)) < 1.1 }
-  dolu(x, y, z) { if (z > 72.7) return y < this.o.W.h(x, z) + .12; for (const o of this.od) { if (o.dis || o.ac && !o.ac()) continue; if (x > o.x0 + .16 && x < o.x1 - .16 && z > o.z0 + .16 && z < o.z1 - .16 && y < this.tepe(o, x) - .2) return false } return true }
+  dolu(x, y, z) { if (z > 72.7) return y < this.o.W.h(x, z) + .12; /* ayakta duran sütunlar */ if (this.faz === 25 && y < Y + 6.8) for (const s of this.sut) if (s.var && Math.hypot(x - s.x, z - s.z) < .72) return true; for (const o of this.od) { if (o.dis || o.ac && !o.ac()) continue; if (x > o.x0 + .16 && x < o.x1 - .16 && z > o.z0 + .16 && z < o.z1 - .16 && y < this.tepe(o, x) - .2) return false } return true }
   kamera(p) { const { me } = this.o; if (this.sn?.serbest) return; this.kisalt(p, mix(1.5, .8, me.crouch)); if (this.icer && p.y < me.y + .3) p.y = me.y + .3 }
   hiz(s) { return super.hiz(s) * (this.faz === 25 ? .45 : this.faz === 22 ? .8 : this.ok8 ? 0 : .12) }
   /* darbe: savrulur, biraz taşlaşır */

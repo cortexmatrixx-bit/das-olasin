@@ -35,7 +35,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | `bolum.js` | bölüm listesi, kilitler, `DENEME` |
 | `hikaye.js`, `filmler.js`, `tanit.js` | film oynatıcı ve açılış; bölüm filmleri; seviye tanıtımı |
 | `seviye.js`, `seviye2-5.js`, `kademe.js` | "Görevler" haritası; eski seviyeler; ilk bölümün üç kademesi |
-| `bolum2.js` ... `bolum17.js` | bölümler (17'nin 64-65'i `bolum17b.js`; 3'ün son üç sahnesi `bolum3b.js`, 16'nın giden trendeki 58-60'ı `bolum16b.js`; 58-60 tek dünyadır, aralarında yeniden yükleme yok). `bolum3.js`: `Yolcu.darKam` dar yer kamerası (sahnenin `dolu`su varsa hep çalışır, oyuncuyu gösteren açıyı arar; `Engel` eşyaların ızgarası; kendi kamerasını yazan sahne `this.kisalt(p)` çağırır), `Yolcu.gecis` ışınlamadan yumuşak yer değiştirme, `ormanPerde` çıkıştaki sisli orman. 7'nin vadisi (`yer7`, `dereKur`) 8'in başında da kurulur |
+| `bolum2.js` ... `bolum17.js` | bölümler (17'nin 64-65'i `bolum17b.js`; 3'ün son üç sahnesi `bolum3b.js`, 16'nın giden trendeki 58-60'ı `bolum16b.js`; 58-60 tek dünyadır, aralarında yeniden yükleme yok). `bolum3.js`: `Yolcu.darKam` dar yer kamerası (sahnenin `dolu`su varsa hep çalışır, oyuncuyu gösteren açıyı arar; `Engel` eşyaların ızgarası; kendi kamerasını yazan sahne `this.kisalt(p)` çağırır), `Yolcu.koru` KAMERA KURALI: `oyun.js` `camera` sonunda her sahnede çalışır, kamerayı gövdelerden, yüzeylerden ve yerden dışarı iter; sahne `kamSinir(p)` ile kesin sınır koyabilir (17'nin vagonu), `Yolcu.gecis` ışınlamadan yumuşak yer değiştirme, `ormanPerde` çıkıştaki sisli orman. 7'nin vadisi (`yer7`, `dereKur`) 8'in başında da kurulur |
 | `orman.js`, `yapi9.js` | 3. bölümden beri ortak orman, zemin, gök, yaşlı yolcu; su, basamak, kenara tutunma, `aksiyon()` müziği |
 | `ana.js`, `kadin.js`, `eskiya.js`, `cadi.js` | ana; kadınlar; eşkıya, atlı ve kervancı (`Adam`); cadı |
 | `hayvan.js`, `at.js`, `kus.js` | geyik, ayı, kurt (`deri`/`nokta`/`yuzey`: gövdedeki noktanın yeri; `uBo`/`uBa`/`uGk`: boyun, baş ve çene, göz kısma; kurt koşumu `Kosum` bolum14.js'te); at; güvercin |
@@ -97,5 +97,6 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 - `DENEME = 1` geçicidir, bütün bölümleri açar. Kullanıcı isteyince ve mağazadan önce 0 olur.
 - `carp` içinde oyuncuyu bir karede uzağa koyma (ışınlanma görünür), geri dönüş yerini kenara koyma.
 - `Basamakli` alt sınıfında `kenar`, `tutKenar`, `tutun` adlı yöntem açma.
+- Kamera hiçbir gövdenin, duvarın ya da eşyanın içine girmez, içinden geçmez (kullanıcının kuralı, 2026-12-28). `koru`yu atlayan kamera yazma.
 - Oyuna dış adres ekleme. Lisanslar bölümündeki isimleri silme (MIT, CC BY).
 - Kullanıcının diğer Supabase projesi başka uygulamanındır.

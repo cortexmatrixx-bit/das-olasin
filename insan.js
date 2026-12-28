@@ -170,11 +170,11 @@ const ANAHTAR = [0, .25, .5, .8, 1, 2.2], es = (K, s) => { let i = 0; while (i <
 /* uyluk açısı (öne +), diz büküğü, ayak ucu (aşağı +) */
 const ZB = { on: [[.55, 1.18, 1.12, .78, .46, .30], [.95, 1.45, 1.12, .48, .16, .35], [.15, .35, .20, -.12, -.10, .25]], ark: [[-.50, -.62, -.50, -.12, .10, -.10], [.12, .50, .95, 1.05, .80, .55], [.95, .85, .70, .40, .15, .35]], cift: [[.02, .25, .62, .50, .30, .32], [.05, .35, 1.05, .72, .40, .50], [.85, .60, .30, .05, -.05, .25]] };
 function sicra(J, S) {
-  const Z = S.zp, w = ss(0, .8, S.air), s = Z.s, sal = s > 1 ? Math.sin((S.hv || 0) * 9) * ss(1, 1.5, s) : 0; Z.on ||= J.P[16].z > J.P[20].z ? 14 : 18;
+  const Z = S.zp, duv = S.duv < 1 && Math.abs(S.t - S.duvT) < .15 ? S.duv - .13 : 9, w = ss(0, .8, S.air), s = Z.s, sal = s > 1 ? Math.sin((S.hv || 0) * 9) * ss(1, 1.5, s) : 0; Z.on ||= J.P[16].z > J.P[20].z ? 14 : 18;
   egil(J, w * mix(es([.10, .02, .16, .12, .16, .05], s), es([.16, .06, .10, .10, .18, .06], s), Z.h), 0, .8);
   for (const a of [14, 18]) {
     const on1 = a === Z.on, K = on1 ? ZB.on : ZB.ark, l = i => mix(es(ZB.cift[i], s) + (on1 ? .10 : -.06) * (i < 2 ? 1 : 0), es(K[i], s), Z.h), th = l(0) + sal * (on1 ? .22 : -.22), kn = Math.max(.04, l(1)), A = J.P[a], l1 = A.distanceTo(J.P[a + 1]), l2 = J.P[a + 1].distanceTo(J.P[a + 2]), x = a === 14 ? .06 : -.06;
-    uzan(J, a, V(A.x + x * (l1 + l2) * .5, A.y - l1 * Math.cos(th) - l2 * Math.cos(th - kn), A.z + l1 * Math.sin(th) + l2 * Math.sin(th - kn)), V(x, -Math.cos(th) + .02, Math.sin(th) + .02 + (kn < .3 ? 1 : 0)), w);
+    uzan(J, a, V(A.x + x * (l1 + l2) * .5, A.y - l1 * Math.cos(th) - l2 * Math.cos(th - kn), Math.min(duv, A.z + l1 * Math.sin(th) + l2 * Math.sin(th - kn))), duv < .5 ? V(Math.sign(x), .2, .1) : V(x, -Math.cos(th) + .02, Math.sin(th) + .02 + (kn < .3 ? 1 : 0)), w);
     on(J, [a + 2, a + 3], Q().setFromAxisAngle(V(1, 0, 0), w * l(2))); const r = REST[J.who].j; J.P[a + 3].copy(r[a + 3]).sub(r[a + 2]).applyQuaternion(J.Q[a + 2]).add(J.P[a + 2])
   }
   /* kollar: koşarken ön bacağın karşısındaki kol önde, öteki geride açık; yerinde ikisi yukarı savrulur, inerken dengeye açılır */
@@ -214,6 +214,7 @@ function tirman(J, S) {
   /* eller kenarı bırakmaz, ta ki gövde üste geçene kadar */
   const hw = ss(0, .13, u) * (1 - ss(.72, .9, u)); for (const [a, s, g] of [[7, 1, 0], [11, -1, .035]]) { const gec = ss(g, .13 + g, u); uzan(J, a, V(s * .19, ta + .03 + .10 * Math.sin(gec * 3.14) * (1 - cek), Math.max(on1 + .05, .08)), V(s * .8, mix(-.6, .25, bas), mix(-.3, -.8, bas)), hw * gec, true) }
   /* ayaklar taşın yüzüne basarak çıkar; sağ diz tepeye atılır */
-  const yz = Math.max(.06, on1 - .06), sol = ss(.1, .24, u) * (1 - ss(.72, .92, u)), sag = ss(.18, .32, u), adim = ss(.44, .68, u), son = 1 - ss(.82, .98, u);
-  uzan(J, 14, V(.12, mix(Math.min(ta - .75, .12) + .28 * ss(.3, .5, u), ta - .55, bas) + .1, mix(yz, on1 - .12, bas)), V(.35, .2, 1), sol); uzan(J, 18, V(-.13, mix(Math.min(ta - .55, .34), ta + r[20].y, adim) + .16 * Math.sin(adim * 3.14), mix(yz, on1 + .1, adim)), V(-.45, .35, 1), sag * son);
+/* diz taşın içine değil yana açılır; ayak önce yükselir, sonra ileri gider */
+  const yz = Math.max(.02, on1 - .15), ar = m.on - .17, sol = ss(.1, .24, u) * (1 - ss(.84, .97, u)), sag = ss(.18, .32, u), adim = ss(.42, .60, u), ile = ss(.54, .68, u), kal = ss(.62, .80, u), gir = ss(.76, .88, u), son = 1 - ss(.82, .98, u);
+  uzan(J, 14, V(.14, mix(mix(Math.min(ta - .75, .12) + .28 * ss(.3, .5, u), ta - .55, bas), ta + r[16].y, kal) + .1, mix(mix(yz, ar, bas), 0, gir)), V(.9, .2, .45), sol); uzan(J, 18, V(-.15, mix(Math.min(ta - .55, .34), ta + r[20].y, adim) + .14 * Math.sin(adim * 3.14), mix(yz, m.on + .12, ile)), V(-1, .35, mix(.35, .9, ile)), sag * son);
 }
