@@ -316,7 +316,7 @@ export class KaraTren extends Gol {
     const K = this.K, C = this.kop, E = this.B.engel, y = this.o.bakis(), z0 = ar9(ZA), z1 = on9(ZA), n = V(K.x, (K.yy ?? F) + .42, K.z), q = V(), p = V();
     const yer = ([l, h, d]) => p.set(K.x - Math.sin(y + d) * l, F + h, K.z - Math.cos(y + d) * l), acik = o => {
       yer(o); if (K.z > z0 - .1 && p.z > z0 - .3 && (Math.abs(p.x) > 1.08 || p.z < z0 + .2 || p.z > z1 - .2)) return false; if (!E) return true;
-      if (E.it(q.copy(p), .15) || this.B.tasta(p) || this.B.tasta(q.copy(n).lerp(p, .6), .34)) return false; const L = p.distanceTo(n), m = Math.ceil(L / .1); for (let i = 3; i < m; i++) if (E.it(q.copy(n).lerp(p, i / m), .03)) return false; return true };
+      if (E.it(q.copy(p), .15) || this.B.tasta(p) || [.35, .6, .85].some(k => this.B.tasta(q.copy(n).lerp(p, k), .38))) return false; const L = p.distanceTo(n), m = Math.ceil(L / .1); for (let i = 3; i < m; i++) if (E.it(q.copy(n).lerp(p, i / m), .03)) return false; return true };
     if (!C.km || !acik(C.km)) { const L = []; for (const d of [0, .35, -.35, .8, -.8, 1.4, -1.4, 2.2, -2.2, 3.1]) for (const o of C.alt ? [[1, .42], [1.3, .6], [.8, .36], [1.5, 1.3]] : [[1.75, 1.42], [1.3, 1.5], [1.3, 1], [.9, 1.3], [1, .55], [.75, 1.6], [.4, 1.72]]) L.push([...o, d]); const o = L.find(acik); if (o) { if (C.km) { yer(C.km); const e = p.clone(); yer(o); if (e.distanceTo(p) > .5) this.o.snap() } C.km = o; C.kt = 0 } }
     else if (C.km[2] !== 0 && (C.kt = (C.kt || 0) + 1) % 20 === 0) { const o = C.alt ? [1, .42, 0] : [1.75, 1.42, 0]; if (acik(o)) { C.km = o; this.o.snap() } }
     yer(C.km || [1, .6, 0]); a.copy(p); b.set(K.x + Math.sin(y) * .3, F + .36, K.z + Math.cos(y) * .3); return [dik ? 72 : 60, 9]
