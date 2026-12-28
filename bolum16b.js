@@ -313,23 +313,28 @@ export class KaraTren extends Gol {
   sonKam(a, b, e, f) { const z = ZF - LF / 2 + (this.dz9 ?? 0), u = us(0, 14, e); if (this.sn) this.kes9(e < 5 ? 4 : 5); if (e < 5) { a.set(22, SU + 5, z + 20); b.set(0, SU + 1.2, z + 2); return [46 * f, 4] } a.set(mix(34, 42, u), SU + mix(9, 15, u), z + mix(24, 32, u)); b.set(-6, SU + mix(9, 11, u), z - 44); return [56 * f, 3] }
   /* Karabaş'la oynarken: ona bakan boş bir yer arar (arkası, yanları, sıra altında alçaktan). Bulduğu yer kapanınca ötekine keserek geçer, kapının ve sıraların içinden kaymaz */
   kopKam(a, b, dik) {
-    const K = this.K, C = this.kop, E = this.B.engel, y = this.o.bakis(), z0 = ar9(ZA), z1 = on9(ZA), n = V(K.x, (K.yy ?? F) + .42, K.z), q = V(), p = V();
+    const K = this.K, C = this.kop, E = this.B.engel, y = this.o.bakis(), z0 = ar9(ZA), z1 = on9(ZA), n = V(K.x, (K.yy ?? F) + .42, K.z), q = V(), p = V(), g = V(K.x + Math.sin(K.yaw) * .38, n.y + .10, K.z + Math.cos(K.yaw) * .38), g2 = V(K.x - Math.sin(K.yaw) * .32, n.y - .02, K.z - Math.cos(K.yaw) * .32); let tek = 0;
     const yer = ([l, h, d]) => p.set(K.x - Math.sin(y + d) * l, F + h, K.z - Math.cos(y + d) * l), acik = o => {
       yer(o); if (K.z > z0 - .1 && p.z > z0 - .3 && (Math.abs(p.x) > 1.08 || p.z < z0 + .2 || p.z > z1 - .2)) return false; if (!E) return true;
-      if (E.it(q.copy(p), .15) || this.B.tasta(p) || [.35, .6, .85].some(k => this.B.tasta(q.copy(n).lerp(p, k), .38))) return false; const L = p.distanceTo(n), m = Math.ceil(L / .1); for (let i = 3; i < m; i++) if (E.it(q.copy(n).lerp(p, i / m), .03)) return false; return true };
-    if (!C.km || !acik(C.km)) { const L = []; for (const d of [0, .35, -.35, .8, -.8, 1.4, -1.4, 2.2, -2.2, 3.1]) for (const o of C.alt ? [[1, .42], [1.3, .6], [.8, .36], [1.5, 1.3]] : [[1.75, 1.42], [1.3, 1.5], [1.3, 1], [.9, 1.3], [1, .55], [.75, 1.6], [.4, 1.72]]) L.push([...o, d]); const o = L.find(acik); if (o) { if (C.km) { yer(C.km); const e = p.clone(); yer(o); if (e.distanceTo(p) > .5) this.o.snap() } C.km = o; C.kt = 0 } }
+      if (E.it(q.copy(p), .15) || this.B.tasta(p) || [.35, .6, .85].some(k => this.B.tasta(q.copy(n).lerp(p, k), .38))) return false; const L = p.distanceTo(n), m = Math.ceil(L / .1); for (let i = 3; i < m; i++) if (E.it(q.copy(n).lerp(p, i / m), .03)) return false; /* başı da gövdesi de görünmeli: koltuk ve taş yolcu araya girmez */ return tek || !E.kes(n, p) && !E.kes(g, p) && !E.kes(g2, p) && ![.3, .55, .8].some(k => this.B.tasta(q.copy(g).lerp(p, k), .38)) };
+    if (!C.km || !acik(C.km)) { const L = []; for (const d of [0, .35, -.35, .8, -.8, 1.4, -1.4, 2.2, -2.2, 3.1]) for (const o of C.alt ? [[1, .42], [1.3, .6], [.8, .36], [1.5, 1.3]] : [[1.75, 1.42], [1.3, 1.5], [1.3, 1], [.9, 1.3], [1, .55], [.75, 1.6], [.4, 1.72]]) L.push([...o, d]); let o = L.find(acik); if (!o) { tek = 1; o = C.km && acik(C.km) ? null : L.find(acik) } if (o) { if (C.km) { yer(C.km); const e = p.clone(); yer(o); if (e.distanceTo(p) > .5) this.o.snap() } C.km = o; C.kt = 0 } }
     else if (C.km[2] !== 0 && (C.kt = (C.kt || 0) + 1) % 20 === 0) { const o = C.alt ? [1, .42, 0] : [1.75, 1.42, 0]; if (acik(o)) { C.km = o; this.o.snap() } }
     yer(C.km || [1, .6, 0]); a.copy(p); b.set(K.x + Math.sin(y) * .3, F + .36, K.z + Math.cos(y) * .3); return [dik ? 72 : 60, 9]
   }
   kam(a, b, dik, mode) {
     if (this.sn || mode !== 'oyun') return Karli.prototype.kam.call(this, a, b, dik, mode); if (!this.kop) { const { me } = this.o; if (this.cv.tunel(me.z) > .3 && me.y > R9 - .4) { this.kz9 = 'tnl'; a.set(me.x * .3, R9 + 1.22, me.z - 2.9); b.set(me.x * .6, R9 + .72, me.z + 4); return [dik ? 78 : 64, 7] }
       /* vagonların arası ve yük vagonunun içi: kamera kapıların ortasından, sırtın arkasından bakar (kor). Yük vagonunun önü ile kömürün üstü: tepeden arkadan (ust), duvar ve çatı araya girmez */
-      const yb = this.o.bakis(), cy = Math.cos(yb), c = cy < 0 ? -1 : 1, al = z => { if (this.kz9 !== z) { this.kz9 = z; if (z || this.faz === 60) this.o.snap() } };
+      const yb = this.o.bakis(), cy = Math.cos(yb), c = this.kc9 = cy < .2 * (this.kc9 ?? 1) * -1 ? -1 : 1, al = z => { /* arkaya dönünce oyuncunun ve kapının içinden süzülmez, keser */ if (z === 'ust' || z === 'kor') z += c; if (this.kz9 !== z) { this.kz9 = z; if (z || this.faz === 60) this.o.snap() } };
       if (this.faz === 60 && me.y < R9 - .3 && !(me.z > KOMUR - .25 && me.y < RY + 2.5)) {
         if (me.z > (c > 0 ? -5.88 : FO - .05)) { al('ust'); const h = Math.max(1 - us(F + .3, RY + 2.6, me.y), c < 0 ? .45 * us(-3.2, -1.2, me.z) : 0); a.set(me.x * .5 + 1.1 * h, me.y + mix(2.1, 5.2, h), me.z - c * mix(3.1, 2.4, h)); b.set(me.x * .8, me.y + mix(.9, .7, h), me.z + c * mix(2, .7, h)); return [dik ? 76 : 60, 8] }
         if (me.z > on9(ZA) - .4) { al('kor'); const kp = this.kF.a > .6, l = 2.05 * Math.max(.8, Math.abs(cy)), s = Math.sin(yb); let z = me.z - c * l; if (c < 0 && !kp) z = Math.min(z, FO - .25); if (c < 0) z = Math.min(z, -5.95); const dar = z > FA + .15 && z < FO - .15 ? .95 : z > on9(ZA) + .1 && z < FA - .1 ? .9 : .30; a.set(clamp(me.x * .4 - s * 2.05, -dar, dar), F + 1.72, z); b.set(me.x * .7 + s * 2, F + 1.08 + (me.y - F) * .6, me.z + c * 2.2); return [dik ? 78 : 66, 9] }
       } if (this.faz === 60 && me.z > KOMUR - .25 && me.y < RY + 2.5) al('kosk'); else al(0);
       if (this.faz === 60 && me.z > KOMUR - .25 && me.y < RY + 2.5) { if (Math.cos(this.o.bakis()) < 0 && me.z < 0) { a.set(.02, RY + 3.42, .98); b.set(me.x * .6, me.y + 1.05, me.z - .6) } else { a.set(.62, RY + 3.55, KOMUR - 1.15); b.set(me.x, me.y + .85, 1.0) } return [dik ? 72 : 60, 6] } return 0 } return this.kopKam(a, b, dik)
+  }
+  /* yük vagonuyla sahanlıkların arasındaki ince duvarlar: kamera kapıdan yalnız ortadan geçer, kapalı kapıda ve kapının üstünde oyuncunun yanında kalır */
+  kamSinir(p) {
+    super.kamSinir?.(p); const { me } = this.o; if (this.faz !== 60 || this.sn || this.kop || Math.abs(p.x) > 1.6 || p.y < F - .2 || p.y > R9 + .24) return;
+    for (const [z, k] of [[FO, this.kF.a], [FA, 1], [on9(ZA), 1]]) { const d = p.z - z; if (Math.abs(d) > .27) continue; if (k > .6 && p.y < F + 1.86) { p.x = clamp(p.x, -.24, .24); p.y = Math.min(p.y, F + 1.70) } else p.z = z + (me.z < z ? -.27 : .27) }
   }
   kamera(p, at) { if (this.son9) { const v = this.sonB ||= V(), q = this.o; void q; this.sonKam(p, v, 14, 1); at?.copy?.(v); return } if (!this.sn && !this.kop) this.kisalt(p, this.o.me.crouch > .5 ? .85 : 1.5) }
 

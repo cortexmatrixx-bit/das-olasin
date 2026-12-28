@@ -202,6 +202,7 @@ function yuzey9(n, m, f, uv) {
 }
 class Cig extends Karli {
   kur() {
+    this.duvPay = .06; /* zıplarken baldır buz duvarına girmesin */
     const { me, W } = this.o, B = this.B, R = this.ortak(1448), M9 = this.M; this.L.yog = .027; this.kM9 = .75;
     this.yamac = (x, z) => { const d = Math.max(0, Math.abs(x - kx(z)) - 2.4 * us(-60, -68, z)); return 44 - yz(z) * EGIM + us(-89, -97, z) * 8 + .55 * Math.sin(z * PI / 10) * .6 * us(-66, -56, z) + us(YK - .6, 17, d) * (8 + 7 * kos9(x, z, 2)) + .9 * us(YK - .8, YK + .5, d) + .5 * us(2, 7, d) * kos9(x * 3, z, 8) }; this.arazi(this.yamac, () => 0); this.uKd = { value: 0 }; this.uYr = { value: new THREE.Vector4() }; const Z9 = this.zm9 = karZemin(B, this.uKd, this.uYr); this.o.zeminSer(Z9); this.sopa = [];
     const l = []; for (let i = 0; i < (HAFIF ? 16 : 30); i++) { const z = R(0, PER), s = i & 1 ? 1 : -1, d = R(YK + 1.6, 17), t = R(), k = t < .4 ? R(.5, .9) : R(.7, 1.05), y9 = R(6.28); for (let n = -3; n < 4; n++) { const Z = z + n * PER; if (Math.abs(Z) > 93) continue; const x = kx(Z) + s * d; if (Math.hypot(x, Z) < 96 && (Z > -62 || d > 9)) l.push({ x, z: Z, y: W.h(x, Z) - .2, tip: t < .4 ? 2 : t < .7 ? 0 : 1, k, yaw: y9, ex: 0, ez: 0 }) } } this.agac = l;
