@@ -211,7 +211,7 @@ class Muhurlu extends Sahne4 {
   derin(x, z) { return z > 73 && Math.abs(x + VX - dereX(z + VZ)) < 1.1 }
   /* tokmak kamera ile oyuncunun arasına inmez: inen taş ve geride kalan tokmağın yeri kameraya kapalıdır */
   tokmakta(y, z) { const m = this.o.me.z; return this.tm.some(t => { const d = Math.abs(z - t.z); return d < .72 && y > Y + t.y - .26 || d < .5 && Math.abs(m - t.z) > 2.3 && Math.abs(m - t.z) < 6 }) }
-  kamSinir(p) { if (this.faz === 22 && !this.sn && this.o.me.y > Y - .1 && p.z < 72.5) { for (const t of this.tm) if (Math.abs(p.z - t.z) < .7) p.y = Math.min(p.y, Y + t.y - .26); p.y = Math.max(p.y, Y + .32) } }
+  kamSinir(p) { if (this.faz === 22 && !this.sn && this.o.me.y > Y - .1 && p.z < 72.5) { for (const t of this.tm) if (Math.abs(p.z - t.z) < .7) p.y = Math.min(p.y, Y + t.y - .38); p.y = Math.max(p.y, Y + .32) } }
   dolu(x, y, z) { if (z > 72.7) return y < this.o.W.h(x, z) + .12; if (this.faz === 22 && this.tokmakta(y, z)) return true; /* ayakta duran sütunlar */ if (this.faz === 25 && y < Y + 6.8) for (const s of this.sut) if (s.var && Math.hypot(x - s.x, z - s.z) < .72) return true; for (const o of this.od) { if (o.dis || o.ac && !o.ac()) continue; if (x > o.x0 + .16 && x < o.x1 - .16 && z > o.z0 + .16 && z < o.z1 - .16 && y < this.tepe(o, x) - .2) return false } return true }
   kamera(p) { const { me } = this.o; if (this.sn?.serbest) return; this.kisalt(p, mix(1.5, .8, me.crouch)); if (this.icer && p.y < me.y + .3) p.y = me.y + .3 }
   hiz(s) { return super.hiz(s) * (this.faz === 25 ? .45 : this.faz === 22 ? .8 : this.ok8 ? 0 : .12) }

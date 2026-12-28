@@ -104,6 +104,7 @@ class Kosum {
 Kosum.a = V();
 class Tipi extends Karli {
   kur() {
+    this.duvPay = .06; /* zıplarken baldır buz duvarına girmesin */
     const { me, W, U } = this.o, B = this.B, R = this.ortak(1414), k = B.k, M = this.M;
     this.arazi((x, z) => { const q = Math.abs(x - orta(z)), w = yarim(z), n = fbm(x * .07 + 3, z * .07 + 6, 4), f = fbm(x * .28 + 2, z * .28 + 7, 3), d = q - w; let y = cizgi(KES, z) + .35 * (n - .5) * us(0, 3, q) + .18 * (f - .5) + us(0, 13, d) * (13 + 11 * n) + us(0, 2.6, d) * 2.6 * (.5 + f); if (z > -4 && z < 22 || z > 41 && z < 49) y += us(0, 1.6, d + .4) * 5; if (z < -90) y += us(-90, -96, z) * 7; return y }, () => 0);
     /* ateşler */ this.at9 = ATES.map(([z, o, n], i) => { const x = orta(z) + o, y = W.h(x, z), G = new THREE.Group(); for (let j = 0; j < 11; j++) { const a = j / 11 * 6.283, e = new THREE.Mesh(HAFIF ? new THREE.IcosahedronGeometry(.95, 1) : this.o.kayaGeo, B.zm); e.scale.set(.17, .14, .17); e.rotation.y = j; e.position.set(Math.cos(a) * .66, .05, Math.sin(a) * .66); e.castShadow = e.receiveShadow = true; G.add(e) } const od = []; for (let j = 0; j < 6; j++) { const a = j / 6 * 6.283, e = new THREE.Mesh(new THREE.CylinderGeometry(.04, .055, .8, 8), this.agM); e.position.set(Math.cos(a) * .2, .28, Math.sin(a) * .2); e.quaternion.setFromUnitVectors(YA, V(-Math.cos(a) * .62, 1, -Math.sin(a) * .62).normalize()); e.castShadow = true; e.visible = false; G.add(e); od.push(e) } G.position.set(x, y, z); this.g.add(G); const al = [0, 1].map(j => { const e = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), gecici(alevMat(U))); e.position.set(x + [0, .12][j], y + .08, z + [0, .10][j]); e.renderOrder = 7; e.visible = false; this.g.add(e); return e }); this.kayalar.push({ x, z, r: .62 }); return { i, x, y, z, n, od, al, yan: 0, t: 0 } });
@@ -202,7 +203,6 @@ function yuzey9(n, m, f, uv) {
 }
 class Cig extends Karli {
   kur() {
-    this.duvPay = .06; /* zıplarken baldır buz duvarına girmesin */
     const { me, W } = this.o, B = this.B, R = this.ortak(1448), M9 = this.M; this.L.yog = .027; this.kM9 = .75;
     this.yamac = (x, z) => { const d = Math.max(0, Math.abs(x - kx(z)) - 2.4 * us(-60, -68, z)); return 44 - yz(z) * EGIM + us(-89, -97, z) * 8 + .55 * Math.sin(z * PI / 10) * .6 * us(-66, -56, z) + us(YK - .6, 17, d) * (8 + 7 * kos9(x, z, 2)) + .9 * us(YK - .8, YK + .5, d) + .5 * us(2, 7, d) * kos9(x * 3, z, 8) }; this.arazi(this.yamac, () => 0); this.uKd = { value: 0 }; this.uYr = { value: new THREE.Vector4() }; const Z9 = this.zm9 = karZemin(B, this.uKd, this.uYr); this.o.zeminSer(Z9); this.sopa = [];
     const l = []; for (let i = 0; i < (HAFIF ? 16 : 30); i++) { const z = R(0, PER), s = i & 1 ? 1 : -1, d = R(YK + 1.6, 17), t = R(), k = t < .4 ? R(.5, .9) : R(.7, 1.05), y9 = R(6.28); for (let n = -3; n < 4; n++) { const Z = z + n * PER; if (Math.abs(Z) > 93) continue; const x = kx(Z) + s * d; if (Math.hypot(x, Z) < 96 && (Z > -62 || d > 9)) l.push({ x, z: Z, y: W.h(x, Z) - .2, tip: t < .4 ? 2 : t < .7 ? 0 : 1, k, yaw: y9, ex: 0, ez: 0 }) } } this.agac = l;

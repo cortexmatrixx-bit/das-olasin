@@ -310,6 +310,8 @@ class BatikGemiler extends Deniz {
   }
   sonra() { const { W } = this.o, g = this.g3, k = (x, y, z) => { const p = g.dunya(x, y, z); return [p.x, p.z, p.y] }; /* kaptan */ { const [x, z, y] = k(.55, this.kd9, -7.6); this.kpt = this.heykel(x, z, 'dayanan', GY3 + .2, true, 0, 1, 'm', y) } for (const [x, z, p, a] of [[9.5, -48, 'uzanan', 2.2], [-6, -28, 'siper', .8], [8.5, -2, 'yatan', 1]]) this.heykel(x, z, p, a); { const [x, z, y] = k(1.3, g.gy(-.1), -1.9); this.heykel(x, z, 'sendeleyen', GY3 + 2, true, .02, 1, undefined, y) } void W }
   basla() { this.yz.nefes = 1; this.bin(this.ana9); this.bn.t = 2; this.binYaz(.001); this.o.bak(0); this.o.hint('Baktığın yere gider. İleri: hızlan. Yüzeye çıkınca nefes alırsın', 4.6) }
+  /* köşkün içindeyken kamera da köşkte kalır, bölme duvarının kalaslarına dayanmaz */
+  kamSinir(p) { super.kamSinir(p); if (this.kab && !this.sn && !this.bn) { const q = this.yerG(p); if (q.z > -4.05 && this.yerG().z < -4.2 && q.y > 2.5) { q.z = -4.05; p.copy(this.g3.dunya(q.x, q.y, q.z)) } } }
   yerG(p = this.yz.m()) { return this.g3.yerel(p) }
   suYz(x, z) { if (this.kab) { const q = this.g3.yerel(V(x, this.y3 + 2, z)); if (q.z < -3.5 && q.z > -9.5 && Math.abs(q.x) < 3) return this.y3 + this.ps9 } return super.suYz(x, z) }
   tavan9() { return this.kab ? this.y3 + this.g3.gy(-.55) - .1 : null } get kamK() { return this.ic9 ? .62 : 1 } set kamK(v) { }
