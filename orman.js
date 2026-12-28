@@ -87,7 +87,7 @@ export class Agaclar {
     n.forEach((t, k) => t.forEach((c, l) => { for (const e of this.e[k][l]) { e.count = c; e.instanceMatrix.needsUpdate = e.instanceColor.needsUpdate = true } }));
   }
   /* oyuncuyu gövdeden iter */
-  carp(me, pay = .24) { for (const a of this.l) { const dx = me.x - a.x, dz = me.z - a.z, r = a.r + pay; if (a.gizli || a.yatik || Math.abs(dx) > r || Math.abs(dz) > r) continue; const d = Math.hypot(dx, dz) || .01; if (d < r) { me.x = a.x + dx / d * r; me.z = a.z + dz / d * r } } }
+  carp(me, pay = .31) { for (const a of this.l) { const dx = me.x - a.x, dz = me.z - a.z, r = a.r + pay; if (a.gizli || a.yatik || Math.abs(dx) > r || Math.abs(dz) > r) continue; const d = Math.hypot(dx, dz) || .01; if (d < r) { me.x = a.x + dx / d * r; me.z = a.z + dz / d * r } } }
 }
 /* eğreltiler: oyuncunun çevresinde, yoğunluğu sahne söyler. yog(x, z) 0..1 */
 export class Egrelti {
