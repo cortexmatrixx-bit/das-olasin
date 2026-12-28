@@ -18,16 +18,27 @@ export const BOLUM = [
   { ad: 'Karlı Geçit', sev: 9, kapak: 'hikaye/m0{k}-gecit.webp', yazi: 'Boz Kurt\'un çektiği kızakla çığdan kaç, tipiyi aş.', acik: 1 },
   { ad: 'Donmuş Göl', sev: 9, kapak: 'hikaye/m0{k}-gol.webp', yazi: 'İnce buzu geç, sisteki kadına koş, kurtlarla vedalaş.', acik: 1 },
   { ad: 'Kara Tren', sev: 9, kapak: 'hikaye/m0{k}-duman.webp', yazi: 'Karabaş’la tanış, kaçan trene atla, vagonların üstünden makiniste ulaş.', acik: 1 },
-  { ad: 'Derin Deniz', sev: 9, kapak: 'hikaye/m0{k}-deniz.webp', yazi: 'Batan vagondan çık, yavru foku kurtar, anasının sırtında batıkları geç.', acik: 1 }];
+  { ad: 'Derin Deniz', sev: 9, kapak: 'hikaye/m0{k}-deniz.webp', yazi: 'Batan vagondan çık, yavru foku kurtar, anasının sırtında batıkları geç.', acik: 1 },
+  { ad: 'Fener', sev: 9, kapak: 'hikaye/m0{k}-deniz.webp', yazi: 'Fırtınayı aş, feneri yak. Kayığı kayalardan kurtar.', acik: 1 }];
 /* DENEME 1 iken bütün bölümler açık durur ve her bölümün altından sahne seçilir. Mağazaya çıkmadan ve kilitler geri istenince 0 yapılır; Android kopyasında hazirla.py kapatır. Kayda dokunmaz */
 export const DENEME = 1;
-const BOL = [['Kolay', 'Orta', 'Zor'], ['Çöl', 'Kum fırtınası', 'Son yol'], ['Sisli orman', 'Köprü', 'Fırtına', 'Mağara', 'Kayıp yolcu', 'Kule'], ['Köy', 'Yılan', 'Değirmen'], ['Kuru çark', 'Yükselen su', 'Gizli oda', 'Eşik'], ['Kırık köprü', 'Dere', 'İpler', 'Zirve'], ['Kanat yapımı', 'Süzülüş', 'Kaya çıkıntısı', 'Taş kapı'], ['Aralık kapı', 'Mekanizma', 'Kalp yuvaları', 'Taş Muhafız'], ['Kırık kirişler', 'Su baskını', 'Çöken gözler', 'Tahliye bacası'], ['Rüzgâr köprüsü', 'Sisteki Kadın', 'Kopan halatlar', 'Kamp ateşi'], ['Sırttan iniş', 'Sisli sazlık', 'Boz Kurt', 'Kasaba'], ['Orman yolu', 'Ağ tuzağı', 'Eşkıya kampı', 'Kafes'], ['Arabaya bin', 'Dağ yolu', 'Atlılar', 'Yıkık köprü'], ['Kurt kızağı', 'Tipi', 'Buzlu kayalık', 'Çoban kulübesi'], ['İnce buz', 'Buz kütleleri', 'Sisteki kadın', 'Veda'], ['Issız istasyon', 'Çığ yolu', 'Ayaz gecesi', 'Kaçan tren', 'Vagonların üstü', 'Kilitli kapı', 'Uçurum'], ['Batan vagon', 'Ağdaki yavru', 'Batık gemiler', 'Köpekbalıkları', 'Karabaş']]; /* sahne adları */
+const BOL = [['Kolay', 'Orta', 'Zor'], ['Çöl', 'Kum fırtınası', 'Son yol'], ['Sisli orman', 'Köprü', 'Fırtına', 'Mağara', 'Kayıp yolcu', 'Kule'], ['Köy', 'Yılan', 'Değirmen'], ['Kuru çark', 'Yükselen su', 'Gizli oda', 'Eşik'], ['Kırık köprü', 'Dere', 'İpler', 'Zirve'], ['Kanat yapımı', 'Süzülüş', 'Kaya çıkıntısı', 'Taş kapı'], ['Aralık kapı', 'Mekanizma', 'Kalp yuvaları', 'Taş Muhafız'], ['Kırık kirişler', 'Su baskını', 'Çöken gözler', 'Tahliye bacası'], ['Rüzgâr köprüsü', 'Sisteki Kadın', 'Kopan halatlar', 'Kamp ateşi'], ['Sırttan iniş', 'Sisli sazlık', 'Boz Kurt', 'Kasaba'], ['Orman yolu', 'Ağ tuzağı', 'Eşkıya kampı', 'Kafes'], ['Arabaya bin', 'Dağ yolu', 'Atlılar', 'Yıkık köprü'], ['Kurt kızağı', 'Tipi', 'Buzlu kayalık', 'Çoban kulübesi'], ['İnce buz', 'Buz kütleleri', 'Sisteki kadın', 'Veda'], ['Issız istasyon', 'Çığ yolu', 'Ayaz gecesi', 'Kaçan tren', 'Vagonların üstü', 'Kilitli kapı', 'Uçurum'], ['Batan vagon', 'Ağdaki yavru', 'Batık gemiler', 'Köpekbalıkları', 'Karabaş'], ['Kırık dümen', 'Batık zincirler', 'Karşı ağırlık', 'Fırtına merdiveni', 'Bir avuç ışık', 'Son nöbet']]; /* sahne adları */
 /* bit: biten son bölüm, b: sıradaki ya da yarım kalan bölüm, k: 1. bölümün kademesi, var: hikâyeye başladı mı. Eskiden zirveye varmış olan 1. bölümü bitirmiş sayılır */
 export function hikKur(cfg) { return cfg.hik ||= cfg.sev?.[1] ? { bit: 1, b: 2, k: 1, var: 1 } : { bit: 0, b: 1, k: 1, var: 0 } }
 export function bolumCiz(cfg, sec) {
   const h = hikKur(cfg); $('basamak').className = 'bolum'; $('basamak').replaceChildren(...BOLUM.map((s, i) => {
     const n = i + 1, sira = DENEME || n <= h.bit + 1, ac = sira && s.acik, yarim = ac && h.var && h.b === n, li = document.createElement('li'), b = document.createElement('button'); li.className = (ac ? '' : 'kilit') + (ac && n > h.bit ? ' yeni' : ''); b.disabled = !ac;
-    b.innerHTML = `<i class="res" style="background-image:url(${s.kapak.replace('{k}', cfg.who)})"></i><span class="no">${n}</span><b>${s.ad}</b><span class="yz">${s.yazi}</span><span class="alt2"><span>${ac ? yarim ? 'Devam et' : n <= h.bit ? 'Bitti, yeniden oyna' : 'Başla' : sira ? 'Hazırlanıyor' : `${n - 1}. bölümü bitir, açılsın`}</span></span>`; b.onclick = () => sec(n, !yarim); li.append(b);
+    b.innerHTML = `<i class="res" style="background-image:url(${s.kapak.replace('{k}', cfg.who)})"></i><span class="no">${n}</span><b>${s.ad}</b><span class="yz">${s.yazi}</span><span class="alt2"><span>${ac ? yarim ? 'Devam et' : n <= h.bit ? 'Bitti, yeniden oyna' : 'Başla' : sira ? 'Hazırlanıyor' : `${n - 1}. bölümü bitir, açılsın`}</span></span>`; if (n === 18) {
+      const res = b.querySelector('.res');
+      res.style.position = 'relative'; res.style.overflow = 'hidden';
+      res.insertAdjacentHTML('beforeend', `<svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 180 110" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="isik18"><stop stop-color="#fff3b6"/><stop offset="1" stop-color="#ffd181" stop-opacity="0"/></linearGradient></defs>
+        <path fill="#102039" opacity=".39" d="M0 0h180v110H0z"/><path fill="url(#isik18)" d="M44 27L185 0v76L44 32Z"/>
+        <path fill="#142331" d="M0 90l23-11 32-3 30 22 95 5v12H0ZM30 85l7-53h12l7 55zM32 23l11-10 11 10zM33 23h20v13H33z"/>
+        <path fill="#e6b071" d="M45 36h4l6 47h-3z"/><path fill="#fff2b0" d="M36 25h14v7H36zM43 53h3v6h-3z"/>
+       </svg>`);
+    }
+    b.onclick = () => sec(n, !yarim); li.append(b);
     if (DENEME && ac) { const d = document.createElement('div'); d.className = 'sahneler'; d.append(...BOL[i].map((a, j) => { const q = document.createElement('button'); q.textContent = `${j + 1}. ${a}`; q.onclick = () => sec(n, true, j + 1); return q })); li.append(d) } return li
   }));
 }
