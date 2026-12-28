@@ -111,6 +111,8 @@ class Gol extends Karli {
     for (const p of this.P) if (p.cur && !p.var && (p.don = (p.don || 0) + dt) > 2.4) { p.don = 0; Object.assign(p, { var: true, t: 0, dy: 0, v: 0, dus: 0 }); p.m.rotation.set(0, 0, 0); p.m.visible = true }
   }
   suSic(x, z, k = 1) { snd.play('o_su', k, rnd(.85, 1)); this.o.puff(V(x, SU + .1, z), 30, 2.6, 0xa8c4d4, 7, .8) }
+  /* oyuncu buzun üstündeyken kamera buzun ve suyun altına inmez */
+  kamSinir(p) { if (!this.sn && !this.tutar && this.o.me.y > SU - .5) p.y = Math.max(p.y, GOL + .24) }
   /* kurdun sıradaki kütlesi */
   adimY(j, i) { const s = [.55, -.6, .1][i], w = [.35, -.25, -.45][i]; if (j < 0) return V(s * 1.6, GOL, KN - 1.6 + w); if (j > 7) return V(s * 1.6, GOL, UZ + 1.8 + w); const q = this.kt9[j]; return V(q.X + s * (q.w > 1.4 ? 1 : .6), this.ust(q.p), q.Z + w * .8) }
   /* aynı kütledeki oyuncuya yer açar: kütlenin boş yanına çekilir, kenardan taşmaz */
