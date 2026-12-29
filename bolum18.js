@@ -3,7 +3,7 @@ import { korsanGemisi } from './gemi.js';
 import * as THREE from 'three';
 import { alevMat } from './kar.js';
 import { gulumse } from './agiz.js';
-import { HAFIF } from './telefon.js';
+import { HAFIF, birlestir } from './telefon.js';
 import { clamp } from './dunya.js';
 import { us, rasgele, tahtaGeo, Egrelti, zeminMat } from './orman.js';
 import { sahneEkle } from './bolum3.js';
@@ -16,7 +16,7 @@ import * as snd from './ses.js';
 import { ESIK17, fenerKulesi } from './bolum17b.js';
 import { hazir, hazirCok, hazirYukle } from './hazir.js';
 import {korsanYukle} from './korsan.js';
-export const yukle18 = (o,U) => Promise.all([korsanYukle(o,U),snd.sozPaket([...snd.SES18,'f18_tayfa','mz_gizli','mz_vefa','o_can']),
+export const yukle18 = (o,U) => Promise.all([korsanYukle(o,U),snd.sozPaket([...snd.SES18,'f18_kiyi','f18_kurek2','f18_kurek3','f18_tayfa','mz_gizli','mz_vefa','o_can']),
   hazirYukle(['dutch_ship_medium','rock_07','rock_09','wooden_lantern_01','dead_tree_trunk',
     'wine_barrel_01','Barrel_01','wooden_crate_01','wooden_crate_02','wooden_bucket_01','cannon_01'])]);
 const [X,Z] = ESIK17.fener, [SX,SZ] = ESIK17.sal, Y = 2, KIYI = Z-12, A = Math.atan2(X-SX,KIYI-SZ);
@@ -33,7 +33,7 @@ const sozler = {
  k6:'Allah kahretsin!',p1:'Gemi su alıyor! Batıyoruz!',m5:'Battılar... Kurtulduk oğlum.',
  k3:'Kaçıyorlar! Kayıkla kaçıyorlar, yakalayın!',
  m1:'Hadi Karabaş, az kaldı. Fenere gidiyoruz.', m2:'Yapma oğlum, gıdıklanıyorum!',
- m3:'Bu gece burada uyuruz. İyi geceler Karabaş.', m4:'Karabaş, kalk! Fener yıkılıyor, kaçmamız lazım!',
+ kiyi:'Bu gece burada uyuruz.', m3:'İyi geceler Karabaş.', m4:'Karabaş, kalk! Fener yıkılıyor, kaçmamız lazım!',
  k1:'Işık var! Fenerde biri var! Topları hazırlayın!', k2:'Ateş!', gul:'Dur Karabaş, dur! Yalama yüzümü!'
 };
 const {sin,cos,hypot} = Math;
@@ -60,8 +60,17 @@ class Fener extends Deniz {
     this.kule=fenerKulesi(this,X,Y,Z);
     this.kule.scale.set(1.68,1.6,1.68);
     this.kuleKur();this.sessizKur();this.disliKur();
+    // Perde arkasında derlenen ışık sayısını koru. Kaynaklar hareketli
+    // gövdede kalır, sahnedeki eşleri grup saklanınca yalnızca söner.
+    this.isikCiftleri=[];
+    this.detay.traverse(k=>{
+      if(!k.isPointLight)return;
+      const l=k.clone();l.intensity=0;
+      k.layers.disableAll();this.g.add(l);
+      this.isikCiftleri.push({k,l})
+    });
     this.tutar=true; this.nefesiz=true; this.muzS='mz_dost'; this.duy='mz_dost';
-    this.o.env.fener=false; this.o.env.kilit=1;
+    this.o.env.fener=false; this.o.env.kilit=0;
     this.p=0; this.yan=0; this.ac=A; this.inis=0; this.yala=0; this.yol=0; this.tur=0;
     this.salda=true; this.konu='sal'; this.suYer(0);
   }
@@ -89,13 +98,14 @@ class Fener extends Deniz {
       this.gemi.position.set(0,-.8,36);this.parla.intensity=12;
       this.kopacak.forEach(e=>e.visible=false);this.camlar.forEach(([e])=>e.visible=false);
       this.bekci.heart=false;this.o.W.dirty=true;this.los.color.setHex(0xff6123);
-      this.kacBasla();this.kacYer(0);
+      this.kacBasla();if(inis&&this.B.k>=69)this.kacYer(0);
       if(this.B.k>=69){
         const sonKayit=this.B.k===70;
         this.tur=0;this.disT=10;this.yol=20.13;this.coktu=true;
         this.mercek.visible=this.kapi.visible=false;this.disari(0,false,false);
+        this.sessizBasla();
         if(sonKayit){
-          this.sessizBasla();this.sure69=52;this.mesafe=96;this.ayT=7.64;
+          this.sure69=52;this.mesafe=96;this.ayT=7.64;
           this.emir=this.t-4.52;this.can69=true;this.kurekAdim(0,0,0);this.disliBasla()
         }
       }
@@ -103,27 +113,157 @@ class Fener extends Deniz {
   }else this.suYer(0) }
   de(n){
     const ad=n==='gul'?'b16_m3':'f18_'+n;
-    this.o.konus(n.startsWith('k')?'kaptan':n==='p1'?'korsan':'evlat',sozler[n]);
+    this.o.konus(n.startsWith('k')&&n!=='kiyi'?'kaptan':n==='p1'?'korsan':'evlat',sozler[n]);
     snd.anlat(ad); this.sus=this.t+(snd.kayitBoyu(ad)||3);
   }
+  yuru(yon){
+    const m=this.o.me
+    this.tutar=false;this.rad=1000;this.bakis18=null;this.yavas=1
+    Object.assign(m,{vx:0,vy:0,vz:0,v:0,fly:false,air:0})
+    if(yon!=null){this.o.bak(yon);this.o.snap()}
+  }
+  atlamaYeri(){
+    const i=this.tur
+    return !this.disT&&(i<=66.65&&!this.av||this.bosluk.some(([a])=>i>=a+.39&&i<a+3.5))
+  }
+  adim(dt,E){
+    const zip=this.sicra68;this.sicra68=false
+    this.tutAdim(dt,0,0,zip,E)
+  }
+  iskelede(x,z){return Math.abs(x-X-2.45)<1.08&&z<=Z-8&&z>Z-21.24}
+  // Sarmalın hangi katında olduğumuzu önceki basamak belirler.
+  // X ve Z ortak yürüyüşten gelir, yalnız döşeme yüksekliğini örnekle.
+  kat(x,z){
+    const a=Math.atan2(x-X,Z-z)*18/PI
+    const n=clamp(a+36*Math.round((this.sira(this.tur)-a)/36),0,144)
+    return n<=108?n:n<=135?108+(n-108)/1.5:126+2*(n-135)
+  }
+  kuleCarp(m){
+    const x=m.x-X,z=m.z-Z,r=hypot(x,z)||.001
+    const oda=this.tur===144
+    const d=clamp(r,oda?1.28:2.43,oda?4.29:4.41)
+    m.x=X+x*d/r;m.z=Z+z*d/r
+    const kutu=(a,b,w,l)=>{
+      const u=m.x-X-a,v=m.z-Z-b
+      if(Math.abs(u)<w&&Math.abs(v)<l){
+        if(w-Math.abs(u)<l-Math.abs(v))m.x=X+a+Math.sign(u||1)*w
+        else m.z=Z+b+Math.sign(v||1)*l
+      }
+    }
+    if(oda){
+      kutu(-2.85,.6,.97,1.36)
+      if(!this.kacis)kutu(1.67,-1.55,.55,.62)
+      if(x<0&&z<0&&r>1.86){
+        if(z< -2.44&&x>-.65)this.tur=this.kat(m.x,m.z)
+        else if(z>-.42)m.z=Z
+        else{m.x=X+x*1.86/r;m.z=Z+z*1.86/r}
+      }
+    }else{
+      if(this.tur<2&&x<-.28&&z<0)m.x=X-.28
+      if(Math.abs(this.tur-36)<4)kutu(.34,-4.19,1.11,.76)
+      if(Math.abs(this.tur-72)<3)kutu(.04,-4.2,.63,.62)
+      this.tur=this.kat(m.x,m.z)
+      if(this.kacis){
+        const alt=this.kaldir<1?82:this.av?0:66
+        if(this.tur<alt){
+          this.tur=alt
+          const p=this.basamak(alt,d);m.x=p.x;m.z=p.z
+        }
+      }
+    }
+  }
+  zemin(x,z){
+    if(this.c70?.in)return this.kumY(x,z)
+    if(this.ic&&!this.disT)return Y+Math.round(this.tur)/6
+    if(this.iskelede(x,z))return Math.max(this.rihtim(Z-z),this.o.W.h(x,z))
+    return null
+  }
+  carp(m){
+    if(this.c70?.in){
+      // Gol.sinir eski geçidin sınırını uygular. Kumda yalnız ağaç ızgarası ortak.
+      this.B.ag.carp(m)
+      m.x=clamp(m.x,BX-39,BX+39);m.z=clamp(m.z,KUM-37,KUM-.28)
+      const p=this.kayik.position
+      const it=(x,z,w,l)=>{
+        const u=(m.x-x)/w,v=(m.z-z)/l,r=hypot(u,v)
+        if(r<1&&r){m.x=x+w*u/r;m.z=z+l*v/r}
+      }
+      it(p.x,p.z,1.52,3.08)
+      it(BX+1.85,KUM-6,.55,.83)
+      it(BX-3.6,KUM-5,.58,.58)
+      for(const q of this.kumEngel)it(q.x,q.z,q.w,q.l)
+      for(const q of this.yakinKaya)it(q.x,q.z,q.w+.26,q.l+.26)
+      return
+    }
+    if(this.ic&&!this.disT)return this.kuleCarp(m)
+    const dx=m.x-X,dz=m.z-Z,r=hypot(dx,dz)||.01
+    if(r<5.52){m.x=X+dx*5.52/r;m.z=Z+dz*5.52/r}
+    const d=hypot(dx*1.16,dz)
+    if(d>11.8){
+      const x=clamp(dx,1.51,3.39),z=clamp(dz,-21.1,-8)
+      if(hypot(x-dx,z-dz)<hypot(dx,dz)*(1-11.8/d)){m.x=X+x;m.z=Z+z}
+      else{m.x=X+dx*11.8/d;m.z=Z+dz*11.8/d}
+    }
+  }
+  el(metin){return (this.o.touch?'El':'E')+' · '+metin}
   tutAdim(dt,ix,iy,zip,E){
     const bas=E&&!this.eE;this.eE=E;
     this.o.env.adim(dt);
     if(this.sus && this.t>=this.sus){this.o.konus(null);this.sus=0}
     this.hareket=false;
-    if(this.o.stone()>=.969&&!this.uyku){this.o.petrify("Taş kalbine ulaştı.");return}
+
     if(this.c70)this.disliAdim(dt,ix,iy,zip,E);
     else if(this.sessiz)this.kurekAdim(dt,ix,iy);
     else if(this.kacis)this.kacAdim(dt,ix,iy,zip,E,bas);
     else if(this.ic) this.kuleAdim(dt,ix,iy,bas,E);
-    else this.denizAdim(dt,ix,iy,bas);
-    if(this.hareket||this.yanma&&!this.uyku) this.tasGeri9(dt,.05);
+    else this.denizAdim(dt,ix,iy,bas,zip);
+
+    // Yeni bir işe yaklaşınca bir kez göster. Defter yazısını ve sözleri kesme.
+    if(!this.sus&&!this.uyku&&!this.filmde()){
+      const c=this.c70,m=this.o.me
+      let yazi=null
+      if(c){
+        if(c.in?c.ipte:!c.bat&&c.d>566&&!c.kilit||c.oh&&c.d>709)yazi=this.disliHud().b
+      }else if(this.kacis){
+        if(this.disT?this.binYer:this.atlamaYeri()||this.tur<=82.8&&this.kaldir<1)yazi=this.kacHud().b
+      }else if(!this.sessiz){
+        if(this.ic&&this.kapida()&&this.islem!=='fener')yazi=this.el('Dışarı çık')
+        else if(!this.ic&&this.konu==='it')yazi=this.hud().b
+        else if(!this.ic||this.islem!=='al'||this.tur>68){
+          const h=this.isYeri()?.[0]
+          if(h&&hypot(m.x-h[0],m.z-h[1])<1.6&&Math.abs(m.y-h[2])<1.8)yazi=this.hud().b
+        }
+      }
+      if(yazi&&yazi!==this.ipucu18)this.o.hint(yazi,2.6)
+      this.ipucu18=yazi
+    }
     if(!this.hareket && !this.sus && this.o.stone()>.55 && this.t>(this.fisil||0)){
       this.fisil=this.t+25;this.o.beddua()
     }
   }
-  hiz(){return this.hareket?0:.009}
-  denizAdim(dt,ix,iy,bas){
+  hiz(){return super.hiz(0)}
+  denizAdim(dt,ix,iy,bas,zip){
+    const m=this.o.me,g=this.sal.position
+    if(this.konu==='kapi'){
+      if(bas){
+        if(hypot(m.x-X,m.z-Z+5.5)<1.45)this.gir()
+        else this.o.hint('Aralık kapıya yaklaş',2)
+      }
+      return
+    }
+    if(this.konu==='yuz'){
+      const a=this.bakis18?.yon??this.ac,u=sin(a)*iy-cos(a)*ix,w=cos(a)*iy+sin(a)*ix
+      const x=m.x+u*dt*2,z=m.z+w*dt*2
+      if(hypot((x-X)*1.16,z-Z)>12.4&&hypot(x-g.x,z-g.z)>2&&!this.iskelede(x,z)){m.x=x;m.z=z}
+      m.y=dalga(m.x,m.z)-1.09;this.yz.git=hypot(ix,iy);this.yz.ph+=dt*(1+4*this.yz.git)
+      if(this.yz.git>.05)m.yaw=Math.atan2(u,w)
+      if(bas){
+        const p=this.sp(0,0,-2.37)
+        if(hypot(m.x-p.x,m.z-p.z)<1.35)this.konu='it'
+        else this.o.hint('Tahtanın arka ucuna yaklaş',2)
+      }
+      return
+    }
     if(this.t>5.8&&!this.selam){this.selam=1;this.de('m1')}
     if(this.konu==='sal'&&bas)this.konu='in';
     if(this.konu==='in'){
@@ -131,11 +271,13 @@ class Fener extends Deniz {
       if(this.inis>1.23){this.konu='it';this.suSic(this.o.me.x,this.o.me.z);snd.play('o_su',.6)}
     }
     if(this.konu==='it'){
-      this.ac+=(-ix*.94-(this.ac-A)*.84-this.yan*.13)*dt;
-      this.hareket=iy>.06;
-      const v=this.hareket?(1.13+.64*us(.49,.53,this.p)*us(.61,.55,this.p))*iy:0;
-      this.yan=clamp(this.yan+sin(this.ac-A)*v*dt,-5,5);
-      this.p=Math.min(1,this.p+v*cos(this.ac-A)*dt/74);
+      this.ac=wrap(this.ac-ix*dt*1.16)
+      this.hareket=hypot(ix,iy)>.06
+      const v=(1.13+.64*us(.49,.53,this.p)*us(.61,.55,this.p))*iy
+      const x=g.x+sin(this.ac)*v*dt,z=g.z+cos(this.ac)*v*dt
+      if(hypot((x-X)*1.16,z-Z)>13.68&&(Math.abs(x-X-2.45)>2.15||z<Z-22.75))g.set(x,g.y,z)
+      this.kalan=hypot(g.x-X,g.z-KIYI+1.8)
+      this.p=clamp(1-this.kalan/73)
       if(v && this.t>(this.kulac||0)){
         this.kulac=this.t+1.38;snd.play('su_kulac',.27);
         this.suSic(this.o.me.x,this.o.me.z,.48);
@@ -144,29 +286,28 @@ class Fener extends Deniz {
       if(this.p>.32&&!this.ilk){this.ilk=this.t;this.de('gul')}
       if(this.p>.64&&!this.iki){this.iki=this.t;this.de('m2')}
       if(this.p>.48&&!this.sesFok){this.sesFok=1;snd.play('fk_yavru',.62)}
-      if(this.p>.84&&!this.atla){this.atla=this.t;this.K.havla(.6)}
-      if(this.p>=1){this.konu='cik';this.cikT=0}
+      if(this.kalan<4&&!this.atla){this.atla=this.t;this.K.havla(.6)}
+      if(this.kalan<1.5&&(bas||zip)){this.konu='cik';this.cikT=0}
+      else if(bas)this.konu='yuz'
     }
     if(this.konu==='cik'){
       this.cikT+=dt;this.hareket=true;
+      if(this.cikT>=1.08&&!this.kiyiSoz){this.kiyiSoz=true;this.de('kiyi')}
       if(this.cikT>=3.2){this.konu='kapi';snd.play('o_gicirti',.75)}
     }
-    if(this.konu==='kapi'){
-      this.yol=clamp(this.yol+iy*dt*1.55,0,7.25);
-      this.hareket=Math.abs(iy)>.05;
-      if(this.yol>=7.25){this.gir();return}
-    }
-    this.suYer(dt);
+    this.suYer(dt)
+    if(this.konu==='kapi')this.yuru(0)
   }
   sp(x,y,z){return V(x,y,z).applyQuaternion(this.salQ).add(this.sal.position)}
   suYer(dt){
     const {me,W}=this.o,p=this.p,u=us(.8,1,p),v=us(0,1.25,this.inis),K=this.K;
-    const x=mix(SX,X,p)+this.yan*(1-u),z=mix(SZ,KIYI-1.8,p),a=mix(this.ac,0,u);
+    const serbest=this.konu!=='sal'&&this.konu!=='in'
+    const x=serbest?this.sal.position.x:mix(SX,X,p),z=serbest?this.sal.position.z:mix(SZ,KIYI-1.8,p),a=serbest?this.ac:mix(this.ac,0,u)
     const G=this.sal; G.position.set(x,dalga(x,z)+.105,z);
     G.rotation.set(.018*sin(this.t*1.7),a,.024*sin(2*this.t),'YXZ'); this.salQ.copy(G.quaternion);
     const t=this.cikT||0,c=us(0,2.08,t),k=us(1.74,2.92,t),P=this.sp(-.42*(1-v),.055-1.25*us(.66,1,v),.15-2.52*v);
     // Salın solundan yüzerek kayaya yanaşır.
-    P.x-=2.05*us(0,.7,t)*us(2.25,1.1,t);
+    P.x=mix(P.x,X,c);P.x-=2.05*us(0,.7,t)*us(2.25,1.1,t);
     P.z=mix(P.z,KIYI-.86,c)+1.36*us(2.33,3.1,t)+this.yol;
     P.y=mix(P.y,W.h(P.x,Math.max(P.z,KIYI+.5)),k);
     Object.assign(me,{x:P.x,y:P.y,z:P.z,yaw:a,air:0,fly:false});
@@ -215,6 +356,7 @@ class Fener extends Deniz {
   }
   poz9(J){
     if(this.c70?.in)return this.kumPoz(J);
+    if(this.konu==='yuz'||!this.tutar&&!this.ic)return
     if(this.sessiz)return this.kurekPoz(J);
     if(this.kacis)return this.kacPoz(J);
     if(this.ic)return this.kulePoz(J);
@@ -229,7 +371,86 @@ class Fener extends Deniz {
     gulumse(this.o.me.who,1.6*l);
     on(J,[5],new THREE.Quaternion().setFromEuler(new THREE.Euler(-.42*l,l*sin(this.t*6)*.5,.22*l)));
   }
+  // Hazır çekimler ve serbest bakış aynı konum yumuşatmasından ve korumadan geçer.
+  filmde(){
+    return !!(this.uyku&&!this.bekleMetin || this.c70?.son ||
+      !this.c70&&this.sessiz&&this.ayT || !this.sessiz&&this.binis)
+  }
+  serbestBak(dx,dy){
+    if(!this.tutar||this.kacis&&!this.disT||this.filmde())return;
+    // Dönüşü yarıda kesen parmak eski hedeften değil, görünen açıdan sürdürür.
+    if(!this.bakis18){
+      const p=this.sonEgim??.22;
+      this.bakis18={yon:this.o.ekranYonu(),egim:p}
+    }
+    const b=this.bakis18;
+    b.yon=wrap(b.yon+dx);b.egim=clamp(b.egim+dy,-.75,1.15);b.an=this.t
+  }
+  yolYonu(){
+    if(this.sessiz||this.disT)return PI;
+    if(!this.ic)return this.konu==='kapi'?0:A;
+    const i=this.tur;
+    if(!this.kacis&&i>=144)return this.oda>=2&&this.oda<3.7&&this.islem==='yat'?-PI/2:0;
+    if(this.kacis&&i>140)return PI;
+    if(!this.kacis&&i<2)return .98;
+    return (this.kacis?-1:1)*PI/2-this.sira(i)*PI/18-(this.kacis?1.57*us(3,0,i):0)
+  }
   kam(a,b,dik){
+    if(!this.tutar||this.kacis&&!this.disT){
+      const m=this.o.me,y=this.o.bakis(),e=this.o.egik(),l=this.ic&&!this.disT?2.68:5
+      this.yakinKamera=true;(this.kamMerkez??=V()).set(m.x,m.y+1.28,m.z)
+      b.copy(this.kamMerkez);a.set(b.x-l*cos(e)*sin(y),b.y+l*sin(e),b.z-l*cos(e)*cos(y))
+      if(this.c70?.in)a.y=Math.max(a.y,this.kumY(a.x,a.z)+.6,1.45)
+      if(this.ic&&!this.disT&&this.tur>140)a.y=Math.max(a.y,m.y+1.65)
+      return [68,15]
+    }
+    const lens=this.hazirKam(a,b,dik),m=this.o.me,c=this.c70;
+
+    if(this.filmde()){
+      this.bakis18=null;this.yakinKamera=false;return lens
+    }
+    const ic=this.ic&&!this.disT,tekne=this.sessiz,su=!this.ic&&!tekne&&!this.salda;
+    // Sarmalda ileri tuşu basamak boyunca, denizde kayığın burnuna doğru gider.
+    const merdiven=ic&&!this.uyku&&(this.kacis||this.tur<144);
+    const kosu=c&&!c.bat&&c.d<610;
+    const iskele=this.kacis&&this.disT>=1.48;
+    const hedef=kosu?PI+c.don:this.yolYonu();
+    const h=tekne?1.22:su?1.55:1.21;
+    const merkez=this.kamMerkez??=V();merkez.set(m.x,m.y+h,m.z);
+    // Ay çekiminden ve batışa yaklaşırken mevcut kamera güzergâhına yumuşak bağlan.
+    const payK=kosu?us(0,3,c.t)*us(610,592,c.d):1
+    if(kosu&&payK<1){
+      (this.gecisA??=V()).copy(a)
+      ;(this.gecisB??=V()).copy(b)
+    }
+    if(merdiven||kosu||iskele){
+      const r=kosu?9:iskele?4.2:2.65;
+      a.set(m.x-r*sin(hedef),m.y+(kosu?5.7:this.kacis?2.53:1.72),m.z-r*cos(hedef));
+      b.copy(merkez);if(kosu){b.x-=3*sin(c.don);b.z-=3*cos(c.don)}
+    }
+    const u=this.bakis18;
+    if(u)u.pay=1
+    this.yakinKamera=!!(!ic&&!tekne||this.bakis18||merdiven||kosu||iskele||tekne&&(!this.ayT||c?.oh));
+    if(this.bakis18){
+      // Açıları sararak dön. Karşı taraftaki hazır konuma düz çizgide geçme.
+      // İskele başında tam boya açılınca kamera tekrar kule kapısına sıkışır.
+      const r=ic?2.65:tekne?7.6:iskele?clamp(this.yol-5.65,1.4,5.5):5.5, pay=u.pay;
+      const y=Math.atan2(merkez.x-a.x,merkez.z-a.z),yon=y+wrap(u.yon-y)*pay;
+      const l=mix(a.distanceTo(merkez),r,pay);
+      const e=mix(Math.atan2(a.y-merkez.y,hypot(a.x-merkez.x,a.z-merkez.z)),u.egim,pay);
+      a.set(merkez.x-l*cos(e)*sin(yon),merkez.y+l*sin(e),merkez.z-l*cos(e)*cos(yon));
+      b.lerp(merkez,pay);lens[1]=15;
+      if(c&&c.bat&&!c.oh)lens[0]=mix(lens[0],dik?84:63,pay)
+    }
+    if(kosu&&payK<1&&!this.bakis18){
+      a.lerp(this.gecisA,1-payK);b.lerp(this.gecisB,1-payK)
+      this.yakinKamera=payK>.98
+    }
+    if(this.yakinKamera&&!ic)a.y=Math.max(a.y,dalga(a.x,a.z)+.64);
+    this.sonEgim=Math.atan2(a.y-b.y,hypot(a.x-b.x,a.z-b.z));
+    return lens
+  }
+  hazirKam(a,b,dik){
     if(this.c70)return this.disliKam(a,b,dik);
     if(this.sessiz)return this.sessizKam(a,b,dik);
     if(this.kacis)return this.kacKam(a,b,dik);
@@ -266,13 +487,21 @@ class Fener extends Deniz {
     else if(this.kacis){this.muz=this.kosBas?'mz_aksiyon':null;this.mG=this.disT?.31:this.av?.53:.43}
     else if(this.uyku>3.2)this.muz=null;
     if(this.yanma){
-      this.mercek.rotation.y+=dt*.86;this.toz.rotation.z+=dt*.8;
+      if(this.islem!=='bak')this.mercek.rotation.y+=dt*.86;this.toz.rotation.z+=dt*.8;
       this.toz.material.opacity=.53*(1-us(0,1,this.uyku||0));
       this.kol.rotation.z=-PI*1.7*us(0,.8,this.t-this.yanma)
     }
 
     if(this.eld.visible)this.eld.position.copy(tutus(J,11).p.applyMatrix4(root));
-    if(this.ic)this.kuleCiz(dt,J,root)
+    if(this.ic)this.kuleCiz(dt,J,root);
+    for(const {k,l} of this.isikCiftleri){
+      let e=k;
+      while(e&&e!==this.g&&e.visible)e=e.parent;
+      l.intensity=e===this.g?k.intensity:0;
+      if(!l.intensity)continue;
+      l.color.copy(k.color);
+      this.g.worldToLocal(k.getWorldPosition(l.position))
+    }
   }
   isikGuncel(dt){
     const w=us(.1,.98,this.p);
@@ -295,17 +524,21 @@ class Fener extends Deniz {
     }
     super.isikGuncel(dt)
   }
-  hud(){return this.c70?this.disliHud():this.sessiz?this.sessizHud():this.kacis?this.kacHud():this.ic?this.kuleHud():{a:'Az Kaldı',b:({sal:(this.o.touch?'El':'E')+' · Suya in',in:'Tahtaya tutun',it:'İleri it · Sağ ve solla yön ver',cik:'Kayaya tutun',kapi:'Aralık kapıdan gir'})[this.konu],c:this.konu==='it'?Math.ceil(74*(1-this.p))+' m':''}}
+  hud(){return this.c70?this.disliHud():this.sessiz?this.sessizHud():this.kacis?this.kacHud():this.ic?this.kuleHud():{a:this.B.k===67?'Fenerin Işığı':'Az Kaldı',b:({sal:(this.o.touch?'El':'E')+' · Suya in',in:'Tahtaya tutun',it:this.kalan<1.5?this.el('Kayaya çık'):this.el('Bırak')+' · İleri/geri, sağ/sol dön',yuz:this.el('Tahtaya tutun'),cik:'Kayaya tutun',kapi:this.el('Aralık kapıdan gir')})[this.konu],c:this.konu==='it'?Math.ceil(this.kalan??73)+' m':''}}
   isYeri(){
     if(this.c70)return this.hedef70();
     if(this.sessiz){
       const z=this.kayik.position.z,a=this.siperler.find(e=>e.z<z-2);
-      return this.ayT?null:[[this.goruldu?BX:a?a.x-4.4:BX,Math.max(z-13,a?.z??z-13),.25,1.1]]
+      return this.ayT?null:[a?[a.x-4.4,a.z,.25,1.1]:[BX,BZ-96,.25,2]]
     }
-    return this.kacis?this.kacHedef():this.ic?this.kuleHedef():this.konu==='kapi'?[[X,Z-5,Y,.85]]:this.p>.65?[[X,KIYI+.6,.6,1]]:null}
+    return this.kacis?this.kacHedef():this.ic?this.kuleHedef():this.konu==='kapi'?[[X,Z-5,Y,.85]]:this.denizHedef()}
+  denizHedef(){
+    if(this.konu==='sal'||this.konu==='yuz'){const q=this.sp(0,0,-2.37);return [[q.x,q.z,.21,.8],[X,KIYI+.6,.6,1]]}
+    return [[X,KIYI+.6,.6,1]]
+  }
   kapat(){
     if(this.eskiKar70!==undefined)this.B.UO.uKy.value=this.eskiKar70;
-    this.gozKapak?.remove();this.o.konus(null);snd.anlatKes();snd.fenerSes(1);super.kapat()}
+    this.o.env.kilit=0;this.gozKapak?.remove();this.o.konus(null);snd.anlatKes();snd.fenerSes(1);super.kapat()}
   // 36 sökülebilir basamak / tur. Açılar ve yükseklikler inişte de aynı.
   // Son yarım turda basamaklar sıklaşır. Sahanlığın altından baş mesafesiyle çıkarız.
   sira(i){return i+Math.max(0,Math.min(i-108,144-i))*.5}
@@ -396,7 +629,8 @@ class Fener extends Deniz {
         if(i<144){const q=this.basamak(i+1.5,2.09).sub(D.position);const ac=(this.sira(i+3)-this.sira(i))*PI/18; const ray=kutu(hypot(2.18*ac,.5),.09,.11,rayM,q.x,q.y+.91,q.z);this.korkuluk.push(ray);ray.rotation.set(0,a-ac/2,-Math.atan2(.5,2.18*ac),'YXZ')}
       }
     }
-    this.kiris=kutu(9.7,.24,.3,tahta,0,16.45,0);
+    this.kiris=kutu(2.83,.24,.3,tahta,3.46,17.31,0);
+    this.kiris.visible=false;
     this.zincir=grup(-1.85,16.65,.85);
     kutu(.19,.24,3.8,demir,-1.85,16.77,1.9);
     for(let i=0;i<27;i++){const e=ek(new THREE.TorusGeometry(.09,.022,5,9),pirinc,0,-i*.22,0,this.zincir);e.scale.y=1.6;e.rotation.y=i%2*1.57}
@@ -523,12 +757,26 @@ class Fener extends Deniz {
     this.toz=new THREE.Points(toz,gecici(new THREE.PointsMaterial({color:0xffdd90,size:.012,transparent:true,opacity:.53,depthWrite:false})));this.huzme.add(this.toz);
     this.huzme.visible=false;
     this.los=new THREE.PointLight(0xffac58,0,10,1.5);D.add(this.los);this.los.position.set(0,26,0);
-    const bez=M(0xe0c594),yorgan=M(0x98342d);
-    kutu(1.76,.38,2.5,tahta,-2.59,24.19,.64);
-    kutu(1.73,.21,2.44,bez,-2.59,24.49,.64);
-    const yumusak=new THREE.SphereGeometry(1,24,16);
-    ek(yumusak,bez,-2.85,24.64,-.17).scale.set(.49,.122,.34);
-    ek(yumusak,bez,-2.04,24.61,1.06).scale.set(.36,.064,.72);
+    const bez=M(0xe9debe,{roughness:1}),yorgan=M(0x346475,{roughness:.97});
+    // Ahşap karyola, çıtalı başlık ve köşeleri yuvarlatılmış şilte.
+    for(const x of [-3.36,-1.82]){
+      kutu(.095,.22,2.38,tahta,x,24.31,.64);
+      for(const z of [-.54,1.82])kutu(.115,z<0?1:.5,.115,tahta,x,z<0?24.5:24.25,z)
+    }
+    for(const z of [-.54,1.82])kutu(1.55,.18,.09,tahta,-2.59,24.32,z);
+    for(const y of [24.69,24.87])kutu(1.56,.145,.07,tahta,-2.59,y,-.55);
+    const minder=(x,y,z,w,h,d)=>{
+      const g=new THREE.BoxGeometry(w,h,d,12,4,12),p=g.attributes.position;
+      const r=h*.44,u=V(),v=V(),kenar=V(w/2-r,h/2-r,d/2-r),alt=kenar.clone().negate();
+      for(let i=0;i<p.count;i++){
+        u.fromBufferAttribute(p,i);v.copy(u).clamp(alt,kenar);
+        u.sub(v).setLength(r).add(v);p.setXYZ(i,u.x,u.y,u.z)
+      }
+      g.computeVertexNormals();return ek(g,bez,x,y,z)
+    };
+    minder(-2.59,24.49,.64,1.56,.21,2.33);
+    minder(-2.85,24.68,-.17,.95,.18,.62).rotation.y=-.06;
+    minder(-2.07,24.63,1.06,.42,.09,1.27);
     this.ortu=grup(-2.85,24.61,1.82);
     const dokuma=new THREE.PlaneGeometry(1,1,40,52),v=dokuma.attributes.position;
     for(let j=0;j<=52;j++)for(let i=0;i<=40;i++){
@@ -538,7 +786,9 @@ class Fener extends Deniz {
         -1.68*z+.048*sin(10*x)*z);
     }
     dokuma.computeVertexNormals();dokuma.clearGroups();
-    for(let j=0;j<52;j++)dokuma.addGroup(j*240,240,[4,46,47,49].includes(j)?1:0);
+    // Aynı kumaşın ardışık sıraları tek çizim.
+    const sinir=[0,4,5,46,48,49,50,52];
+    for(let j=0;j<sinir.length-1;j++)dokuma.addGroup(sinir[j]*240,(sinir[j+1]-sinir[j])*240,j%2);
     bez.side=yorgan.side=THREE.DoubleSide;
     ek(dokuma,[yorgan,bez],0,0,0,this.ortu);
     this.ortu.scale.set(1,.27,.32);
@@ -597,7 +847,7 @@ class Fener extends Deniz {
         sil(.024,.02,demir,2.45+s*.88,y,z,iskele)
       }
     }
-    this.iskele=iskele;
+    this.iskele=birlestir(iskele);
     const kay=this.kayik=grup(X+4.76,0,Z-20.13,this.g);
     this.kurekler=[];
     for(const s of [-1,1]){
@@ -625,6 +875,7 @@ class Fener extends Deniz {
     for(let i=-5;i<=5;i++)kutu(1.39*(1-.95*(i/6)**2),.09,.45,tahta,0,-.145+.006*i*i,i*.44,kay).rotation.x=-.027*i;
     for(const z of [-1.62,.51,1.65])kutu(1.92*(1-.88*(z/2.64)**2),.12,z<0?1.14:.39,tahta,0,.29,z,kay);
     for(const z of [-2.61,2.61])kutu(.18,1,.16,tahta,0,.29,z,kay);
+    birlestir(kay,e=>this.kurekler.includes(e));
     this.bulut=[];
     for(let i=0;i<(HAFIF?24:47);i++){
       const m=gecici(this.duman[0][0].material.clone()),e=ek(is,m,0,0,0,this.g);
@@ -635,12 +886,13 @@ class Fener extends Deniz {
   gir(inis=false){
     this.ayHale.visible=true;this.ay.scale.setScalar(8/3);this.ay.position.set(15,35,104);
     this.ic=true;this.K.eg=undefined;this.salda=true;this.konu='kule';if(!inis)this.o.asama(67);this.o.env.kilit=0;
-    this.yan=0;this.islem="fener";this.tur=0;this.uyku=0;this.adimYeri(0);
+    this.yan=0;this.islem??="fener";this.tur=0;this.uyku=0
+    Object.assign(this.o.me,{x:X,y:Y,z:Z-3.98,yaw:PI/2})
+    if(!inis){this.yuru(PI/2);this.yavas=.68}
+    this.adimYeri(0)
   }
   adimYeri(dt){
-    const {me}=this.o,i=this.tur,k=us(0,2,i),q=this.basamak(i,3.48+this.yan);
-    q.z-=.77*(1-k);q.y=Y+(Math.floor(i)+us(.35,.65,i%1))/6;
-    Object.assign(me,{x:q.x,y:q.y,z:q.z,yaw:(PI/2-this.sira(i)*PI/18)*k});
+    const {me}=this.o,i=this.tur,k=us(0,2,i)
     const p=this.basamak(Math.min(147,i+2.9),3.44);
     // Ön pati rıhta varırken göğsü kaldır, arka patileri alt katta tut.
     const j=i+2.9,eg=k*us(144,141,j),aralik=(this.sira(j+.5)-this.sira(j-.5))*.60;
@@ -652,25 +904,26 @@ class Fener extends Deniz {
   }
   kuleAdim(dt,ix,iy,bas,E){
     const {env,me,hint}=this.o;
-    if(this.islem==='fener'){
-      if(bas&&!env.fener)env.kullan(0);
-      if(env.fener)this.islem='kalp'
-    }
-    const i=this.tur,son=this.islem==='fener'?0:this.islem==='kalp'?35:this.islem==='al'?71:144;
-    if(i<144){
-      this.tur=clamp(i+iy*dt*1.53,0,son);
-      this.yan=clamp(this.yan-ix*dt*.64,-.41,.41);
-      this.hareket=i!==this.tur;
-      this.o.yurudu(dt,this.hareket?.94:0);
-      this.adimYeri(dt);
-      if(Math.floor(i)!==Math.floor(this.tur))snd.play(i>=56&&i<58?'o_gicirti':'adim_tah'+(Math.floor(i)%4),.32);
-      if(this.tur===35&&this.islem==='kalp'&&bas){
-        this.bekci.heart=false;this.o.W.dirty=true;this.o.kalpTas();snd.play('kalp_al',.8);
-        hint('Işığı yakma. Işığı görürlerse gel…',5);this.islem='al';this.dokun=this.t
-      }else if(this.tur===71&&this.islem==='al'&&bas){
-        this.islem='yag';this.dokun=this.t;snd.play('o_canta',.7)
-      }
-    }else this.odaAdim(dt,ix,iy,bas,E);
+    if(this.uyku){this.gece(dt,ix,iy,bas);return}
+    const i=this.tur
+    this.hareket=me.v>.12
+    if(i<144)this.adimYeri(dt)
+    if(this.islem==='fener'&&env.fener)this.islem='kalp'
+    if(this.islem==='fener'&&bas){if(!this.kapida()){hint('Kapının yanındaki fenere yaklaş',2);return}env.kullan(0);if(env.fener)this.islem='kalp'}
+    else if(bas&&this.kapida()){
+      this.ic=false;this.konu='kapi';this.yuru(PI)
+      Object.assign(me,{x:X,y:Y,z:Z-5.65,yaw:PI})
+      this.K.koy(X-.94,Z-6,PI);this.kY=Y;return
+    }else if(bas&&this.yaninda(.86,-4.19,36,1.65)&&this.islem==='kalp'){
+      this.bekci.heart=false;this.o.W.dirty=true;this.o.kalpTas();snd.play('kalp_al',.8)
+      this.islem='defter';this.dokun=this.t
+    }else if(bas&&this.islem!=='kalp'&&this.yaninda(-.18,-3.96,36,1.47)){
+      hint('Işığı yakma. Işığı görürlerse gelirler.',5)
+      if(this.islem==='defter')this.islem='al'
+    }else if(bas&&this.yaninda(.04,-4.2,72,1.47)&&this.islem==='al'){
+      this.islem='yag';this.dokun=this.t;snd.play('o_canta',.7)
+    }else if(i===144)this.odaAdim(dt,ix,iy,bas,E)
+    else if(bas)hint('Halkadaki işe yaklaş',2)
     this.zincir.rotation.z=.18*sin(this.t*1.75);
   }
   kuleKam(a,b,dik){
@@ -693,7 +946,7 @@ class Fener extends Deniz {
     super.kamSinir(p);
     if(this.kacis){
       // koru iki kez sınar. Aynı karede iki defa ilerleme.
-      if(this.tur<73&&this.tur>46&&this.oncekiKam){
+      if(!this.yakinKamera&&this.tur<73&&this.tur>46&&this.oncekiKam){
         if(this.kamAn!==this.t){
           this.kamPay=.025+7*Math.min(.05,this.t-(this.kamAn??this.t));this.kamAn=this.t
         }
@@ -701,18 +954,18 @@ class Fener extends Deniz {
         if(d>this.kamPay)p.lerp(this.oncekiKam,1-this.kamPay/d)
       }
       // Döşeme düzlemini yalnız açık çeyrekte geç.
-      if(this.tur>130&&this.tur<144&&p.y>Y+23.48&&p.y<Y+24.25){
+      if(!this.yakinKamera&&this.tur>130&&this.tur<144&&p.y>Y+23.48&&p.y<Y+24.25){
         p.x=clamp(p.x,X-3.25,X-2.55);p.z=clamp(p.z,Z-1.48,Z-.82)
       }
       if(this.tur<3&&p.z<Z-4.5&&p.z>Z-5.5)p.x=clamp(p.x,X-.84,X+.84);
       return
     }
-    if(this.ic&&this.tur<144){
+    if(!this.yakinKamera&&this.ic&&this.tur<144){
       const i=this.tur,u=us(124,130,i)*us(143,139,i);
       p.lerp(this.basamak(i-2.6,4.33).setY(this.o.me.y+1.63),u)
     }
     // Yatakta omuz hizasından ileri bakılırken yorgan bakış noktasını geri itmesin.
-    if(this.uyku&&this.pencere){
+    if(this.uyku&&this.pencere&&!this.bakis18){
       const t=this.uyku,u=us(6.55,7.48,t)*us(17.54,17,t);
       p.lerp(this.pencere,u);
       p.y=Math.max(p.y,Y+25.32+u*.73);
@@ -720,6 +973,26 @@ class Fener extends Deniz {
   }
   icte(){return this.ic&&!this.uyku}
   dolu(x,y,z){
+    if(this.ic&&!this.disT&&y>Y+24&&y<Y+25.18&&Math.abs(x-X+2.59)<.98&&Math.abs(z-Z-.64)<1.4)return true
+    if(this.iskelede(x,z)&&y<this.rihtim(Z-z)+.16)return true
+    if(!this.ic&&!this.sessiz){
+      const p=this.sal.position,dx=x-p.x,dz=z-p.z,t=this.sal.rotation.y;
+      if(Math.abs(y-p.y)<.21&&Math.abs(dx*cos(t)-dz*sin(t))<1.43&&Math.abs(dx*sin(t)+dz*cos(t))<1.82)return true
+    }
+    if(this.kacis&&this.mercek.visible){
+      const p=this.mercek.position;
+      if(Math.abs(y-Y-p.y)<1.26&&hypot(x-X-p.x,z-Z-p.z)<1.06)return true
+    }
+    if(this.sessiz||this.disT){
+      const p=this.kayik.position,dx=x-p.x,dz=z-p.z,t=this.kayik.rotation.y;
+      if(y<p.y+.81&&Math.abs(dx*cos(t)-dz*sin(t))<1.24&&Math.abs(dx*sin(t)+dz*cos(t))<2.91)return true;
+      const g=this.gemi.position,a=this.gemi.rotation.y,u=x-X-g.x,v=z-Z-g.z;
+      if(y<Y+g.y+9&&Math.abs(u*cos(a)-v*sin(a))<18&&Math.abs(u*sin(a)+v*cos(a))<4.6)return true;
+      if(this.c70){
+        if(this.ezik.visible&&Math.abs(z-BZ+335)<5.6&&Math.abs(x-BX+1.1)<3.1&&y<this.ezik.position.y+5.8)return true;
+        for(const q of this.yakinKaya)if(y<q.h&&Math.abs(z-q.z)<q.l&&Math.abs(x-q.x)<q.w)return true
+      }
+    }
     const r=hypot(x-X,z-Z),h=y-Y;
     if(h<0||r>5.3)return false;
     if(this.kacis){
@@ -744,21 +1017,28 @@ class Fener extends Deniz {
     }
     return r>4.46||r<1&&h<27||h>27.65||h<24.18
   }
+  yaninda(x,z,i,d){
+    const m=this.o.me
+    return Math.abs(this.tur-i)<3.5&&hypot(m.x-X-x,m.z-Z-z)<d
+  }
+  kapida(){return this.yaninda(0,-4.75,0,1.28)}
   kuleHedef(){
-    const i=this.tur;
-    if(i>=144)return this.odaHedef();
-    const p=this.basamak(Math.min(i+4,this.islem==='kalp'?35:this.islem==='al'?71:144));
-    return [[p.x,p.z,p.y+.06,.45]]
+    if(this.islem==='fener')return [[X,Z-3.7,Y+.06,.54]]
+    if(this.islem==='kalp')return [[X+.86,Z-4.19,Y+6.22,.47]]
+    if(this.islem==='defter')return [[X-.18,Z-3.96,Y+6.53,.39]]
+    if(this.islem==='al')return [[X+.04,Z-4.2,Y+12.28,.5]]
+    return this.odaHedef()
   }
   kuleHud(){
-    const e=this.o.touch?'El':'E',i=this.tur;
-    const b=this.islem==='fener'?e+' · El fenerini yak':i===35&&this.islem==='kalp'?e+' · Fenercinin kalbine dokun':i===71&&this.islem==='al'?e+' · Yağı al':i<144?'İleri · '+(this.islem==='kalp'?'Fenerciyi bul':this.islem==='al'?'Yağ tenekesini bul':'Lamba odasına çık'):this.odaYazi(e);
-    return {a:'Fenerin Işığı',b,c:i<144?Math.floor(i)+' / 144':''}
+    const e=this.o.touch?'El':'E',i=this.tur
+    const b=({fener:this.el('El fenerini yak'),kalp:this.el('Fenercinin kalbine dokun'),defter:this.el('Defteri oku'),al:this.el('Yağı al')})[this.islem]||
+      (i<144?'Lamba odasına çık':this.odaYazi(e))
+    return {a:'Fenerin Işığı',b,c:this.kapida()&&this.islem!=='fener'?this.el('Dışarı çık'):i<144?Math.floor(i)+' / 144':''}
   }
   kulePoz(J){
     if(this.tur>=144)this.odaPoz(J);
     else if(this.dokun&&this.t-this.dokun<.8){
-      const p=this.yerel9(this.islem==='al'?this.bekci.heartP.clone():this.basamak(72,4.14).add(V(0,.74,0))),w=sin((this.t-this.dokun)*PI/.8);
+      const p=this.yerel9(this.islem==='defter'?this.bekci.heartP.clone():this.basamak(72,4.14).add(V(0,.74,0))),w=sin((this.t-this.dokun)*PI/.8);
       yetis(J,[[11,p]],w);uzan(J,11,p,V(-1,-.3,0),w,true)
     }
   }
@@ -779,29 +1059,24 @@ class Fener extends Deniz {
   }
   odaHedef(){
     if(this.uyku)return null;
-    return this.islem==='yat'?[[X-1.52,Y+24.06,Z+.45,.53]]:[[X+.12,Y+24.06,Z-1.48,.52]]
+    return this.islem==='yat'?[[X-1.52,Z+.45,Y+24.06,.53]]:[[X+.12,Z-1.48,Y+24.06,.52]]
   }
   odaYazi(e){
     return ({yag:this.yakin?e+' basılı · Yağı doldur %'+Math.round(100*(this.dol||0)):'Merceğin yanına git',
       fitil:e+' · Fenerinle fitili yak',kol:e+' · Kolu çevir',bak:'Sağ ve sol · Işığı çevir',
-      yat:this.yatYer?e+' · Uyu':'İleri · Yatağa git',uyku:this.bekleMetin?e+' · '+this.bekleMetin:'',kalk:'Karabaş’la kaç!'})[this.islem]
+      yat:this.yatYer?e+' · Uyu':'Yatağa git',uyku:this.bekleMetin?e+' · '+this.bekleMetin:'',kalk:'Karabaş’la kaç!'})[this.islem]
   }
   odaAdim(dt,ix,iy,bas,E){
     const {me,env}=this.o,h=Y+24,K=this.K;
     if(this.uyku){this.gece(dt,ix,iy,bas);return}
-    this.oda??=0;
-    const once=this.oda;
-    this.oda=clamp(this.oda+iy*dt*.91,0,this.islem==='yat'?5.6:2);
-    const u=us(0,2,this.oda),b=us(2,3.7,this.oda),c=us(3.7,5.6,this.oda);
-    me.x=X-1.54*b;me.z=Z-3.48+u*2+c*1.95;me.y=h;
-    me.yaw+=wrap((1-u)*PI/2-PI/2*b*(1-c)-me.yaw)*son(6,dt);
-    this.hareket=once!==this.oda||E;
-    this.o.yurudu(dt,once===this.oda?1e-4:1);
-    this.yakin=this.oda>1.88;this.yatYer=this.oda>5.48;
-    K.koy(X+1.67-3.17*b,Z-3+u*1.45+c*3.3,me.yaw);
-    this.kY=h;K.otur(once!==this.oda?'kos':'otur');
-    this.dokuyor=E&&this.yakin;
-    if(!this.yakin)return;
+    this.yakin=this.yaninda(.12,-1.48,144,.98)
+    this.yatYer=this.yaninda(-1.52,.45,144,.86)
+    K.koy(X+1.67,Z-1.55,me.yaw);this.kY=h;K.otur('otur')
+    this.dokuyor=E&&this.yakin
+    if(this.islem==='yat'?!this.yatYer:!this.yakin){
+      if(bas)this.o.hint('İşaretli yere yaklaş',2)
+      return
+    }
     if(this.islem==='yag'&&E){
       if(!this.dol)snd.play('o_su',.48);
       this.dol=clamp((this.dol||0)+dt/3);
@@ -810,13 +1085,14 @@ class Fener extends Deniz {
       if(!env.fener)env.kullan(0);
       this.islem='kol';this.yak=this.t;snd.play('o_cakmak',1);this.camM.emissiveIntensity=.63;this.los.intensity=7
     }else if(this.islem==='kol'&&bas){
-      this.islem='bak';this.yanma=this.t;this.mercek.rotation.y=-1.64;this.huzme.visible=true;this.camM.emissiveIntensity=1.35;
+      this.tutar=true;this.o.yurudu(dt,0);this.islem='bak';this.yanma=this.t;this.mercek.rotation.y=-1.64;this.huzme.visible=true;this.camM.emissiveIntensity=1.35;
       snd.play('o_makara',.65);this.los.intensity=13
     }else if(this.islem==='bak'){
       this.mercek.rotation.y+=ix*dt*2.4;
-      if(this.t-this.yanma>6)this.islem='yat'
+      this.cevir=(this.cevir||0)+Math.abs(ix)*dt
+      if(this.cevir>1.65){this.islem='yat';this.yuru(this.bakis18?.yon);this.yavas=.68}
     }else if(this.islem==='yat'&&this.yatYer&&bas){
-      this.islem='uyku';this.uyku=.001;this.o.env.kilit=1;
+      this.tutar=true;this.yatX=me.x;this.yatZ=me.z;this.islem='uyku';this.uyku=.001;this.o.env.kilit=1;
       this.gozKapak=document.createElement('div');
       this.gozKapak.style.cssText='position:fixed;inset:0;background:black;pointer-events:none;z-index:2;opacity:0';
       document.body.append(this.gozKapak);this.de('m3')
@@ -859,22 +1135,14 @@ class Fener extends Deniz {
     return [dik?80:66+4*us(9,11,t||0),5]
   }
   gece(dt,ix,iy,bas){
-    // Yalnız gözler açıkken bekle. Kaptanın emirleri ve gülle tek akış.
-    const anlar=[[5.92,'Denize bak'],[10.85,'Gemiye odaklan'],[18.55,'Ayağa kalk']];
-    this.bakisNo??=0;
-    const bek=anlar[this.bakisNo];
-    if(this.bekleMetin&&bas){
-      this.bakisNo++;this.bekleMetin=null
-    }else if(bek&&this.uyku+dt>=bek[0]){
-      dt=Math.max(0,bek[0]-this.uyku);this.bekleMetin=bek[1]
-    }
+
     this.uyku+=dt;
     const t=this.uyku,h=Y+24,{me,env}=this.o,K=this.K;
     this.hareket=true;this.o.yurudu(dt,0);
     const bir=(n,z,f)=>{if(t>=z&&!this[n]){this[n]=true;f()}};
     const yat=us(0,1.7,t),uc=us(17,17.68,t),kalk=us(19.2,22.6,t);
     this.yatis=yat*(1-kalk);
-    me.yaw*=1-yat;me.x=X-1.54-yat*1.31+uc*1.48;me.z=Z+.47+yat*.13-uc*.92;
+    me.yaw*=1-yat;me.x=mix(this.yatX,X-2.85,yat)+uc*1.48;me.z=mix(this.yatZ,Z+.6,yat)-uc*.92;
     me.y=h-.19*yat-.61*uc+.8*kalk;
     this.ortu.scale.z=.32+.68*us(.82,2.63,t);
     this.ortu.scale.y=.27+.73*yat*(1-uc);this.ortu.position.z=1.82+.14*uc;
@@ -905,13 +1173,13 @@ class Fener extends Deniz {
     this.gemi.position.y=-.8+.5*sin(this.t*1.5);this.gemi.rotation.z=.035*sin(this.t);
     if(this.gemi.visible)this.korsan.adim(this.t,us(10.45,11.75,t));
     bir('hirla',10.56,()=>snd.play('kp_hir',.64));
-    bir('emir',11,()=>{this.de('k1');this.atesAn=11+(snd.kayitBoyu('f18_k1')||3.24)+1});
+    bir('geceEmri',11,()=>{this.de('k1');this.atesAn=11+(snd.kayitBoyu('f18_k1')||3.24)+1});
     if(this.atesAn){
       bir('fenerSustu',this.atesAn-1,()=>snd.fenerSes(0));
       bir('atesEmri',this.atesAn,()=>{this.de('k2');snd.fenerSes(.7)})
     }
-    bir('top',16.1,()=>{snd.play('f18_top',.71);snd.play('f18_islik',1,2)});
-    bir('vurus',17,()=>{
+    bir('top',16.1,()=>{snd.play('f18_top',.71);snd.play('f18_islik',.48,1.18)});
+    bir('geceVurus',17,()=>{
       snd.fenerSes(.43);this.huzme.visible=false;this.camM.emissiveIntensity=.1;this.los.intensity=0;
       snd.play('f18_yaril',1);snd.play('f18_cin',.52);this.o.sars(.22);
       this.o.puff(V(X,h+1.5,Z+2.6),94,7,0xb7a691,5,2.4);this.los.color.setHex(0xff6123)
@@ -935,13 +1203,20 @@ class Fener extends Deniz {
   rihtim(d){return 2-1.37*us(7,13,d)}
   kacBasla(){
     this.gozKapak?.remove();this.gozKapak=null;this.uyku=this.yatis=this.yanma=0;
-    this.o.env.kilit=1;this.o.env.fener=false;this.kacis=true;this.kum.visible=false;this.siga.visible=true;this.islem='kac';
+    this.o.env.kilit=0;this.o.env.fener=false;this.kacis=true;this.kum.visible=false;this.siga.visible=true;this.islem='kac';
     this.tur=144;this.yan=0;this.kaldir=this.binis=this.disT=this.yol=this.hata=0;
     this.bosluk=[[104,103],[95,93],[25,24]];this.dusen=new Map();
     this.kopacak.forEach(e=>e.visible=false);
     this.K.poz9=false;this.K.kis=0;
     for(let j=43;j<=48;j++){this.dikme[j].visible=false;if(j<48)this.korkuluk[j].visible=false}
-    if(this.B.k<69)this.o.asama(68)
+    if(this.B.k<69){
+      this.o.asama(68)
+      Object.assign(this.o.me,{x:X-1.37,y:Y+24,z:Z-.32})
+      this.kos68(2.47)
+    }
+  }
+  kos68(yon){
+    this.yuru(yon);this.yavas=.66;this.sicra68=false
   }
   kopar(i){
     if(i<0||i>144||this.dusen.has(i))return;
@@ -956,7 +1231,7 @@ class Fener extends Deniz {
     for(const g of this.gedik){
       if(i>g.i+3.12||g.bitti)continue;
       if(!g.an){
-        g.an=this.t;snd.play('f18_islik',.93,1.85);snd.play('o_catla',.62);
+        g.an=this.t;snd.play('f18_islik',.88,1.17);snd.play('o_catla',.62);
         g.cat.visible=true;this.K.havla()
       }
       const t=this.t-g.an,p=g.cat.position.clone().add(this.detay.position);
@@ -970,7 +1245,7 @@ class Fener extends Deniz {
         e.position.y=.97+j*.21;e.position.z=-.08-.046*j;e.scale.x=.83
       }
       snd.play('f18_top',.8);this.gurle(p);
-      if(Math.abs(i-g.i)<.88)this.yanil(g.i+3,'Islıkta koş ya da geride bekle')
+      if(Math.abs(i-g.i)<.88&&this.yan>-.62)this.yanil(g.i+3,'Islıkta koş ya da geride bekle')
     }
     for(const [a,b] of this.bosluk){
       if(i<a+6&&!this.dusen.has(a)){
@@ -981,14 +1256,18 @@ class Fener extends Deniz {
       const j=Math.ceil(i)+6;
       if(!this.dusen.has(j)){this.kopar(j);if(j%3===0)snd.play('o_dal',.49,1.12)}
     }
-    if(i<87){
-      const w=us(87,84,i);
-      if(!this.kor.visible){this.kor.visible=true;snd.play('o_agacdus',.68);snd.play('ates',.47)}
-      const e=this.kiris;e.scale.x=1-.71*w;
-      e.position.set(3.45*w,mix(16.45,14.68,w)+1.08*this.kaldir,0);
-      e.rotation.set(.02,w*PI/2,.16*w-.29*this.kaldir,'YXZ');
+    if(i<87||this.kirisAn!=null){
+      if(this.kirisAn==null){
+        this.kirisAn=this.t;this.kiris.visible=this.kor.visible=true;
+        snd.play('o_agacdus',.68);snd.play('ates',.47)
+      }
+      const t=this.t-this.kirisAn,w=clamp(t/.68),e=this.kiris;
+      const it=us(0,1,this.kaldir),devril=us(.72,1,this.kaldir);
+      e.position.set(3.46-1.48*devril,17.31-2.63*w*w+.34*it+.04*sin(29*t)*us(1,.68,t),-.27*it);
+      e.rotation.set(.02,0,.35*(1-w)+.06*w+1.38*devril,'YXZ');
       this.kor.position.copy(e.position);
-      if(i<85&&i>78&&Math.random()<dt*9)this.o.puff(this.kor.position.clone().add(this.detay.position),3,1.6,0xff8c38,1,.56);this.kor.scale.setScalar(w);
+      if(i<85&&i>78&&Math.random()<dt*9)this.o.puff(this.kor.position.clone().add(this.detay.position),3,1.6,0xff8c38,1,.56);this.kor.scale.setScalar(w*(1-devril));
+      this.kor.visible=devril<1;
       this.kivil.forEach((f,j)=>{
         f.scale.y=.79+.24*sin(17*this.t+j)+.13*cos(11*this.t+j*7);
         f.material.uniforms.eg.value=.31*sin(j+this.t*8)
@@ -1035,7 +1314,7 @@ class Fener extends Deniz {
       this.zAc=c.ac*cos(u*2);
       if(u>=1){
         this.zAdim=this.asili=null;this.hata=0;snd.fenerSes(1);this.gurle(this.basamak(56));
-        snd.play('o_makara',.86);this.av={t:this.t,i:55.2};this.tabla.visible=false;
+        snd.play('o_makara',.86);this.av={t:this.t,i:61};this.tabla.visible=false;
         this.cember.visible=this.huzme.visible=true;this.camM.emissiveIntensity=.47;this.los.intensity=16
       }
       return
@@ -1045,7 +1324,7 @@ class Fener extends Deniz {
     this.asili=this.basamak(66).lerp(p.add(V(0,-1.85,0)),w);
     this.asili.y+=.51*sin(w*PI);
     if(t>.52&&!c.tut){c.tut=true;snd.play('o_anahtar',.87);snd.fenerSes(.23)}
-    if(c.tut&&(bas||this.hata>=3&&a>.17)){
+    if(c.tut&&bas){
       if(a>.114){Object.assign(c,{birak:t,p:this.asili.clone(),i:this.tur,ac:a});snd.fenerSes(.65)}
       else{this.zAdim=null;this.asili=null;snd.fenerSes(1);this.yanil(68,'Karşıya yaklaşınca bırak')}
     }
@@ -1072,11 +1351,17 @@ class Fener extends Deniz {
     }
   }
   kacAdim(dt,ix,iy,zip,E,bas){
-    const i=this.tur,ileri=iy>.1,at=zip||bas;
+    const i=this.tur,at=zip||bas,m=this.o.me
+    if(!this.tutar&&!this.disT){
+      this.yan=hypot(m.x-X,m.z-Z)-3.48
+      this.yavas=i>108?.51:i>55?.58:.8
+      this.hareket=m.v>.1
+      if(this.hareket)this.kosBas=true
+    }
     this.korsan.adim(this.t,1);this.gemi.rotation.z=.035*sin(this.t);
     this.gemi.position.y=-.8+.5*sin(this.t*1.5);
     this.kayik.position.y=dalga(X+4.76,Z-20.13);this.kayik.rotation.z=.028*sin(2*this.t);
-    if(this.disT){this.disari(dt,ileri,bas);return}
+    if(this.disT){this.disari(dt,iy,bas,ix);return}
     this.tehlike(dt,i);
     if(this.dus){
       const d=this.dus,u=clamp((this.t-d.t)/1.38);
@@ -1084,20 +1369,20 @@ class Fener extends Deniz {
       this.alcal=1.32*sin(PI*u);
       if(u===1){this.dus=null;this.alcal=0}
     }else if(this.zAdim)this.sallan(dt,at);
-    else if(i===66&&!this.av){
+    else if(i<=66.65&&!this.av){
       if(at){this.zAdim={t:0};snd.play('o_gicirti',.81)}
-    }else if(i===82&&this.kaldir<1){
-      if(E){
+    }else if(i<=82.8&&this.kaldir<1){
+      if(E&&this.t-this.kirisAn>=.68){
         if(!this.itiyor)snd.play('o_gicirti',.83);
         this.kaldir=clamp(this.kaldir+dt/2.65);
         if(this.kaldir===1)snd.play('o_kir',.69)
       }else this.kaldir=Math.max(0,this.kaldir-dt*.22);
       this.itiyor=E;this.hareket=E
     }else{
-      const v=i>108?1.91:i>82?2.19:i>55?2.48:3.32;
+
       const ara=this.bosluk.find(([a])=>i>=a+.39&&i<a+3.5);
-      if(!this.uc&&(zip||ara&&(bas||this.hata>=3&&i<ara[0]+1.4))){
-        this.uc={t:this.t,i,son:ara?ara[1]-1.08:i-2.3,sure:ara?1.23:.74};
+      if(!this.uc&&ara&&at){
+        this.uc={t:this.t,i,son:ara[1]-1.08,sure:1.02};
         snd.play('o_nefes_ver',.54,1.21)
       }
       const sinir=this.kaldir<1?82:!this.av?66:0;
@@ -1105,30 +1390,35 @@ class Fener extends Deniz {
         const c=this.uc,u=clamp((this.t-c.t)/c.sure);
         this.tur=Math.max(sinir,mix(c.i,c.son,u));this.yuk=.87*4*u*(1-u);
         if(u===1||this.tur===sinir){this.uc=null;this.yuk=0;snd.play('adim_tah2',.69,.85)}
-      }else if(ileri)this.tur=Math.max(sinir,i-dt*v);
-      this.yan=clamp(this.yan+ix*dt*1.4,-.46,.46);
+      }
+      if(!this.uc&&this.dusen.has(Math.round(i))&&!this.bosluk.some(([a,b])=>i<=a+.5&&i>=b-.5)){
+        let j=Math.floor(i)
+        while(j>0&&this.dusen.has(j))j--
+        this.yanil(j,'Basamak çöktü')
+      }
       for(const [a,b] of this.bosluk)if(!this.uc&&this.tur<a+.4&&this.tur>b-.5)
         this.yanil(a+3.4,'Boşluğun kenarında zıpla');
-      if(Math.floor(i)!==Math.floor(this.tur)&&!this.uc)snd.play('adim_tah'+Math.floor(i)%4,.43,1.12);
-      if(!this.tur){this.disT=.001;this.yol=3.48}
+      if(!this.tur&&!this.dus){this.disT=.001;this.yol=Z-m.z;this.esikX=m.x}
     }
     if(this.av)this.kovala(dt);
-    if(i!==this.tur||this.uc||this.dus){this.hareket=true;this.kosBas=true}
-    this.o.yurudu(dt,this.hareket&&!this.dus&&!this.zAdim&&!this.uc&&i!==this.tur?this.av?2.21:1.65:0);
-    this.kacYer(dt)
+    const once=this.tutar
+    this.tutar=!!(this.dus||this.uc||this.zAdim||this.disT)
+    if(this.tutar)this.o.yurudu(dt,0)
+    this.kacYer(dt,once||this.tutar)
+    if(once&&!this.tutar)this.kos68(this.bakis18?.yon??this.o.bakis())
   }
-  kacYer(dt){
+  kacYer(dt,tasi=true){
     const i=this.tur,m=this.o.me,u=us(144,140,i);
     if(!this.zAdim)this.zAc=-.225*us(74,66,i)*us(54,63,i)+.027*sin(this.t*3);
     const el=this.halka(this.zAc);
     this.zincir.quaternion.setFromUnitVectors(V(0,-1,0),el.clone().sub(this.detay.position).sub(this.zincir.position).normalize());
-    const p=this.asili||this.basamak(i,3.48+this.yan*us(0,5,i));
+    const p=this.asili||this.basamak(i,3.48+this.yan);
     if(!this.asili){
       p.y=Y+(Math.floor(i)+us(.31,.69,i%1))/6+(this.yuk||0)-(this.alcal||0);
-      p.lerp(V(X-1.37,Y+24,Z-.32),1-u)
+
     }
     const ac=-PI/2-this.sira(i)*PI/18-1.57*us(3,0,i);
-    Object.assign(m,{x:p.x,y:p.y,z:p.z,yaw:ac+wrap(-ac)*(1-us(144,142,i))});
+    if(tasi)Object.assign(m,{x:p.x,y:p.y,z:p.z,yaw:ac+wrap(-ac)*(1-us(144,142,i))});
     let j=Math.max(0,i-3.3);
     if(i<=71&&i>55)j=mix(67,54,us(69,66,i))-2.3*us(57,55,i);
     const q=this.basamak(j,3.21);
@@ -1169,11 +1459,12 @@ class Fener extends Deniz {
       e.material.uniforms.k.value=.115*us(0,.54,u)*(1-.67*us(5,9,t))
     })
   }
-  disari(dt,ileri,bas){
+  disari(dt,iy,bas,ix=0){
+    const ileri=iy>.1;
     this.acikDeniz.visible=true;
     const t=this.disT+=dt,m=this.o.me,K=this.K;
     this.gemi.position.x=33*us(0,9,t);
-    const d=this.yol=Math.min(20.13,this.yol+(t<1.48?3.28:ileri&&!this.binis?2.34:0)*dt);
+    const d=this.yol=t<1.48?Math.min(8.3,this.yol+3.28*dt):this.tutar?this.yol:Z-m.z
     this.takla=t<1.45?us(.58,1.45,t):0;
     if(t<1.23){
       this.mercek.position.lerp(V(0,1,-4.79),son(3,dt));this.los.position.copy(this.mercek.position);
@@ -1191,19 +1482,34 @@ class Fener extends Deniz {
       });
       this.yikil(u)
     }
-    if(d===20.13&&(bas||this.binis)){
+    this.binYer=hypot(m.x-X-2.95,m.z-Z+20.13)<1.35
+    if(!this.binis&&t>=1.48&&this.binYer&&bas){
+      this.binNokta=V(m.x,m.y,m.z);this.tutar=true
+    }else if(bas&&!this.binYer)this.o.hint('İskelenin ucuna yaklaş',2)
+    if(this.binNokta){
       if(!this.binis)snd.play('f18_kurek',.56);
       this.binis+=dt
     }
     const yol=k=>V(X+2.45*us(5,9,k),this.rihtim(k),Z-k);
-    const p=yol(d),q=yol(Math.min(20.13,d+2.62));
-    const b=clamp(this.binis/1.24),k=us(16.58,20.13,d),y=this.kayik.position.y;
+    // Köpek iskelede adımla ilerler. Sıçrama başladıktan sonra oyuncu
+    // geri dönse de havada asılı kalmadan kayığa iner.
+    this.kopekYol??=Math.min(20.13,d+2.62);
+    const adim=clamp(Math.min(20.13,d+2.62)-this.kopekYol,-3.7*dt,3.7*dt);
+    if(this.atlayis==null)this.kopekYol+=adim;
+    if(this.kopekYol>=20.1&&this.atlayis==null)this.atlayis=t;
+    const p=yol(d),q=yol(this.kopekYol);
+    const b=clamp(this.binis/1.24),k=this.atlayis==null?0:clamp((t-this.atlayis-.13)/.76),y=this.kayik.position.y;
+    if(this.binNokta)p.copy(this.binNokta)
+    else if(this.esikX!=null)p.x+=(this.esikX-X)*us(1,0,t)
     p.lerp(V(X+4.76,y-.09,Z-19.62),b);p.y+=.75*sin(PI*b);
-    q.lerp(V(X+4.76,y+.35,Z-21.75),k);q.y+=.65*sin(PI*k);
-    Object.assign(m,{x:p.x,y:p.y,z:p.z,yaw:PI-1.57*us(18.68,20.13,d)-1.57*b});
-    K.koy(q.x,q.z,PI);K.otur(k===1?'yat':ileri||t<1.5?'kos':'dur',.25);this.kY=q.y;
+    const yon=us(18.9,20.1,this.kopekYol);
+    q.x+=.55*yon;
+    q.lerp(V(X+4.76,y+.35,Z-21.75),k);q.y+=2.68*k*(1-k);
+    if(this.tutar)Object.assign(m,{x:p.x,y:p.y,z:p.z,yaw:PI-1.57*us(18.68,20.13,d)-1.57*b});
+    K.koy(q.x,q.z,PI-.84*yon*(1-us(.72,1,k)));K.otur(k===1?'yat':this.atlayis!=null?'hazir':Math.abs(adim)>.001?'kos':'dur',.16);this.kY=q.y;
     this.hareket=t<1.5||ileri&&d<20.13||!!this.binis;
-    this.o.yurudu(dt,this.hareket&&!this.binis?2.6:0);
+    if(this.tutar)this.o.yurudu(dt,this.hareket&&!this.binis?2.6:0);
+    if(this.tutar&&!this.binis&&t>=1.48&&dt)this.yuru(PI)
     if(this.binis>1.95)this.sessizBasla()
   }
   // Mesafeler iskelenin ucundan, kuzeye (-Z) doğru.
@@ -1226,7 +1532,7 @@ class Fener extends Deniz {
       e.scale.set(w/(j?.07:.17),(h+.53)/(j?.03:.14),l/(j?.14:.32));e.updateMatrix();mat[j].push(e.matrix)
     };
     for(let i=0;i<18;i++)kaya(-R(10,24),7+6*i,R(4,9),R(1,6),R(5,11),i%2,R(-1,1));
-    for(const [x,d,tip] of [[5,15,'dam'],[4.7,27,'fıçı'],[5.3,40,'kaya'],[5,53,'dam'],[4.6,66,'fıçı'],[5,78,'kaya']]){
+    for(const [x,d,tip] of [[1.45,15,'dam'],[4.7,27,'fıçı'],[5.3,40,'kaya'],[5,53,'dam'],[4.6,66,'fıçı'],[5,78,'kaya']]){
       this.siperler.push({x:BX+x,z:BZ-d,tip});
       if(tip==='kaya'){kaya(x,d,4,2.35,6,0,.23);kaya(x-1,d+2,2,1,4,1,-.43);continue}
       const a=new THREE.Group();g.add(a);a.position.set(BX+x,0,BZ-d);this.yuzenler.push(a);
@@ -1285,7 +1591,7 @@ class Fener extends Deniz {
          c=mix(c,vec3(.68,.88,.96),kop*clamp(.61+.28*N.z+.15*sin(21.*H/W),.18,.9));
        }
        gl_FragColor=vec4(c,1.);`);
-    this.ayIsik=new THREE.DirectionalLight(0xb4dfff,0);this.ayIsik.position.set(-3,6,-5);g.add(this.ayIsik);
+    this.ayIsik=new THREE.DirectionalLight(0xb4dfff,0);this.ayIsik.position.set(-3,6,-5);this.g.add(this.ayIsik);
     // Ayın önünden geçen bulut şeridi.
     const per=gecici(new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{ac:{value:0}},
       vertexShader:'varying vec2 q;void main(){q=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -1297,8 +1603,8 @@ class Fener extends Deniz {
   }
   sessizBasla(){
     if(this.B.k!==70)this.o.asama(69);
-    this.kacis=this.ic=false;this.sessiz=true;
-    this.sure69=this.mesafe=this.hiz69=this.don69=this.yan69=this.faz=this.ayT=this.gumus=0;
+    this.tutar=true;this.bakis18=null;this.kacis=this.ic=false;this.sessiz=true;this.islem=null;
+    this.vurus=0;this.sure69=this.mesafe=this.hiz69=this.don69=this.yan69=this.faz=this.ayT=this.gumus=0;
     this.cek=[0,0];this.o.yurudu(0,0);this.K.hedef=null;
     for(const [e] of this.bulut)e.userData.ilk=e.material.uniforms.k.value;
     this.ay.visible=false;this.parla.intensity=0;this.kayik.updateMatrixWorld(true);
@@ -1309,14 +1615,27 @@ class Fener extends Deniz {
     this.izGemi.value.set(X+g.position.x,Z+g.position.z,cos(a),-sin(a))
   }
   tekneYer(x,y,z){return V(x,y,z).applyQuaternion(this.kayik.quaternion).add(this.kayik.position)}
+  kurekSesi(guc){
+    this.vurusNo=((this.vurusNo||0)+1)%3;
+    snd.play(['f18_kurek','f18_kurek2','f18_kurek3'][this.vurusNo],guc,.97+.025*this.vurusNo)
+  }
   kurekAdim(dt,ix,iy){
-    const t=this.sure69+=dt,ileri=iy>.1,tek=Math.abs(ix)>.23,k=this.kayik;
+    const t=this.sure69+=dt,ileri=Math.abs(iy)>.1,tek=Math.abs(ix)>.23,k=this.kayik;
     this.hareket=!this.ayT&&(ileri||tek);
-    const hiz=this.hareket?(tek?1.21:1.94):0;
-    this.hiz69+=((hiz||0)-this.hiz69)*son(hiz?2:.89,dt);
-    this.don69+=((tek&&!this.ayT?-ix*.73:0)-this.don69)*son(3,dt);
-    this.yan69=clamp(this.yan69-this.hiz69*sin(this.don69)*dt,-.88,1.48);
-    const d=this.mesafe+=this.hiz69*dt*cos(this.don69);
+    const hiz=this.ayT?0:iy*(tek?1.41:1.94)
+    this.hiz69+=(hiz-this.hiz69)*son(hiz?2:3,dt)
+    if(!this.ayT){
+      this.don69=wrap(this.don69-ix*dt*1.12)
+      const x=this.yan69-this.hiz69*sin(this.don69)*dt,d=this.mesafe+this.hiz69*cos(this.don69)*dt
+      const engel=this.siperler.some(a=>hypot((x+BX-a.x)/(a.tip==='kaya'?3.35:2.35),(BZ-d-a.z)/(a.tip==='kaya'?5.8:4.1))<1)||
+        hypot((x+4)/3.26,(d-46)/4.75)<1||d<0&&x<-.74||d< -5||x< -7.5||x>9.8
+      if(!engel){this.yan69=x;this.mesafe=d}
+      else{
+        if(Math.abs(this.hiz69)>.35&&this.t>(this.uyar69||0)){this.uyar69=this.t+3;this.o.hint('Geri çek, sonra yön değiştir',2)}
+        this.hiz69=0
+      }
+    }
+    const d=this.mesafe
     const x=BX+this.yan69,z=BZ-d;
     k.position.set(x,dalga(x,z),z);
     this.yuz.e.material.uniforms.kayik69.value.set(x,z,sin(this.don69),cos(this.don69));
@@ -1336,14 +1655,15 @@ class Fener extends Deniz {
     });
     if(this.hareket&&this.faz>(this.vurus||0)){
       this.vurus=(Math.floor(this.faz/(2*PI))+1)*2*PI;
-      snd.play('f18_kurek',.26+.15*this.hiz69);snd.play('o_gicirti',.045+.088*this.hiz69,.79+this.hiz69*.18);
+      const guc=Math.abs(this.hiz69);
+      this.kurekSesi(Math.min(.73,.34+.15*guc));
       this.cek.forEach((u,i)=>{if(u>.33){const v=this.tekneYer(i?3.24:-3.24,0,.84);this.suSic(v.x,v.z)}})
     }
     if(t>(this.damla||0)){this.damla=t+2.81;snd.play('su_kulac',.088,1.57)}
     if(t>(this.adim69||0)&&!this.ayT){this.adim69=t+.65;snd.play('adim_tah'+Math.floor(t)%4,.12*us(5,16,t))}
     for(const [e] of this.bulut)e.material.uniforms.k.value=e.userData.ilk*us(4,0,t);
     this.yuzenler.forEach((a,i)=>{a.position.y=dalga(a.position.x,a.position.z);a.rotation.x=.095*sin(t+i)});
-    if(d>=(this.goruldu?84:96)||this.ayT)this.ayT+=dt;
+    if(hypot(d-96,this.yan69)<2.2||this.ayT)this.ayT+=dt;
     const f=this.ayT,r=us(0,1.87,f);this.gumus=r;
     if(f>3.12&&!this.emir){
       this.emir=this.t;this.de('k3');snd.play('o_can',.82);snd.play('o_makara',.64)
@@ -1369,7 +1689,7 @@ class Fener extends Deniz {
       e.position.copy(o);e.scale.y=dr.length();e.quaternion.setFromUnitVectors(V(0,-1,0),dr.normalize());
       hedef.set(b.x,b.z,u,0);if(u>.62)yakin=Math.min(yakin,hypot(b.x-x,b.z-z))
     });
-    this.golge=!this.hareket&&this.siperler.some(a=>a.x-x<5.65&&Math.abs(z-a.z)<3.46);
+    this.golge=!this.hareket&&this.siperler.some(a=>a.x>x&&a.x-x<5.65&&Math.abs(this.hiz69)<.35&&Math.abs(z-a.z)<3.46);
     if(this.golge)for(const {hedef} of this.tarama)hedef.z*=.18;
     this.uyari=yakin<5.8;
     if(yakin<2.68&&!this.golge&&!this.goruldu){
@@ -1393,15 +1713,15 @@ class Fener extends Deniz {
     for(const [a,p,n] of hedef)kavra(J,a,p,n,w,V(0,-1,0))
   }
   sessizHud(){
-    const b=this.emir?'Yakalayın!':this.ayT?'Ay buluttan çıkıyor…':this.golge?'Gölgede kal · Işık geçince çek':this.uyari&&!this.goruldu?'Küreği bırak · Enkazın gölgesine süzül':this.goruldu?'İleri · Açık denize çık':'İleri · Kürek çek   Sağ / Sol · Yön ver';
-    return {a:'Sessiz Kürekler',b,c:this.ayT?'':Math.ceil((this.goruldu?84:96)-this.mesafe)+' m'}
+    const b=this.emir?'Yakalayın!':this.ayT?'Ay buluttan çıkıyor…':this.golge?'Gölgede kal · Işık geçince çek':this.uyari&&!this.goruldu?'Küreği bırak · Enkazın gölgesine süzül':this.goruldu?'Halkaya kürek çek · Geriyle dur':'İleri / Geri · Çek   Sağ / Sol · Yön ver';
+    return {a:'Sessiz Kürekler',b,c:this.ayT?'':Math.ceil(hypot(96-this.mesafe,this.yan69))+' m'}
   }
   sessizKam(a,b,dik){
     const t=this.sure69,f=this.ayT,p=this.kayik.position,w=us(0,2.5,t);
     this.kacKam(a,b,dik);
     const u=us(1.18,3.04,f),v=us(5.33,7.39,f),y=us(0,1.33,f);
-    a.lerp(V(p.x-2.24,4.32-2.21*y,p.z+6.12),w);a.y+=2.2*sin(w*PI);
-    b.lerp(V(p.x+.76,1.04+1.6*y,p.z-3.7),w);
+    a.lerp(V(p.x+6.12*sin(this.don69),4.32-2.21*y,p.z+6.12*cos(this.don69)),w);a.y+=2.2*sin(w*PI);
+    b.lerp(V(p.x-3.7*sin(this.don69),1.04+1.6*y,p.z-3.7*cos(this.don69)),w);
     const cap=this.korsan.tayfa[0].g;
     a.lerp(cap.localToWorld(V(.28,1.64,1.69)),u);
     b.lerp(cap.localToWorld(V(-.065,1.55,.12)),us(.98,2.74,f));
@@ -1413,8 +1733,9 @@ class Fener extends Deniz {
   disliKur(){
     const R=rasgele(1870),g=this.deniz70=new THREE.Group();this.g.add(g);g.visible=false;
     this.kapilar=[4,-5,3,6,-4,2,-6,5,-3,4,-6,2,0].map((x,i)=>({x,d:133+i*35}));
-    this.kumeler=[];
+    this.kayaSinir=[];this.kumeler=[];
     const mat=new Map(),kaya=(x,d,w,h,l,j,a=0,y=-.68)=>{
+      this.kayaSinir.push({x:BX+x,z:BZ-d,w:w*.53+.22,h:h+.3,l:l*.53+.22});
       const k=Math.floor(d/30)*2+j;
       if(!mat.has(k))mat.set(k,[]);
       const e=new THREE.Object3D();e.position.set(BX+x,y,BZ-d);e.rotation.y=a;
@@ -1461,7 +1782,7 @@ class Fener extends Deniz {
     };
     const sahil=new THREE.Mesh(kum,yer);
     sahil.position.set(BX,0,KUM-15);sahil.receiveShadow=true;g.add(sahil);
-    const h=(x,z)=>yukseklik(x-BX,KUM-z),bitki=rasgele(1871);
+    const h=this.kumY=(x,z)=>yukseklik(x-BX,KUM-z),bitki=rasgele(1871);
     for(let j=0;j<4;j++)for(let i=-6;i<=6;i++){
       const x=BX+i*3.7+bitki(-1.5,1.5),z=KUM-bitki(10,13)-j*4;
       if(Math.abs(x-BX)<7&&z>KUM-20)continue;
@@ -1471,10 +1792,14 @@ class Fener extends Deniz {
     gecici(ot.e.material);ot.kur((x,z)=>us(6,11,KUM-z)*us(3,7,Math.abs(x-BX)+.51*(KUM-z-10))*.87,17);
     ot.ciz(V(BX,0,KUM-13),{h,grad:(x,z)=>[h(x+.5,z)-h(x-.5,z),h(x,z+.5)-h(x,z-.5)]});
     this.ot70=ot;
+    this.kumEngel=[]
     for(const [ad,x,d,boy,a] of [['dead_tree_trunk',-6,6,3.5,.39],['dead_tree_trunk',8,8,4,-.64],['rock_07',-8,7,4,.24],['rock_09',6,5,2.6,1.3]]){
       const e=hazir(ad),kutu=new THREE.Box3().setFromObject(e),v=kutu.getSize(V());
       e.scale.setScalar(boy/Math.max(v.x,v.y,v.z));e.rotation.y=a;
       e.position.set(BX+x,yukseklik(x,d)-kutu.min.y*e.scale.y-.14,KUM-d);g.add(e)
+      kutu.setFromObject(e).getSize(v)
+      const orta=kutu.getCenter(V())
+      this.kumEngel.push({x:orta.x,z:orta.z,w:v.x/2+.25,l:v.z/2+.25})
     }
     const ek=(geo,color,opacity=1,parent=g)=>{
       const m=gecici(new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:THREE.DoubleSide}));
@@ -1482,12 +1807,43 @@ class Fener extends Deniz {
     };
     this.nisan70=ek(new THREE.RingGeometry(.64,1,48),0x120f20,.85);
     this.nisan70.rotation.x=-PI/2;
-    this.sutun70=new THREE.Group();g.add(this.sutun70);
-    const damla=new THREE.IcosahedronGeometry(1);
-    for(let j=0;j<(HAFIF?74:144);j++){
-      const f=ek(damla,j%3?0xb6e4ff:0xffffff,.65,this.sutun70);
-      f.userData={a:R(6.28),v:R(1,6),h:R(2,15),r:j%3?R(.018,.069):R(.064,.19)}
-    }
+    // Sıçrama tek çizimde. Her damla kendi hızına göre uzar, suya
+    // dönerken incelir. Kenardaki ay ışığı ve içteki su yarı saydam.
+    const sayi=HAFIF?74:144,damla=new THREE.InstancedBufferGeometry();
+    const levha=new THREE.PlaneGeometry(1,1);
+    damla.setIndex(levha.index);damla.setAttribute('position',levha.attributes.position);
+    const veri=new Float32Array(sayi*4);
+    for(let j=0;j<sayi;j++)veri.set([R(6.28),R(1,6),R(2,15),j%3?R(.014,.048):R(.04,.084)],j*4);
+    damla.setAttribute('hiz',new THREE.InstancedBufferAttribute(veri,4));
+    damla.instanceCount=sayi;
+    const suM=gecici(new THREE.ShaderMaterial({
+      uniforms:{an:{value:0}},transparent:true,depthWrite:false,
+      vertexShader:`
+        uniform float an;attribute vec4 hiz;varying vec2 uvD;varying float sil;
+        void main(){
+          float t=an,h=hiz.z,y=t*(h-16.*t),d=(.12+hiz.y*t)*(1.-h*.038);
+          vec3 p=vec3(d*sin(hiz.x),y,d*cos(hiz.x));
+          vec4 bak=modelViewMatrix*vec4(p,1.);
+          vec2 hiz2=(mat3(modelViewMatrix)*vec3(hiz.y*sin(hiz.x),h-32.*t,hiz.y*cos(hiz.x))).xy;
+          vec2 yon=normalize(hiz2.xy+vec2(.0001));
+          uvD=position.xy*2.;
+          bak.xy+=hiz.w*(vec2(yon.y,-yon.x)*uvD.x+yon*uvD.y*(1.+.12*length(hiz2)));
+          gl_Position=projectionMatrix*bak;
+          sil=(1.-smoothstep(.36,.93,t))*smoothstep(-.05,.09,y);
+        }`,
+      fragmentShader:`
+        varying vec2 uvD;varying float sil;
+        void main(){
+          float r=length(uvD);
+          float par=1.-smoothstep(.02,.5,length(uvD-vec2(-.27,.33)));
+          vec3 renk=mix(vec3(.27,.56,.82),vec3(.96,.99,1.),par+.3*r);
+          gl_FragColor=vec4(renk,sil*(.32+.43*par+.24*r)*(1.-smoothstep(.57,1.,r)));
+        }`
+    }));
+    this.sutun70=new THREE.Mesh(damla,suM);
+    this.sutun70.visible=this.sutun70.frustumCulled=false;g.add(this.sutun70);
+    this.kopuk70=ek(new THREE.RingGeometry(.78,1,56),0xcdeafa,.4);
+    this.kopuk70.rotation.x=-PI/2;
     const birikinti=new THREE.CircleGeometry(1,36).rotateX(-PI/2);
     this.sizinti=ek(birikinti,0x315269,.48,this.kayik);
     this.sizinti.scale.set(.61,1,1.55);
@@ -1495,10 +1851,35 @@ class Fener extends Deniz {
     this.kalas70=new THREE.Mesh(tahtaGeo(1.94,.15,.29,R,.017),this.tahM);g.add(this.kalas70);this.kalas70.visible=false
   }
   yarikX(d){return 1.33*sin(PI*clamp((d-585)/23))}
+  // Küreğin verdiği açı korunur. Kayaya yaslanınca teğet hareket ve geri kürek serbest.
+  cek70(dt,ix,min,max){
+    const c=this.c70
+    c.don=wrap(c.don-ix*dt*(c.kilit&&!c.oh?.78:1.22))
+    c.yan*=Math.exp(-5*dt)
+    const x=c.x+dt*(c.yan-c.v*sin(c.don)),d=clamp(c.d+c.v*dt*cos(c.don),min,max)
+    const dolu=(x,d)=>{
+      if(d>580&&d<611&&Math.abs(x-this.yarikX(d))>1.05&&d>=586)return true
+      if(d<581&&Math.abs(x)>15||d>699&&Math.abs(x)>4.8)return true
+      if(Math.abs(x+1.1)<3&&Math.abs(d-335)<5.4)return true
+      for(const q of this.yakinKaya){
+        const pay=d>581&&d<613?.19:.92
+        if(hypot((BX+x-q.x)/(q.w+pay),(BZ-d-q.z)/(q.l+pay*1.65))<1)return true
+      }
+      return false
+    }
+    const vur=dolu(x,d)
+    if(!vur||!dolu(x,c.d))c.x=x
+    if(!vur||!dolu(c.x,d))c.d=d
+    if(vur&&Math.abs(c.v)>.5&&c.hasar<=0){
+      c.hata++;c.hasar=4.3;c.v*=.29
+      this.o.sars(.18);snd.play('f18_yaril',.77);this.suSic(BX+c.x,BZ-c.d,1.5)
+      this.o.hint('Kaya! Geri çek ve yön değiştir',2)
+    }
+  }
   disliBasla(){
     this.eskiKar70=this.B.UO.uKy.value;
     this.B.UO.uKy.value=1000;
-    this.o.asama(70);this.deniz70.visible=true;
+    this.yakinKaya=[];this.o.asama(70);this.deniz70.visible=true;
     this.siga.visible=this.iskele.visible=false;
     for(const e of this.detay.children)if(![this.gemi,this.gulle,this.ay].includes(e))e.visible=false;
     for(const e of this.acikDeniz.children)if(e!==this.ayIsik)e.visible=false;
@@ -1506,14 +1887,14 @@ class Fener extends Deniz {
     this.c70={t:0,d:this.mesafe,x:this.yan69,v:this.hiz69,yan:0,don:this.don69,
       ilk:this.gemi.position.clone(),aci:this.gemi.rotation.y,atis:5,hamle:-8,hasar:0,hata:0,
       topla:0,bat:0,diren:0,oh:0,in:0,cek:0,son:0,olay:new Set()};
-    this.dalK=.65;this.ayBulutu.visible=false;this.hareket=true
+    this.bakis18=null;this.dalK=.65;this.ayBulutu.visible=false;this.hareket=true
   }
   bir70(ad,kosul,f){
     const l=this.c70.olay;if(kosul&&!l.has(ad)){l.add(ad);f()}
   }
   hedef70(){
     const c=this.c70;
-    if(c.in)return c.son?null:[[BX,KUM-8,boy70(8),.73]];
+    if(c.in)return c.son?null:[[BX+c.x,KUM-4-4*c.cek,boy70(4+4*c.cek),.73]];
     if(c.bat&&!c.oh)return null;
     const h=this.kapilar.find(k=>k.d>=c.d-1);
     const d=h?h.d:c.d<609?Math.min(609,c.d+9):710;
@@ -1522,41 +1903,24 @@ class Fener extends Deniz {
   disliHud(){
     const c=this.c70,e=this.o.touch?'El':'E',z=this.o.touch?'Zıpla':'Boşluk';
     const b=c.son?'':c.in?(c.in<2?'Kuma in':e+' basılı · Kayığı kıyıya çek'):
-      c.oh?(c.oh<4?'Karabaş…':'İleri · Kumsala kürek çek'):
+      c.oh?(c.oh<4?'Karabaş…':c.d>709?this.el('Kuma in'):'Kumsala kürek çek'):
       c.bat?'İleri basılı · Girdaptan kurtul':c.d>566?(c.kilit?'İleri · Yarıktan sıyrıl':e+' · Kürekleri içeri al'):
       c.mermi?.u<1.1?'Gülle! Halkadan uzaklaş':c.hasar?'Su alıyoruz! Kayalardan uzak dur':
       'İleri · Kürek çek   Sağ / Sol · Yön ver   '+z+' · Güçlü çek';
-    return {a:'Dişli Kayalar',b,c:c.son?'':c.in?Math.floor(100*c.cek)+'%':c.bat&&!c.oh?Math.floor(c.diren*100)+'%':Math.ceil((c.oh?710:610)-c.d)+' m'}
+    return {a:'Dişli Kayalar',b,c:c.son?'':c.in?Math.floor(100*c.cek)+'%':c.bat&&!c.oh?Math.floor(Math.min(c.diren,c.bat/18)*100)+'%':Math.ceil((c.oh?710:610)-c.d)+' m'}
   }
   disliAdim(dt,ix,iy,zip,E){
     const c=this.c70,t=c.t+=dt,ileri=iy>.1,k=this.kayik;
-    this.hareket=ileri||Math.abs(ix)>.2||(c.bat>0&&c.bat<18);
+    this.hareket=Math.abs(iy)>.1||Math.abs(ix)>.2||(c.bat>0&&c.bat<18);
     if(!c.bat){
       c.hasar=Math.max(0,c.hasar-dt);
       if(zip&&t-c.hamle>4.3&&c.d<575){c.hamle=t;snd.play('f18_kurek',.97,.84)}
       if(E&&c.d>566&&!c.kilit){c.kilit=true;snd.play('o_gicirti',.76)}
       c.topla+=((c.kilit?1:0)-c.topla)*son(7,dt);
       const hiz=(5.25+Math.max(0,k.position.y)*2.5+3.7*us(1.35,.65,t-c.hamle)-1.25*us(1.22,1.45,t-c.hamle)*us(3,1.6,t-c.hamle))*(c.hasar?.58:1);
-      c.v+=((ileri?hiz:0)-c.v)*son(3,dt);
-      c.d=Math.min(c.topla<.9?584:610,c.d+dt*c.v);
-      c.yan+=(ix*5.4-c.yan)*son(5,dt);c.x=clamp(c.x+c.yan*dt,-10,10);
-      const dar=us(573,586,c.d);
-      c.x=mix(c.x,this.yarikX(c.d),son(dar*5,dt));
-      if(c.d>=584&&!c.kilit)c.v=0;
-      for(const h of this.kapilar){
-        const r=Math.abs(c.d-h.d),a=c.x-h.x,s=Math.sign(a);
-        if(r>11)continue;
-        if(r<10&&Math.abs(a)>3.2&&!h.uyari){h.uyari=true;this.K.havla(.7)}
-        if(r<6.4&&Math.abs(a)>3.65){
-          if(!h.vurdu){
-            h.vurdu=true;c.hata++;c.hasar=4.3;c.v*=.29;
-            this.o.sars(.24);snd.play('f18_yaril',.77);this.suSic(k.position.x,k.position.z,1.5)
-          }
-          c.yan=-s*3;c.x=mix(c.x,h.x,son(5,dt));
-          if(Math.abs(a)>4)c.d=Math.min(c.d,h.d-5.8)
-        }
-        if(c.hata>=3)c.x=mix(c.x,h.x,son(.94,dt))
-      }
+      c.v+=((ileri?hiz:iy<-.1?-hiz*.5:0)-c.v)*son(3,dt);
+      this.cek70(dt,ix,80,c.topla<.9?584:610)
+      if(c.d>=584&&!c.kilit)c.v=0
       this.bir70('k4',c.d>339,()=>{c.soz=t;this.de('k4')});
       this.bir70('sur',c.d>590,()=>{snd.play('o_gicirti',1,.66);this.o.sars(.09)});
       this.bir70('k5',c.d>599,()=>{c.pan=t;this.de('k5')});
@@ -1564,30 +1928,47 @@ class Fener extends Deniz {
       if(c.d>=610&&t-c.pan>2.25){c.bat=.001;c.v=0;this.carp70()}
     }else if(!c.oh){
       c.bat+=dt;c.topla*=1-son(3,dt);
-      c.diren=clamp(c.diren+dt*(ileri?.075:-.059));
+      if(c.diren<1)c.diren=clamp(c.diren+dt*(ileri?.075:-.059));
       c.d=610+6*us(0,2,c.bat)-5*us(3,12,c.bat)+6*c.diren;
       c.x=2.2*sin(c.bat*1.2)*us(2,6,c.bat);
       if(c.bat>18&&c.diren>=1){c.oh=.001;this.de('m5');this.dalK=.12;SU.uGu.value=.12}
     }else{
-      c.oh+=dt;this.hareket=c.oh<5||ileri||!!c.son||E;
+      c.oh+=dt;this.hareket=c.oh<5||(!c.in&&Math.abs(iy)>.1)||!!c.son||E;
       this.bir70('hav',c.oh>2.6,()=>this.K.havla());
-      c.v+=((ileri&&c.oh>4.6?5.2:0)-c.v)*son(3,dt);
-      c.d=Math.min(710,c.d+dt*c.v);
-      c.x=(c.x+ix*dt*3)*(1-son(.6+us(682,708,c.d)*5,dt));
-      if(c.d===710){
+      c.v+=((!c.in&&c.oh>4.6?iy*5.2:0)-c.v)*son(3,dt);
+      if(!c.in)this.cek70(dt,ix,617,710)
+      if(c.in||c.d>709&&E){
         c.in+=dt;c.v=0;
         this.bir70('kum',true,()=>{snd.play('o_su',.62);snd.play('o_gicirti',.54)});
-        if(c.in>2&&E)c.cek=clamp(c.cek+dt/4);
-        if(c.cek===1){c.son+=dt;this.bir70('nefes',true,()=>snd.play('o_nefes_al',.7));
+        if(c.in>2&&!c.son){
+          const m=this.o.me
+          if(this.tutar)this.yuru(PI)
+          c.ipte=hypot(m.x-BX-c.x,m.z-KUM+4+4*c.cek)<1.12
+          if(E&&c.ipte){
+            const once=c.cek
+            c.cek=clamp(once+dt/4)
+            // İp geriliyken yüz kayığa, adımlar kıyıya doğru.
+            const ds=4*(c.cek-once);
+            m.z-=ds;m.y=boy70(KUM-m.z);m.yaw=wrap(m.yaw+wrap(-m.yaw)*son(8,dt));
+            this.o.yurudu(dt,dt?ds/dt:0);this.hareket=true
+            if(c.cek===1){c.sonX=m.x;c.sonZ=m.z}
+          }else if(E&&t>(c.ipUyari||0)){this.o.hint('İpin ucundaki halkaya yaklaş',2);c.ipUyari=t+2}
+        }
+        if(c.cek===1){this.tutar=true;c.son+=dt;this.bir70('nefes',true,()=>snd.play('o_nefes_al',.7));
           this.bir70('hir',c.son>5,()=>snd.play('kp_hir',.45));
           if(c.son>9)this.B.sonraki()
         }
       }
     }
     const d=c.d,x=BX+c.x,z=BZ-d-4*c.cek;
+    if(this.kayaD!==Math.floor(d/8)){
+      this.kayaD=Math.floor(d/8);this.yakinKaya=this.kayaSinir.filter(q=>Math.abs(q.z-z)<q.l+22)
+    }
     this.ot70.goster(d>648);
-    for(const [e,m] of this.kumeler)e.visible=Math.abs(m-d)<(HAFIF?44:59);
-    c.don+=((c.bat?.21*sin(c.bat)*us(2,6,c.bat)*us(2,0,c.oh):-.13*c.yan*us(583,566,d))-c.don)*son(5,dt);
+    // Batışta bakış kayıktan gemiye döner. İki tarafın kayalarını da koru.
+    for(const [e,m] of this.kumeler)e.visible=Math.abs(m-d)<(HAFIF?44:59)||
+      (d>545&&c.oh<4&&m>=495&&m<=615);
+    if(c.bat&&c.oh<3)c.don+=((c.bat?.21*sin(c.bat)*us(2,6,c.bat)*us(2,0,c.oh):-.13*c.yan*us(583,566,d))-c.don)*son(5,dt);
     const su70=Math.max(us(4.3,2,c.hasar)*us(0,.62,c.hasar),us(684,710,d)),sec=us(705,710,d);
     this.sizinti.visible=true;this.sizinti.position.y=-.061+.10*su70;this.sizinti.material.opacity=.39+.1*su70+.037*sin(t*4);
     k.position.set(x,mix(dalga(x,z)-.14*su70,boy70(4*c.cek)+.25,sec),z);
@@ -1603,7 +1984,7 @@ class Fener extends Deniz {
     const c=this.c70,p=this.kayik.position;
     if(c.t>c.atis&&c.d<558&&c.v>1){
       c.atis=c.t+5.8+Math.min(3,c.hata);c.mermi={x:p.x,z:p.z-c.v*1.1,u:0,a:this.gemi.localToWorld(V(9,3,2))};
-      snd.play('f18_top',.78);snd.play('f18_islik',.9);this.o.puff(c.mermi.a,27,4,0xc2babc,3,1)
+      snd.play('f18_top',.78);snd.play('f18_islik',.66);this.o.puff(c.mermi.a,27,4,0xc2babc,3,1)
     }
     const q=c.mermi;if(!q)return;
     const u=q.u+=dt,b=V(q.x,dalga(q.x,q.z)+.14,q.z),r=clamp(u/1.1);
@@ -1615,13 +1996,15 @@ class Fener extends Deniz {
       if(b.distanceTo(p)<2.42){c.yan=(p.x>q.x?1:-1)*9;this.o.sars(.16)}
     }
     this.sutun70.visible=u>=1.1;this.sutun70.position.copy(b);
-    if(u>=1.1)for(const f of this.sutun70.children){
-      const {a,v,h,r}=f.userData,t=u-1.1,y=t*(h-16*t),d=(.12+v*t)*(1-h*.038);
-      f.visible=y>-.09;f.position.set(d*sin(a),y,d*cos(a));
-      const boy=r*(1-.49*t);
-      f.scale.set(boy,boy*(1+Math.abs(h-32*t)*.29),boy);f.material.opacity=(.46+.28*sin(a*13)**2)*us(.93,.38,t)
+    const tSu=u-1.1;
+    this.sutun70.material.uniforms.an.value=tSu;
+    const kop=this.kopuk70;
+    kop.visible=tSu>=0;
+    if(kop.visible){
+      kop.position.copy(b);kop.scale.setScalar(.38+2.46*Math.sqrt(tSu));
+      kop.material.opacity=.32*us(.93,.05,tSu)
     }
-    if(u>2.03){c.mermi=null;this.sutun70.visible=false}
+    if(u>2.03){c.mermi=null;this.sutun70.visible=kop.visible=false}
   }
   tekne70(dt,ileri,E){
     const c=this.c70,K=this.K,m=this.o.me,t=c.t;
@@ -1629,11 +2012,11 @@ class Fener extends Deniz {
     c.tamir=tamir;
     const p=this.tekneYer(0,-.09,.51),q=this.tekneYer(.18*tamir,.35,-1.62+.94*yala+.66*tamir);
     const u=us(.14,1.94,c.in),v=us(.15,1.31,c.in);
-    p.x+=1.34*sin(PI*u);p.lerp(V(BX,boy70(4+4*c.cek),KUM-4-4*c.cek),u);
+    p.x+=1.34*sin(PI*u);p.lerp(V(c.sonX??(BX+c.x+2.06),boy70(4+4*c.cek),c.sonZ??(KUM-4-4*c.cek)),u);
     p.y+=.68*sin(PI*u);
     q.lerp(V(BX+1.85,boy70(6),KUM-6),v);q.y+=.98*sin(PI*v);
-    Object.assign(m,{x:p.x,y:p.y,z:p.z,yaw:c.don+PI*us(.05,.68,c.in)});
-    this.o.yurudu(dt,c.in&&c.in<1.89?2.2:c.in>2&&E&&!c.son?1:0);
+    if(this.tutar)Object.assign(m,{x:p.x,y:p.y,z:p.z,yaw:c.don+PI*us(.05,.68,c.in)});
+    if(this.tutar)this.o.yurudu(dt,c.in&&c.in<1.89?2.2:c.in>2&&E&&!c.son?1:0);
     const silkin=us(1.3,1.65,c.in)*us(3,2.5,c.in);
     K.koy(q.x,q.z,PI+c.don-PI*us(0,1.5,c.oh)+PI*v*us(4,1,c.son)+.24*silkin*sin(t*29));
     this.kY=q.y;K.otur(c.in?(v<1?'kos':'dur'):yala||tamir?'dur':'yat',.24);
@@ -1644,21 +2027,32 @@ class Fener extends Deniz {
     this.faz+=dt*(4.6+.34*c.v);
     const repli=Math.max(c.topla,us(706,710,c.d));
     this.kurekler.forEach((e,i)=>{
-      const s=i?1:-1,a=this.cek[i]+=((ileri&&!c.in&&(!c.oh||c.oh>4.6)?1:0)-this.cek[i])*son(7,dt);
+      const s=i?1:-1,a=this.cek[i]+=(((ileri||c.v<-.15)&&!c.in&&(!c.oh||c.oh>4.6)?1:0)-this.cek[i])*son(7,dt);
       e.rotation.set(0,s*mix(.33*(1-a)-.41*sin(this.faz)*a,1.69,repli),-s*(.14+.22*a*cos(this.faz))*(1-repli),'YZX');
       e.position.set(s*(1.06-.39*repli),.59,.79-.97*repli)
     });
     if(this.faz>(this.vurus||0)){
       this.vurus=(Math.floor(this.faz/(2*PI))+1)*2*PI;
-      if(this.cek[0]>.4&&repli<.2){snd.play('f18_kurek',.57);for(const s of [-1,1]){const a=this.tekneYer(3.2*s,0,.84);this.suSic(a.x,a.z,.8)}}
-      if(E&&c.in>2&&!c.son)snd.play('o_gicirti',.48,.7)
+      if(this.cek[0]>.4&&repli<.2){this.kurekSesi(.64);for(const s of [-1,1]){const a=this.tekneYer(3.2*s,0,.84);this.suSic(a.x,a.z,.8)}}
+      if(E&&c.ipte&&c.in>2&&!c.son)snd.play('o_gicirti',.48,.7)
     }
   }
   kumPoz(J){
-    const c=this.c70,w=us(1.44,2,c.in)*us(1,0,c.son);
+    const c=this.c70,w=(c.ipte?1:0)*us(1.44,2,c.in)*us(1,0,c.son);
     this.dizCok(J,us(.54,0,c.in)+us(.05,1.8,c.son),.36);
     if(w){
-      const a=V(.24,.81,-.24);
+      // Her yarım metrede yük öbür ayağa geçer. Basan ayağın
+      // yerel konumu, gövdenin geriye gittiği mesafeyi karşılar.
+      const agirlik=us(0,.06,c.cek)*us(1,.94,c.cek);
+      const cek=sin(8*PI*c.cek)*agirlik;
+      for(const j of [14,18]){
+        const faz=(4*c.cek+(j===14?0:.5))%1;
+        const yukari=Math.max(0,-sin(2*PI*faz));
+        const z=(faz<.5?faz:1-faz)-.25;
+        uzan(J,j,V(j===14?.14:-.14,.095+.11*yukari-.105*z,z),V(0,.2,1),agirlik)
+      }
+      const a=V(.18,.88+.045*cek,.48-.12*cek);
+      kavra(J,11,V(.015,a.y-.06,a.z+.09),V(0,.25,1),w,V(0,-1,0));
       kavra(J,7,a,V(0,.25,1),w,V(0,-1,0));
       this.tut70=tutus(J,7).p.applyAxisAngle(YA,this.o.me.yaw).add(V(this.o.me.x,this.o.me.y,this.o.me.z))
     }else this.tut70=null
@@ -1666,7 +2060,7 @@ class Fener extends Deniz {
   ipYaz(){
     if(!this.c70?.in)return;
     const a=this.tekneYer(0,.64,-2.61);
-    this.ip.sark(a,this.tut70||a.clone().add(V(.36,-.51,-.92)),.026,this.tut70?.07:.22,8)
+    this.ip.sark(a,this.tut70||V(BX+this.c70.x,boy70(4+4*this.c70.cek)+.08,KUM-4-4*this.c70.cek),.026,this.tut70?.07:.22,8)
   }
   carp70(){
     snd.muzik(null);snd.play('f18_yaril',1.3,.83);snd.play('o_gicirti',1,.65);
@@ -1715,12 +2109,14 @@ class Fener extends Deniz {
         return
       }
       if(g.parent!==this.deniz70){this.deniz70.add(g);if(i>0&&i<5)S.tayfa[i].luz.parent.visible=false}
-      const yuzus=us(4,11.95,b),yolAl=c.oh?clamp((d-617)/93):0,[dx,dz]=baslar[i]||[0,0];
       let x=BX+(i%2?-1:1)*(8+i*.76),z=BZ-581-1.35*i;
       if(i<5){
-        z=mix(z,BZ-613+(dz-19)*.46-(i?0:7),yuzus);
-        x=mix(x,BX+this.yarikX(BZ-z)+dx*.115,us(0,.22,yuzus))+dx*.72*us(608,611,BZ-z);
-        x=mix(x,BX+dx,yolAl);z=mix(z,KUM+dz+5,yolAl)-5*us(0,9,c.son)
+        // Kaptan ve tayfa batığın yanında kalır. Uzak yüzücüler
+        // ancak kamera adaya döndükten sonra kendi süreleriyle ilerler.
+        const [dx,dz]=baslar[i],su=us(3.6,22+i*.45,c.oh);
+        x=mix(x,BX+dx,su)+.16*sin(t*1.2+i);
+        z=mix(z,KUM+dz+5,su)-5*us(0,9,c.son);
+        z=Math.max(z,BZ-d+19+i)
       }
       const y=dalga(x,z);
       g.position.copy(a).lerp(V(x,y-(i<5?1.32*g.scale.y:.33)+.07*sin(i+4*t),z),u);
@@ -1733,17 +2129,18 @@ class Fener extends Deniz {
       const f=S.tayfa[i],yumruk=us(14.2,14.8,b)*us(15.15,14.84,b);
       f.kol.forEach((e,j)=>{
         e.rotation.z=(j?1:-1)*.55;
-        e.rotation.x=i||c.oh?-1.51+1.16*sin(5*t+i+j*PI):-1.44-(j?1.06*yumruk-.77*us(14.89,15.12,b)*us(15.52,15.12,b):0);
-        e.pazu.rotation.x=i||c.oh?-.32:j?-.1:.45
+        e.rotation.x=i||c.oh>3.6?-1.51+1.16*sin(5*t+i+j*PI):-1.44-(j?1.06*yumruk-.77*us(14.89,15.12,b)*us(15.52,15.12,b):0);
+        e.pazu.rotation.x=i||c.oh>3.6?-.32:j?-.1:.45
       });
-      f.kol[0].saril=!i&&u===1&&!c.oh;
+      f.kol[0].saril=!i&&u===1&&c.oh<3.6;
       f.adim(t,i===0&&b>14.3&&b<15.9?1:i===1&&b<4.4?1:0,b-14.3,true);
       if(!i){
-        this.kalas70.visible=u===1&&!c.oh;
+        this.kalas70.visible=u===1&&c.oh<4;
         if(this.kalas70.visible){
-          // Kalas ve onu saran kol aynı yerel eksende sallanır.
-          if(this.kalas70.parent!==g)g.add(this.kalas70);
-          this.kalas70.position.set(-.60,1.40,.325)
+          // Tahta kendi dalgasında kalır. Kaptan uzaklaşınca onu sürüklemez.
+          const tahta=this.kalas70;
+          tahta.position.set(x+.60*g.scale.x,dalga(x,z-.33)+.07,z-.33*g.scale.z);
+          tahta.rotation.set(.035*sin(t*3),.08*cos(t),.025*sin(t*3))
         }
         this.bir70('vur',b>15.1,()=>{snd.play('o_su',.92);this.suSic(x-.45,z-.5,1.2)})
       }
@@ -1799,12 +2196,12 @@ class Fener extends Deniz {
       for(const a of [7,11])kavra(J,a,p.clone().add(V(0,a===7?.09:0,0)),YA,w);
       this.yum9=[w,w]
     }
-    const w=us(83.4,82,this.tur)*us(79,81,this.tur);
+    const w=us(83.4,82,this.tur)*us(79,81,this.tur)*us(1,.78,this.kaldir);
     if(w){
       this.dizCok(J,w*(1-.74*this.kaldir),.41);
       for(const a of [7,11]){
-        const p=this.yerel9(this.kiris.position.clone().add(this.detay.position).add(V(a===7?.21:-.21,-.12,.09)));
-        this.yasla(J,a,p,V(0,-1,0),V(0,0,1),w)
+        const p=this.yerel9(this.kiris.localToWorld(V(clamp(this.o.me.x-X-this.kiris.position.x,-1.13,1.13)+(a===7?.21:-.21),-.02,.15)));
+        this.yasla(J,a,p,V(0,0,1),V(0,1,0),w)
       }
     }
     const u=this.takla?sin(PI*this.takla):this.zAdim?.64:Math.max(this.yuk||0,this.alcal||0);
@@ -1815,11 +2212,11 @@ class Fener extends Deniz {
   }
   kacHud(){
     const i=this.tur,e=this.o.touch?'El':'E',z=this.o.touch?'Zıpla':'Boşluk';
-    let b='İleri · Karabaş’ı izle',c='';
-    if(this.disT)b=this.binis?'Kayığa bin':this.yol===20.13?e+' · Kayığa bin':'İleri · Toz dağılmadan kayığa koş!';
+    let b='Karabaş’ı izle',c='';
+    if(this.disT)b=this.binis?'Kayığa bin':this.binYer?e+' · Kayığa bin':'Toz dağılmadan kayığa koş!';
     else if(this.zAdim)b=this.zAdim.birak!=null?'Sahanlığa in':this.zAc>.114?e+' · Şimdi bırak!':'Karşıya sallan';
     else if(i<=70&&!this.av)b=z+' · Zincire atla';
-    else if(i<86&&this.kaldir<1){b=e+' basılı tut · Kirişi omuzla';c='%'+Math.round(100*this.kaldir)}
+    else if(i<86&&this.kaldir<1){b=e+' basılı tut · Kirişi ellerinle it';c='%'+Math.round(100*this.kaldir)}
     else if(this.bosluk.some(([a])=>i>=a+.39&&i<a+5))b=z+' · '+(this.bosluk.some(([a])=>i>=a+.39&&i<a+3.5)?'Şimdi zıpla!':'Boşluğa yaklaş');
     else if(this.av){b='İleri · Mercekten kaç!';c=Math.max(0,(this.av.i-i)*.61-1).toFixed(1)+' m'}
     else if(this.gedik.some(g=>g.an&&!g.bitti))b='Çatlağın önünden çekil!';
@@ -1827,14 +2224,39 @@ class Fener extends Deniz {
   }
   kacHedef(){
     const i=this.tur;
-    let p=this.basamak(Math.max(0,i-5.6),3.85);
+    let p=i===144?this.basamak(144):this.basamak(Math.max(0,i-5.6),3.85);
     for(const [a,b] of this.bosluk)if(i<a+5&&i>b)p=this.basamak(b-1,4.12);
     if(i<86&&this.kaldir<1)p=this.basamak(82,4.16);
     if(i<70&&!this.av)p=this.zAdim?this.basamak(55):this.halka(this.zAc);
-    if(this.disT)p=V(X+4.76,this.kayik.position.y+.57,Z-19.62);
+    if(this.disT)p=V(X+2.95,this.rihtim(20.13)+.08,Z-20.13);
     return this.binis||!this.disT&&p.distanceTo(this.K.h.pos)<1.08?null:[[p.x,p.z,p.y+.07,.46]]
   }
   kamera(p,...a){
+    // Borda arkasında kalan top arabaları gövdeden görünmez.
+    if(this.gemi.visible){
+      const yer=this.gemi.worldToLocal((this.topBakis??=V()).copy(p));
+      for(const kapak of this.korsan.kapaklar){
+        const k=kapak.userData;
+        // Pruvadan bakarken öteki yarı gövdenin arkasında kalır.
+        const uctan=Math.abs(yer.x)>21&&Math.abs(yer.z)<3.5&&yer.y<11;
+        k.top.visible=!!this.c70?.bat||(uctan?kapak.parent.parent.position.x*yer.x>0:
+          Math.abs(yer.z)<2||k.yon*yer.z<0)
+      }
+    }
+    if(this.yakinKamera){
+      this.kisalt(p,this.kamMerkez.y-this.o.me.y);
+      if(this.c70?.in){
+        // Kıyı eğimi ve teknenin bordası kamerayı kumun altına çekmesin.
+        p.y=Math.max(p.y,this.kumY(p.x,p.z)+.6,1.45)
+        if(p.distanceTo(this.kamMerkez)<1.65)p.y=this.kamMerkez.y+2.6
+      }else if(this.c70&&p.distanceTo(this.kamMerkez)<2.35){
+        // Dibimizdeki kayada sırtın içine girmek yerine tekneye yukarıdan bak.
+        p.copy(this.kamMerkez);p.y+=4.5;p.z+=.8
+        this.kisalt(p,this.kamMerkez.y-this.o.me.y)
+      }
+      if(this.B.dar)this.B.dar.yonuKoru=!this.tutar||!!this.bakis18;
+      return
+    }
     if(this.kacis&&this.tur<74&&this.tur>45)this.oncekiKam=this.goz?.clone();
     super.kamera(p,...a);
     if(this.kacis&&!this.disT&&(this.tur>136||this.tur<6)){
