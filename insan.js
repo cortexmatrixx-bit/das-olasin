@@ -79,7 +79,7 @@ export function gecir(S, J, dt) {
 /* parmaklar: model/<k>_el.json (kaynak-model/v2/el_bake.mjs) her köşenin hangi parmakta ve kaçıncı boğumda olduğunu, boğumların yerini ve bükülme eksenini verir.
    Bükme golge.js'te (yum) yapılır. Bütün kişiler tek dokuda (EL): kişi başına 10 satır (sol 5, sağ 5 parmak), satırda 3 boğumun yeri + kapanma açısı ve ekseni + açılma açısı, sonda serbest duruş.
    yu köşe özniteliği: [satır + 1, boğum 0..3]. Parmak değeri: -1 dümdüz, 0 modeldeki duruş, 1 sapı kavramış, 1.5 yumruk */
-const KISI = 16; export const EL = new THREE.DataTexture(new Float32Array(7 * 10 * KISI * 4), 7, 10 * KISI, THREE.RGBAFormat, THREE.FloatType); const elSira = {};
+const KISI = 21; export const EL = new THREE.DataTexture(new Float32Array(7 * 10 * KISI * 4), 7, 10 * KISI, THREE.RGBAFormat, THREE.FloatType); const elSira = {};
 /* parmakları kişinin gövdesine bağlar; dosya gelmezse el modeldeki duruşunda kalır */
 export async function elVeri(k, g) {
   try {

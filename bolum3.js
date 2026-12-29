@@ -25,7 +25,8 @@ export const GOREV = [null, ['Sisli Orman', 'Doğru yolu bul ve ormanı geç.'],
   /* 14. bölüm (bolum14.js) */ ['Kurt Kızağı', 'Boz Kurt\'u kızağa bağla, çığdan kaç.'], ['Tipi', 'Dal topla, ateşleri yak, donma.'], ['Buzlu Kayalık', 'Buz basamaklarından tepeye tırman.'], ['Çoban Kulübesi', 'Ananın izlerini izle.'],
   /* 15. bölüm (bolum15.js) */ ['İnce Buz', 'Beyaz buzdan yürü, koyu buzda durma.'], ['Buz Kütleleri', 'Buzdan buza zıpla, yavruyu kurtar.'], ['Sisteki Kadın', 'Karşıya yürü.'], ['Veda', 'Ateş yak, ananın izlerini izle.'],
   /* 16. bölüm (bolum16.js) */ ['Issız İstasyon', 'Köpeğin güvenini kazan.'], ['Çığ Yolu', 'Karabaş’ın burnuna güven.'], ['Ayaz Gecesi', 'Ateş yak, donma.'], ['Kaçan Tren', 'Kazana su doldur, makası çevir, trene yetiş.'], ['Vagonların Üstü', 'Çatılardan öne geç, tünelde eğil.'], ['Kilitli Kapı', 'Anahtarı Karabaş alacak.'], ['Uçurum', 'Makiniste ulaş, treni durdur.'],
-  /* 17. bölüm (bolum17.js, bolum17b.js) */ ['Batan Vagon', 'Vagon su alıyor, bir çıkış bul.'], ['Ağdaki Yavru', 'Karabaş’ı ara, dalıp ağlayan sesi bul.'], ['Batık Gemiler', 'Ana fokun sırtında batıkları geç.'], ['Köpekbalıkları', 'Foka tutun, saldırılardan kaç.'], ['Karabaş', 'Havlamaya doğru yüz.']];
+  /* 17. bölüm (bolum17.js, bolum17b.js) */ ['Batan Vagon', 'Vagon su alıyor, bir çıkış bul.'], ['Ağdaki Yavru', 'Karabaş’ı ara, dalıp ağlayan sesi bul.'], ['Batık Gemiler', 'Ana fokun sırtında batıkları geç.'], ['Köpekbalıkları', 'Foka tutun, saldırılardan kaç.'], ['Karabaş', 'Havlamaya doğru yüz.'],
+  /* 18. bölüm */ ['Az Kaldı', 'Tahtayı fenere doğru it.'], ['Fenerin Işığı', 'El fenerini yak, merdivenleri çık.'], ['Yıkılan Merdiven', 'Karabaş’ı izle.'], ['Sessiz Kürekler', 'Sessizce kürek çek.'], ['Dişli Kayalar', 'Kayalıkları geç.']];
 
 /* ---------- yol ağı: noktalar ve aralarındaki patikalar ---------- */
 export class Yollar {

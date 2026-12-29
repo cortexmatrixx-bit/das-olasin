@@ -4,6 +4,7 @@ const SOZ = 1; // teyzenin fırtınaya göre yüksekliği
 const TEYZE = 8; // ses/teyzeN.mp3 sayısı. teyzea-c ananın kendi bedduaları: daş, buz, kum
 const NAMES = ['yagmur', 'ruzgar', 'gok_crack_tail_a', 'gok_crack_tail_b', 'gok_deep_roll_a', 'gok_deep_roll_b', 'taslasma', 'taslasma_dongu', 'ates', 'kizak', ...['ot', 'tas', 'top', 'kar'].flatMap(k => [0, 1, 2, 3].map(i => 'adim_' + k + i)), 'kalp', 'dagilma', 'kalp_al', 'canavar_yer', 'canavar_cik', 'canavar_kukre', 'canavar_firlat', 'canavar_bos', ...[0, 1, 2, 3, 4].map(i => 'kaya' + i), ...[0, 1, 2, 3, 4, 5].map(i => 'vurus' + i), 'buz0', 'buz1', ...['ana1', 'ana2', 'ana3', 'dis1', 'dis2', 'dis3', 'dis4', 'dis5', 'w1', 'w2', 'w3', 'm1', 'm2', 'm3'].map(n => 'ac_' + n), ...Array.from({ length: TEYZE }, (_, i) => 'teyze' + i), 'teyzea', 'teyzeb', 'teyzec'], raw = {};
 /* konuşmalar ve türkü oyunun açılışını bekletmez, arkadan iner */
+export const SES18 = 'm1 m2 m3 m4 m5 p1 k1 k2 k3 k4 k5 k6 marti top islik cin yaril kurek bat'.split(' ').map(n => 'f18_' + n);
 const EK = [...['e1', 'e2', ...['w', 'm'].flatMap(k => [1, 2, 3, 4, 5].map(i => k + i)), 'y1', 'y2', 'y3', 'y4', 'y5', 'y6', 'y7'].map(n => 'b3_' + n), ...['yosun', 'su', 'geyik', 'yavru', 'gicirti', 'catla', 'kir', 'dal', 'agac', 'agacdus', 'nefes_al', 'nefes_ver', 'kukre', 'yarasa', 'baston', 'cakmak', 'canta', 'anahtar', 'citir', 'makara', 'can'].map(n => 'o_' + n), ...[0, 1, 2, 3].map(i => 'adim_tah' + i), 'kus0', 'kus1', 'kus_ucus', 'kapi_cal', 'kapi_ac', 'sofra', ...['kus_m', 'kus_w', 'ad1', 'm1', 'w1', 'ad2', 'm2', 'w2', 'ad3', 'ad4', 'ad5'].map(n => 'ev_' + n), 'hik1', 'hik2', 'ana2', 'hik3', 'ana3', 'evlat3w', 'evlat3m', 'hik4', 'ana4', 'evlat4w', 'evlat4m', 'hik5', 'ana5', 'evlat5w', 'evlat5m', 'ana9', 'turku'];
 export async function ekler() { for (const n of EK) if (!raw[n]) try { const r = await fetch(`ses/${n}.mp3`); if (r.ok) { raw[n] = await r.arrayBuffer(); if (ac) await coz(n) } } catch { } }
 const coz = async n => { if (raw[n] && !buf[n]) { const d = raw[n]; raw[n] = true; try { buf[n] = await ac.decodeAudioData(d) } catch { } } };
@@ -37,7 +38,7 @@ export function yurek(g, lp, pan) { if (ac && buf.kalp) yurekKur(ac, buf.kalp, m
 /* ananın konuşması: söz yolundan çalar, alt yazı bu saate bakar. bas: kaydın neresinden başlayacağı */
 let an = null;
 export function anlat(n, bas = 0) { anlatKes(.05); if (!ac || !buf[n] || bas >= buf[n].duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf[n]; G.gain.value = KONUS; s.connect(G).connect(sozY); s.start(0, bas); an = { s, G, ad: n, t0: ac.currentTime - bas }; kis(.5); s.onended = () => { if (!an || an.s === s) kis(1) }; return true }
-/* konuşma sürerken müzik, su ve rüzgâr geri çekilir */ function kis(k) { kisK = k; mzY && mzY.gain.setTargetAtTime(k < 1 ? .45 : 1, ac.currentTime, k < 1 ? .12 : .7); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(vol * k * sohK, ac.currentTime, k < 1 ? .12 : .5) } let kisK = 1, mzY = null; /* müzik kendi yolundan geçer: söz sürerken öteki seslerden de çok kısılır */ const mzYol = () => { if (!mzY) { mzY = ac.createGain(); mzY.gain.value = kisK < 1 ? .45 : 1; mzY.connect(master) } return mzY };
+/* konuşma sürerken müzik, su ve rüzgâr geri çekilir */ function kis(k) { kisK = k; if (fenerSus) return; mzY && mzY.gain.setTargetAtTime(k < 1 ? .45 : 1, ac.currentTime, k < 1 ? .12 : .7); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(vol * k * sohK, ac.currentTime, k < 1 ? .12 : .5) } let kisK = 1, mzY = null; /* müzik kendi yolundan geçer: söz sürerken öteki seslerden de çok kısılır */ const mzYol = () => { if (!mzY) { mzY = ac.createGain(); mzY.gain.value = kisK < 1 ? .45 : 1; mzY.connect(master) } return mzY };
 /* finalin türküsü */
 let tu = null; export function turku(bas = 0) { turkuKes(.05); if (!ac || !buf.turku || bas >= buf.turku.duration) return false; const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf.turku; G.gain.value = 1.1; s.connect(G).connect(sozY); s.start(0, bas); tu = { s, G, t0: ac.currentTime - bas }; return true }
 export const turkuAn = () => tu && ac.state === 'running' ? ac.currentTime - tu.t0 : -1;
@@ -108,3 +109,13 @@ export const sure = n => buf[n]?.duration || 0, hazir = () => bekle;
 
 /* duraklatınca bütün sesler olduğu yerde bekler */
 export function dondur(v) { if (!ac) return; try { if (v) { if (ac.state === 'running') ac.suspend() } else if (ac.state !== 'running' && ac.state !== 'closed') ac.resume() } catch { } }
+
+// Kaptanın iki emri arasındaki sessizlik. Sözlerin ayrı kanalı açık kalır.
+let fenerSus = false;
+export function fenerSes(k) {
+  fenerSus = k === 0;
+  if (!master) return;
+  const t = ac.currentTime;
+  master.gain.cancelScheduledValues(t);
+  master.gain.setValueAtTime(vol * sohK * k, t)
+}
