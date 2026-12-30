@@ -5,7 +5,7 @@
  url(zirve.jpeg) left center / min(100vw,177.78vh) auto no-repeat,#0c1c2b}
 body:has(#menu:not([hidden])) #kapak{display:block}
 body:has(#menu:not([hidden])) #c{mask-image:radial-gradient(ellipse 18% 65% at 57.8% 48%,black 50%,#000a 70%,transparent 100%)}
-body:has(#menu.duzenle:not([hidden])) #c{mask-image:radial-gradient(ellipse 25% 72% at 52.5% 45%,black 54%,transparent)}
+body:has(#menu.duzenle:not([hidden])) #c{mask-image:radial-gradient(ellipse 32% 76% at 46% 45%,black 70%,transparent)}
 #menu{position:fixed;inset:0;padding:0;display:block;background:linear-gradient(0deg,#06111f85,transparent 17%);color:#f4f5f2;--oro:#f3c27c;--borde:#d2e2ef38;--alto:clamp(44px,7.65vh,80px)}
 #menu button,#ayar button,#oda button{transition:background-color .15s,color .15s,transform .15s,border-color .15s}
 #menu button:active,#ayar button:active,#oda button:active{transform:scale(.975)}

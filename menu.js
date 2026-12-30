@@ -33,10 +33,11 @@ function vitrin(oyuncu, atki) {
   }
   return (ren,me,aci,giy) => {
     const w=innerWidth,h=innerHeight, a=me.yaw+aci;
-    const t=Math.min(1, w/h/1.46), d=(giy?2.75:3.77)/t;
-    if(kamera.aspect!==w/h || kamera.zoomMenu!==giy){
-      kamera.zoomMenu=giy;
-      kamera.setViewOffset(w,h,-w*(giy ? .001 : .078),0,w,h);
+    const t=Math.min(1, w/h/1.46), d=(giy?3.18:3.77)/t;
+    const kay=giy ? -.068-.079*Math.sin(aci) : .078;
+    if(kamera.en!==w || kamera.boy!==h || kamera.kay!==kay){
+      kamera.en=w;kamera.boy=h;kamera.kay=kay;
+      kamera.setViewOffset(w,h,-w*kay,0,w,h);
     }
     kamera.position.set(me.x+d*Math.sin(a),me.y+1.37,me.z+d*Math.cos(a));
     kamera.lookAt(me.x,me.y+(giy?1.21:.95),me.z);
