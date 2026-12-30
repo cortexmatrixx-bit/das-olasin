@@ -40,6 +40,7 @@ const sozler = {
 const {sin,cos,hypot} = Math;
 class Fener extends Deniz {
   kur() {
+    snd.fenerCikis(true);
     const zemin=(x,z)=>{
       const r=hypot((x-X)*1.16,z-Z);
       return mix(-9, Y-1.4*us(6,12,r),us(16,11.8,r)) + us(4,8,Math.abs(x-X))*us(14,8,r)*(1.6+sin(x)*cos(z));
@@ -73,7 +74,7 @@ class Fener extends Deniz {
     // gövdede kalır, sahnedeki eşleri grup saklanınca yalnızca söner.
     this.isikCiftleri=[];
     this.isaret18=document.createElement('span');
-    this.isaret18.style.cssText='position:fixed;z-index:2;pointer-events:none;transform:translate(-50%,-100%);border-radius:9px;padding:5px 9px;background:#16140ee8;border:1px solid #edc674;color:#fff6dc;font:bold clamp(12px,1.32vw,19px) sans-serif;white-space:nowrap';
+    this.isaret18.style.cssText='position:fixed;z-index:2;pointer-events:none;transform:translate(-50%,-100%);border-radius:9px;padding:5px 9px;background:#16140ee8;border:1px solid #edc674;color:#fff6dc;font:bold clamp(12px,1.32vw,19px) sans-serif;max-width:40vw;text-align:center;line-height:1.2';
     this.isaret18.hidden=true;document.querySelector('#hud').append(this.isaret18);
     this.nokta18=V();
     this.dil18=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),M(0xe88083,{roughness:.36}));
@@ -232,7 +233,11 @@ class Fener extends Deniz {
       else{m.x=X+dx*11.8/d;m.z=Z+dz*11.8/d}
     }
   }
-  el(metin){return (this.o.touch?'El':'E')+' · '+metin}
+  el(metin,tut=false){
+    const tus=this.o.touch?'El düğmesine':"E’ye";
+    const basili=this.o.touch?'El düğmesini':"E’yi";
+    return (tut?basili+' basılı tut, ':tus+' bas, ')+metin[0].toLocaleLowerCase('tr-TR')+metin.slice(1)
+  }
   tutAdim(dt,ix,iy,zip,E){
     const bas=E&&!this.eE;this.eE=E;
     this.o.env.adim(dt);
@@ -268,7 +273,7 @@ class Fener extends Deniz {
       }else if(!this.sessiz){
         if(this.ic&&this.kapida()&&this.islem!=='fener')yazi=this.el('Dışarı çık')
         else if(!this.ic&&this.konu==='sal')yazi=this.el('Suya in')
-        else if(!this.ic&&this.konu==='it')yazi=this.el('Bırak')
+        else if(!this.ic&&this.konu==='it')yazi=this.el(this.kalan<1.5?'Kayaya çık':'Bırak')
         else if(!this.ic||this.islem!=='al'||this.tur>68){
           const h=this.isYeri()?.[0]
           if(this.ic&&this.tur===144){
@@ -381,7 +386,7 @@ class Fener extends Deniz {
     const an=this.iki||this.ilk,y=this.t-(an||-10);
     const l=this.yala=an&&an===this.birakYala?Math.max(0,this.yala-3*dt):us(0,.75,y)*us(this.iki?4:3,2.3,y);
     const j=this.atla?this.t-this.atla:0,h=us(0,4,j),b=us(3.4,4.4,j);
-    const q=this.sp(.32*(1-l),.06,.30-1.59*l);
+    const q=this.sp(.32*(1-l),.06,.30-1.65*l);
     const giris=us(5,7.25,this.yol);
     q.x=mix(q.x,X-.95+1.57*giris,h);q.z=mix(q.z,KIYI+1.35,h)+this.yol*.9+.49*giris;
     this.kY=mix(q.y,dalga(q.x,q.z)-.64,us(.5,1,j))+.6*sin(PI*clamp(j));
@@ -392,7 +397,7 @@ class Fener extends Deniz {
     K.koy(q.x,q.z,a+l*PI+us(3.8,4.5,j)*us(7,6,j)*PI+.23*sin(j*27)*us(4,4.4,j)*us(5.8,5,j));
     K.otur(j>0&&j<4||this.yol&&this.hareket?'kos':l>.1?'dur':'otur',.26);
     K.poz9=l>.01;
-    if(K.poz9){K.h.u.uBo.value.set((.29+.11*sin(y*9))*l,.1*sin(y*4),0,1);K.h.u.uBa.value.set(.18*l,0,.2*sin(y*4),.09*l*(1+sin(y*9)))}
+    if(K.poz9){K.h.u.uBo.value.set((.41+.08*sin(y*9))*l,.1*sin(y*4),0,1);K.h.u.uBa.value.set(.18*l,0,.2*sin(y*4),.09*l*(1+sin(y*9)))}
     if(j>1&&j<4&&Math.random()<dt*5)this.suSic(q.x,q.z,.4);
     if(j>4.2&&j<5.7){
       this.o.puff(q.clone().setY(this.kY+.75),3,3,0xd5efff,6,.8);
@@ -467,6 +472,8 @@ class Fener extends Deniz {
       b.copy(this.kamMerkez);a.set(b.x-l*cos(e)*sin(y),b.y+l*sin(e),b.z-l*cos(e)*cos(y))
       if(this.c70?.in)a.y=Math.max(a.y,this.kumY(a.x,a.z)+.6,1.45)
       if(this.ic&&!this.disT&&this.tur>140)a.y=Math.max(a.y,m.y+1.65)
+      // Alttan bakarken sahanlık zincirdeki gövdeyi örtmesin. Yatay bakış serbest.
+      if(this.zAdim)a.y=Math.max(a.y,m.y+1.65)
       return [68,15]
     }
     const lens=this.hazirKam(a,b,dik),m=this.o.me,c=this.c70;
@@ -552,16 +559,16 @@ class Fener extends Deniz {
     if(l>.35&&J&&root){
       const agiz=this.K.agiz(),yanak=J.P[5].clone().applyMatrix4(root);
       const boy=agiz.distanceTo(yanak);
-      if(boy>.02&&boy<.56){
-        const dil=this.dil18,uzun=Math.min(.21,Math.max(.025,boy-.073))*l*(.72+.28*sin(this.t*14));
+      if(boy>.105&&boy<.295&&l>.78){
+        const dil=this.dil18,uzun=Math.min(.068,boy-.095)*us(.78,.96,l)*(.7+.3*sin(this.t*14));
         dil.visible=true;dil.position.copy(agiz).lerp(yanak,uzun*.5/boy);
-        dil.lookAt(yanak);dil.scale.set(.041,.016,.5*uzun)
+        dil.lookAt(yanak);dil.scale.set(.022,.009,.5*uzun)
       }
     }
     if(this.gozKapak)this.gozKapak.hidden=mode!=='oyun';
     this.eld.visible=!!J&&this.konu==='sal';
     this.detay.visible=this.p>.315; this.kule.visible=!this.detay.visible;
-    this.kapi.rotation.y=.37+1.04*us(.95,1,this.p)+.05*sin(this.t);
+    this.kapi.rotation.y=this.kacis?PI/2:.37+1.04*us(.95,1,this.p)+.05*sin(this.t);
     this.mG=this.yanma ? .45 : this.ic ? .22 : .16;
     if(this.c70){
       const c=this.c70;
@@ -608,7 +615,7 @@ class Fener extends Deniz {
     }
     super.isikGuncel(dt)
   }
-  hud(){return this.c70?this.disliHud():this.sessiz?this.sessizHud():this.kacis?this.kacHud():this.ic?this.kuleHud():{a:this.B.k===67?'Fenerin Işığı':'Az Kaldı',b:({sal:(this.o.touch?'El':'E')+' · Suya in',in:'Tahtaya tutun',it:this.kalan<1.5?this.el('Kayaya çık'):this.el('Bırak')+' · İleri/geri, sağ/sol dön',yuz:this.el('Tahtaya tutun'),cik:'Kayaya tutun',kapi:this.el('Aralık kapıdan gir')})[this.konu],c:this.konu==='it'?Math.ceil(this.kalan??73)+' m':''}}
+  hud(){return this.c70?this.disliHud():this.sessiz?this.sessizHud():this.kacis?this.kacHud():this.ic?this.kuleHud():{a:this.B.k===67?'Fenerin Işığı':'Az Kaldı',b:({sal:this.el('Suya in'),in:'Tahtaya tutun',it:this.kalan<1.5?this.el('Kayaya çık'):this.el('Bırak')+' · İleri/geri, sağ/sol dön',yuz:this.el('Tahtaya tutun'),cik:'Kayaya tutun',kapi:this.el('Aralık kapıdan gir')})[this.konu],c:this.konu==='it'?Math.ceil(this.kalan??73)+' m':''}}
   isYeri(){
     if(this.c70)return this.hedef70();
     if(this.sessiz){
@@ -622,7 +629,7 @@ class Fener extends Deniz {
   }
   kapat(){
     if(this.eskiKar70!==undefined)this.B.UO.uKy.value=this.eskiKar70;
-    this.isaret18?.remove();this.o.env.kilit=0;this.gozKapak?.remove();this.o.konus(null);snd.anlatKes();snd.fenerSes(1);super.kapat()}
+    this.isaret18?.remove();this.o.env.kilit=0;this.gozKapak?.remove();this.o.konus(null);snd.anlatKes();snd.fenerSes(1);snd.fenerCikis(false);super.kapat()}
   // 36 sökülebilir basamak / tur. Açılar ve yükseklikler inişte de aynı.
   // Son yarım turda basamaklar sıklaşır. Sahanlığın altından baş mesafesiyle çıkarız.
   sira(i){return i+Math.max(0,Math.min(i-108,144-i))*.5}
@@ -739,14 +746,23 @@ class Fener extends Deniz {
     for(const bolge of sabit.values())birlestir(bolge);
     this.kiris=kutu(2.83,.24,.3,tahta,3.46,17.31,0);
     this.kiris.visible=false;
-    this.zincir=grup(-1.85,16.65,.85);
-    this.aski=grup(-1.85,16.77,0);
-    kutu(.17,.19,3.76,demir,0,0,2.62,this.aski);
-    kutu(.54,.78,.13,demir,0,.22,4.41,this.aski);
-    kutu(.13,.14,3.53,demir,0,.49,2.78,this.aski).rotation.x=-.28;
-    for(const z of [.86,4.2])kutu(.23,.24,.14,pirinc,0,0,z,this.aski);
+    // Merdiven boyunca uzanan demir yok. Üst halkalar sahanlığın
+    // altından iner, alttakiler tutuş noktasıyla birlikte sallanır.
+    this.aski=grup(-1.61,16.65,.77);
+    this.zincir=grup(-1.61,16.65,.77);
+    const halkaGeo=new THREE.TorusGeometry(.09,.022,5,9);
+    const halkalar=(ebeveyn,n,yon)=>{
+      const dizi=new THREE.InstancedMesh(halkaGeo,pirinc,n);
+      const mat=new THREE.Matrix4();
+      for(let i=0;i<n;i++){
+        const j=yon>0?i+1:i;
+        mat.makeRotationY(j%2?PI/2:0).scale(V(1,1.6,1)).setPosition(0,yon*j*.22,0);
+        dizi.setMatrixAt(i,mat)
+      }
+      dizi.castShadow=dizi.receiveShadow=true;ebeveyn.add(dizi)
+    };
+    halkalar(this.aski,32,1);halkalar(this.zincir,27,-1);
     this.aski.visible=this.zincir.visible=false;
-    for(let i=0;i<27;i++){const e=ek(new THREE.TorusGeometry(.09,.022,5,9),pirinc,0,-i*.22,0,this.zincir);e.scale.y=1.6;e.rotation.y=i%2*1.57}
     // Fenercinin köşesi ve defteri.
     kutu(.92,.5,.59,tahta,.86,6.39,-4.19);
     kutu(.66,.45,.5,tahta,-.18,6.2,-3.96);
@@ -1161,6 +1177,12 @@ class Fener extends Deniz {
     const r=hypot(x-X,z-Z),h=y-Y;
     if(h<0||r>5.3)return false;
     if(this.kacis){
+      if(this.zincir.visible&&h>this.zincir.position.y-5.95&&h<this.zincir.position.y+7.15){
+        const q=this.zincir.position,el=this.elZincir;
+        const d=el?clamp((q.y-h)/Math.max(.1,Y+q.y-el.y)):0;
+        const a=X+q.x,b=Z+q.z;
+        if(hypot(x-(el?mix(a,el.x,d):a),z-(el?mix(b,el.z,d):b))<.2)return true
+      }
       if(r>4.68)return !(h<2.86&&z<Z&&Math.abs(x-X)<1.1);
       if(h>23.72&&h<24.17)return !(r>2.12&&x<X-.24&&z<Z+.32);
       if(h>=24.17)return r<.99||h>27.67;
@@ -1195,9 +1217,9 @@ class Fener extends Deniz {
     return this.odaHedef()
   }
   kuleHud(){
-    const e=this.o.touch?'El':'E',i=this.tur
+    const i=this.tur
     const b=({fener:this.el('El fenerini yak'),kalp:this.el('Fenercinin kalbine dokun'),defter:this.el('Defteri oku'),al:this.el('Yağı al')})[this.islem]||
-      (i<144?'Lamba odasına çık':this.odaYazi(e))
+      (i<144?'Lamba odasına çık':this.odaYazi())
     return {a:'Fenerin Işığı',b,c:this.kapida()&&this.islem!=='fener'?this.el('Dışarı çık'):i<144?Math.floor(i)+' / 144':''}
   }
   kulePoz(J){
@@ -1226,10 +1248,10 @@ class Fener extends Deniz {
     if(this.uyku)return null;
     return this.islem==='yat'?[[X-1.52,Z+.45,Y+24.06,.53]]:[[X+.12,Z-1.48,Y+24.06,.52]]
   }
-  odaYazi(e){
-    return ({yag:this.yakin?e+' basılı · Yağı doldur %'+Math.round(100*(this.dol||0)):'Merceğin yanına git',
-      fitil:e+' · Fenerinle fitili yak',kol:e+' · Kolu çevir',bak:'Sağ ve sol · Işığı çevir',
-      yat:this.yatYer?e+' · Uyu':'Yatağa git',uyku:this.bekleMetin?e+' · '+this.bekleMetin:'',kalk:'Karabaş’la kaç!'})[this.islem]
+  odaYazi(){
+    return ({yag:this.yakin?this.el('Yağı doldur',true)+' %'+Math.round(100*(this.dol||0)):'Merceğin yanına git',
+      fitil:this.el('Fenerinle fitili yak'),kol:this.el('Kolu çevir'),bak:'Sağ ve sol · Işığı çevir',
+      yat:this.yatYer?this.el('Uyu'):'Yatağa git',uyku:this.bekleMetin?this.el(this.bekleMetin):'',kalk:'Karabaş’la kaç!'})[this.islem]
   }
   odaAdim(dt,ix,iy,bas,E){
     const {me,env}=this.o,h=Y+24,K=this.K;
@@ -1481,8 +1503,10 @@ class Fener extends Deniz {
       })
     }
     if(i<71&&!this.dusen.has(65)){
-      snd.play('o_catla',.89);this.o.puff(this.basamak(63),33,3,0xe6cead,3,1);
-      this.catAn??=this.t;
+      if(this.catAn==null){
+        this.catAn=this.t;snd.play('o_catla',.89);
+        this.o.puff(this.basamak(63),33,3,0xe6cead,3,1)
+      }
       if(this.t-this.catAn>.55){
         for(let j=65;j>55;j--)this.kopar(j);
         this.gurle(this.basamak(61));snd.play('kp_hav1',.66)
@@ -1503,7 +1527,7 @@ class Fener extends Deniz {
     }
     this.o.ipucu18(null);this.yuk=0;this.dus={t:this.t,i:this.tur,yer};this.hata++;this.uc=null;
     this.o.hint(metin,2.2);snd.play('o_nefes_al',.7);this.o.sars(.09);
-    if(this.av)this.av.i=yer+6
+    if(this.av)this.av.i=yer+8
   }
   // Zincirin son halkası küresel bir yay çizer. İkinci basış bırakır.
   halka(u){
@@ -1617,19 +1641,28 @@ class Fener extends Deniz {
       }
       for(const [a,b] of this.bosluk)if(!this.uc&&this.tur<a+.4&&this.tur>b-.5)
         this.yanil(a+3.4,'Boşluğun kenarında zıpla');
-      if(!this.tur&&!this.dus){this.disT=.001;this.yol=Z-m.z;this.esikX=m.x}
+      // Kapı açıklığının içinde son yarım adımı da kabul et.
+      if(!this.dus&&(!this.tur||i<1.4&&Math.abs(m.x-X)<.78&&m.z<Z-3.4)){
+        this.disT=.001;this.yol=Z-m.z;this.esikX=m.x
+      }
     }
     if(this.av&&!this.dus)this.kovala(dt);
     const once=this.tutar
     this.tutar=!!(this.dus||this.uc||this.zAdim||this.disT)
     if(this.tutar)this.o.yurudu(dt,0)
-    this.kacYer(dt,once||this.tutar)
+    if(!this.disT)this.kacYer(dt,once||this.tutar)
     if(once&&!this.tutar)this.kos68(this.bakis18?.yon??this.o.bakis())
   }
   kacYer(dt,tasi=true){
     const i=this.tur,m=this.o.me,u=us(144,140,i);
     if(!this.zAdim)this.zAc=-.225*us(74,66,i)*us(54,63,i)+.027*sin(this.t*3);
-    const el=this.halka(this.zAc);
+    // Mercek sahanlıktan kopunca zincir de kuyuya düşer.
+    if(this.av&&this.aski.visible){
+      const t=this.t-this.av.t;
+      this.aski.position.y=this.zincir.position.y=16.65-4.9*t*t;
+      if(t>2.21)this.aski.visible=this.zincir.visible=false
+    }
+    const el=this.elZincir=this.halka(this.zAc);
     this.zincir.quaternion.setFromUnitVectors(V(0,-1,0),el.clone().sub(this.detay.position).sub(this.zincir.position).normalize());
     const p=this.asili||this.basamak(i,3.48+this.yan);
     if(!this.asili){
@@ -2176,10 +2209,10 @@ class Fener extends Deniz {
     return [[BX+(h?h.x:this.yarikX(d)),BZ-d,.36,h?1.65:1.1]]
   }
   disliHud(){
-    const c=this.c70,e=this.o.touch?'El':'E',z=this.o.touch?'Zıpla':'Boşluk';
-    const b=c.son?'':c.in?(c.in<2?'Kuma in':e+' basılı · Kayığı kıyıya çek'):
+    const c=this.c70,z=this.o.touch?'Zıpla':'Boşluk';
+    const b=c.son?'':c.in?(c.in<2?'Kuma in':this.el('Kayığı kıyıya çek',true)):
       c.oh?(c.oh<4?'Karabaş…':c.d>709?this.el('Kuma in'):'Kumsala kürek çek'):
-      c.bat?'Gemi kayalara çarpıyor':c.d>566?(c.kilit?'İleri · Yarıktan sıyrıl':e+' · Kürekleri içeri al'):
+      c.bat?'Gemi kayalara çarpıyor':c.d>566?(c.kilit?'İleri · Yarıktan sıyrıl':this.el('Kürekleri içeri al')):
       c.mermi?.u<1.1?'Gülle! Halkadan uzaklaş':c.hasar?'Su alıyoruz! Kayalardan uzak dur':
       'İleri · Kürek çek   Sağ / Sol · Yön ver   '+z+' · Güçlü çek';
     return {a:'Dişli Kayalar',b,c:c.son?'':c.in?Math.floor(100*c.cek)+'%':c.bat&&!c.oh?'':Math.ceil((c.oh?710:610)-c.d)+' m'}
@@ -2508,14 +2541,14 @@ class Fener extends Deniz {
     }
   }
   kacHud(){
-    const i=this.tur,e=this.o.touch?'El':'E',z=this.o.touch?'Zıpla':'Boşluk';
+    const i=this.tur;
     let b='Karabaş’ı izle',c='';
-    if(this.disT)b=this.binis?'Kayığa bin':this.binYer?e+' · Kayığa bin':'Toz dağılmadan kayığa koş!';
-    else if(this.zAdim)b=this.zAdim.birak!=null?'Sahanlığa in':this.zAc>.114?e+' · Şimdi bırak!':'Karşıya sallan';
-    else if(i<=70&&!this.av)b=z+' · Zincire atla';
-    else if(i<86&&this.kaldir<1){b=e+' basılı tut · Kirişi ellerinle it';c='%'+Math.round(100*this.kaldir)}
-    else if(this.bosluk.some(([a])=>i>=a+.39&&i<a+5))b=z+' · '+(this.bosluk.some(([a])=>i>=a+.39&&i<a+3.5)?'Şimdi zıpla!':'Boşluğa yaklaş');
-    else if(this.av){b='İleri · Mercekten kaç!';c=Math.max(0,(this.av.i-i)*.61-1).toFixed(1)+' m'}
+    if(this.disT)b=this.binis?'Kayığa bin':this.binYer?this.el('Kayığa bin'):'Toz dağılmadan kayığa koş!';
+    else if(this.zAdim)b=this.zAdim.birak!=null?'Sahanlığa in':this.zAc>.114?this.el('Şimdi bırak!'):'Karşıya sallan';
+    else if(i<=70&&!this.av)b=this.o.touch?'Zıpla düğmesine dokun, zinciri yakala':'Boşluk tuşuna bas, zincire atla';
+    else if(i<86&&this.kaldir<1){b=this.el('Kirişi it',true);c='%'+Math.round(100*this.kaldir)}
+    else if(this.bosluk.some(([a])=>i>=a+.39&&i<a+5))b=this.atlamaYeri()?(this.o.touch?'Şimdi Zıpla düğmesine dokun!':'Şimdi Boşluk tuşuna bas!'):'Boşluğa yaklaş';
+    else if(this.av){b=i<6?'Açık kapıdan dışarı koş!':'Mercekten kaç!';c=Math.max(0,(this.av.i-i)*.61-1).toFixed(1)+' m'}
     else if(this.gedik.some(g=>g.an&&!g.bitti))b='Çatlağın önünden çekil!';
     return {a:'Yıkılan Merdiven',b,c}
   }
@@ -2542,6 +2575,10 @@ class Fener extends Deniz {
     }
     if(this.yakinKamera){
       this.kisalt(p,this.kamMerkez.y-this.o.me.y);
+      if(this.ic&&!this.disT&&this.tur<6&&p.distanceToSquared(this.kamMerkez)<1.42){
+        // Duvar kamerayı çantaya doğru ittiğinde açık taraftan bak.
+        this.acikAci18(p)
+      }
       if(this.c70?.in){
         // Kıyı eğimi ve teknenin bordası kamerayı kumun altına çekmesin.
         p.y=Math.max(p.y,this.kumY(p.x,p.z)+.6,1.45)

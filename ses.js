@@ -15,6 +15,8 @@ let bekle = null; export function start() { return bekle ??= ac ? Promise.resolv
 async function ac0() {
   if (ac) { ac.resume?.(); return } try { ac = new (window.AudioContext || window.webkitAudioContext)() } catch { return }
   master = ac.createGain(); master.gain.value = vol; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; master.connect(cp).connect(ac.destination); sozY = ac.createGain(); sozY.gain.value = vol * SOZ; const sl = ac.createDynamicsCompressor(); sl.threshold.value = -6; sl.ratio.value = 12; sozY.connect(sl).connect(ac.destination); /* söz ayrı yoldan gider, fırtınayla birlikte ezilmez */
+  cikislar = [cp, sl];
+  if (fenerde) fenerCikis(true);
   yanki(ac); GUR ??= gurultu(ac); await Promise.all(Object.keys(raw).map(coz));
   for (const [n, g] of [['yagmur', .5], ['ruzgar', .35], ['taslasma_dongu', 0], ['ates', 0], ['kizak', 0], ['canavar_yer', 0]]) if (buf[n]) { const s = ac.createBufferSource(), G = ac.createGain(), F = ac.createBiquadFilter(); s.buffer = loopable(buf[n]); s.loop = true; F.type = 'lowpass'; F.frequency.value = 9000; G.gain.value = g; s.connect(F).connect(G).connect(master); s.start(); loops[n] = { G, F, s } }
 }
@@ -118,4 +120,27 @@ export function fenerSes(k) {
   const t = ac.currentTime;
   master.gain.cancelScheduledValues(t);
   master.gain.setValueAtTime(vol * sohK * k, t)
+}
+
+// Yalnız Fener'de iki kanalın toplamını sınırla. Normal düzeydeki sözü değiştirme.
+let cikislar, sinir, fenerde = false;
+export function fenerCikis(acik) {
+  fenerde = acik;
+  if (!cikislar || !!sinir === acik) return;
+  for (const k of cikislar) k.disconnect();
+  if (acik) {
+    const giris = ac.createGain(), egri = ac.createWaveShaper();
+    giris.gain.value = .25;
+    egri.curve = Float32Array.from({length:4097}, (_, j) => {
+      const x = (j - 2048) / 512, a = Math.abs(x);
+      return a <= .8 ? x : Math.sign(x) * (.8 + .18 * Math.tanh((a - .8) / .18));
+    });
+    giris.connect(egri).connect(ac.destination);
+    sinir = {giris, egri};
+  } else {
+    sinir.giris.disconnect();
+    sinir.egri.disconnect();
+    sinir = null;
+  }
+  for (const k of cikislar) k.connect(sinir?.giris || ac.destination);
 }
