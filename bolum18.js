@@ -73,10 +73,8 @@ class Fener extends Deniz {
     // Perde arkasında derlenen ışık sayısını koru. Kaynaklar hareketli
     // gövdede kalır, sahnedeki eşleri grup saklanınca yalnızca söner.
     this.isikCiftleri=[];
-    this.isaret18=document.createElement('span');
-    this.isaret18.style.cssText='position:fixed;z-index:2;pointer-events:none;transform:translate(-50%,-100%);border-radius:9px;padding:5px 9px;background:#16140ee8;border:1px solid #edc674;color:#fff6dc;font:bold clamp(12px,1.32vw,19px) sans-serif;max-width:40vw;text-align:center;line-height:1.2';
-    this.isaret18.hidden=true;document.querySelector('#hud').append(this.isaret18);
-    this.nokta18=V();
+    document.getElementById('hud').classList.add('fenerHud');
+
     this.dil18=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),M(0xe88083,{roughness:.36}));
     this.dil18.visible=false;this.g.add(this.dil18);
     this.detay.traverse(k=>{
@@ -255,7 +253,6 @@ class Fener extends Deniz {
       const c=this.c70;
       if(!c||!c.in&&!(c.d>566&&!c.kilit||c.oh&&c.d>709))env.vur()
     }
-    this.etiket18=null;
     if(this.c70)this.disliAdim(dt,ix,iy,zip,E);
     else if(this.sessiz)this.kurekAdim(dt,ix,iy);
     else if(this.kacis)this.kacAdim(dt,ix,iy,zip,E,bas);
@@ -283,7 +280,6 @@ class Fener extends Deniz {
       }
       const baslik=yazi?.includes('%')?null:yazi
       if(baslik&&baslik!==this.ipucu18&&this.t>=(this.yaziSon||0)&&!yazi.includes('%'))this.o.ipucu18(yazi,2.6)
-      if(yazi&&this.t>=(this.yaziSon||0))this.etiket18=yazi
       this.ipucu18=baslik
     }
     if(!this.hareket && !this.sus && this.o.stone()>.55 && this.t>(this.fisil||0)){
@@ -292,20 +288,6 @@ class Fener extends Deniz {
   }
   haber18(yazi,sure=2.4){
     this.yaziSon=this.t+sure;this.o.ipucu18(yazi,sure)
-  }
-  isaretCiz18(mode){
-    const e=this.isaret18,y=this.etiket18;
-    e.hidden=mode!=='oyun'||!y;
-    if(e.hidden)return;
-    const h=this.isYeri()?.[0],m=this.o.me,p=this.nokta18;
-    if(h&&hypot(m.x-h[0],m.z-h[1])<2.5)p.set(h[0],h[2]+.38,h[1]);
-    else p.set(m.x,m.y+1.15,m.z);
-    this.o.yansit18(p);
-    if(!Number.isFinite(p.x+p.y)||Math.abs(p.z)>1){e.hidden=true;return}
-    if(e.textContent!==y)e.textContent=y;
-    const x=50+50*p.x;
-    e.style.left=clamp(Math.abs(x-50)<15?(x<50?31:69):x,22,78)+'vw';
-    e.style.top=clamp(50-50*p.y,28,71)+'vh'
   }
   hiz(){return super.hiz(0)}
   denizAdim(dt,ix,iy,bas,zip){
@@ -559,7 +541,6 @@ class Fener extends Deniz {
         e.scale.setScalar(.24+a*.88);e.material.uniforms.k.value=.27*sin(a*PI)
       });
     }
-    this.isaretCiz18(mode);
     this.dil18.visible=false;
     const l=this.c70?this.sevinc18:this.konu==='it'?this.yala:0;
     if(l>.35&&J&&root){
@@ -635,7 +616,7 @@ class Fener extends Deniz {
   }
   kapat(){
     if(this.eskiKar70!==undefined)this.B.UO.uKy.value=this.eskiKar70;
-    this.isaret18?.remove();this.o.env.kilit=0;this.gozKapak?.remove();this.o.konus(null);snd.anlatKes();snd.fenerSes(1);snd.fenerCikis(false);super.kapat()}
+    document.getElementById('hud').classList.remove('fenerHud');this.o.env.kilit=0;this.gozKapak?.remove();this.o.konus(null);snd.anlatKes();snd.fenerSes(1);snd.fenerCikis(false);super.kapat()}
   // 36 sökülebilir basamak / tur. Açılar ve yükseklikler inişte de aynı.
   // Son yarım turda basamaklar sıklaşır. Sahanlığın altından baş mesafesiyle çıkarız.
   sira(i){return i+Math.max(0,Math.min(i-108,144-i))*.5}

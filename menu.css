@@ -1,0 +1,153 @@
+/* Kapak ve gerçek zamanlı karakter aynı ekranı paylaşır. */
+#kapak{display:none;position:fixed;inset:0;background:
+ linear-gradient(0deg,#04101ff5,transparent 15%,transparent 94%,#07142740),
+ linear-gradient(90deg,transparent 36%,#0c1c2b40 48%,#0c1c2bde 64%,#07111ff5 83%,#040d18 100%),
+ url(zirve.jpeg) left center / min(100vw,177.78vh) auto no-repeat,#0c1c2b}
+body:has(#menu:not([hidden])) #kapak{display:block}
+body:has(#menu:not([hidden])) #c{mask-image:radial-gradient(ellipse 18% 65% at 57.8% 48%,black 50%,#000a 70%,transparent 100%)}
+body:has(#menu.duzenle:not([hidden])) #c{mask-image:radial-gradient(ellipse 25% 72% at 52.5% 45%,black 54%,transparent)}
+#menu{position:fixed;inset:0;padding:0;display:block;background:linear-gradient(0deg,#06111f85,transparent 17%);color:#f4f5f2;--oro:#f3c27c;--borde:#d2e2ef38;--alto:clamp(44px,7.65vh,80px)}
+#menu button,#ayar button,#oda button{transition:background-color .15s,color .15s,transform .15s,border-color .15s}
+#menu button:active,#ayar button:active,#oda button:active{transform:scale(.975)}
+#zirveMenu{position:absolute;right:max(4.6vw,env(safe-area-inset-right));top:0;height:100%;width:min(25vw,420px);padding:3vh 5px;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(12px,3vh,34px);overflow-y:auto;scrollbar-width:thin}
+#zirveMenu>*{flex-shrink:0}
+.arma{display:flex;align-items:center;gap:14px;justify-content:center}
+.arma svg{height:clamp(25px,5.4vh,64px);fill:var(--oro);filter:drop-shadow(0 2px 7px #f4aa5233)}
+.arma i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#f3c27caa)}
+.arma i:last-child{transform:scaleX(-1)}
+#menu #giris{display:grid;gap:clamp(5px,1.02vh,13px)}
+#menu svg:not(.arma svg){fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#menu #giris button{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:1.12em;min-height:var(--alto);padding:0 7%;font-size:clamp(18px,min(1.68vw,3.25vh),28px);font-weight:800;letter-spacing:.005em;text-align:left;color:#eef4fa;background:linear-gradient(100deg,#2341588c,#1c334546);border:1px solid var(--borde);border-radius:6px;box-shadow:inset 2px 0 #b8dbf245}
+#menu #giris svg{width:1.18em;height:1.18em;color:var(--oro)}
+#menu #giris button::after{content:"";position:absolute;right:8%;width:.32em;height:.32em;border:solid #b6d5e59c;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#menu #giris button:is(:hover,:focus-visible){border-color:var(--oro);background-color:#325875;box-shadow:inset 3px 0 var(--oro)}
+#menu #giris #basla{flex-wrap:wrap;align-content:center;gap:2px 1.12em;min-height:calc(var(--alto)*1.29);color:#291805;background:linear-gradient(112deg,#ffdc99,#f4b866 68%,#e99a48);border-color:#ffdc99;box-shadow:inset 0 1px #fff9,0 6px 28px #eea14922}
+#menu #basla b{font-size:1.14em;font-weight:800;letter-spacing:-.025em}
+#menu #basla span{display:block;flex-basis:100%;padding-left:2.3em;font-size:.7em;line-height:1.15;opacity:.85}
+#menu #giris #basla svg{color:inherit;fill:currentColor}
+#menu #giris #basla::after{border-color:currentColor}
+#menu #giris #basla:is(:hover,:focus-visible){background:linear-gradient(120deg,#ffeccc,#ffc56f)}
+#menu .kisa{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--borde);padding-top:1vh;gap:.2em}
+#menu .kisa button{display:flex;position:relative;gap:.5em;align-items:center;background:none;color:#cad9e3;padding:0 .15em;font-size:clamp(14px,1.13vw,19px);white-space:nowrap}
+#menu .kisa button:hover{color:var(--oro)}
+#menu .kisa svg{width:1.3em;height:1.3em}
+#menu .kisa #muzB{width:2.6em;justify-content:center;color:var(--oro)}
+#muzB[aria-pressed=false]::after{content:"";width:1.55em;height:2px;position:absolute;background:currentColor;transform:rotate(49deg);box-shadow:0 2px #101e2a}
+.zirveBilgi{position:absolute;bottom:max(2.4vh,env(safe-area-inset-bottom));left:max(3vw,env(safe-area-inset-left));display:flex;align-items:center;gap:1em;color:#d1e1ec;text-shadow:0 2px 5px #000;font-size:clamp(14px,1.1vw,18px);font-weight:600}
+.zirveBilgi span:not(:empty)+span:not(:empty){border-left:1px solid #fff6;padding-left:1em}
+.zirveBilgi #mH{color:#ffda98;font-weight:800}
+#menu.duzenle :is(.arma,.kisa,.zirveBilgi){display:none}
+#menu.duzenle #zirveMenu{width:min(31vw,460px)}
+#giy{display:grid;gap:clamp(5px,.9vh,14px);padding:2px}
+#giy h2,#ayar h2{font:800 clamp(25px,4.3vh,42px)/1.1 "Sofia Sans",sans-serif;letter-spacing:-.025em}
+#giy fieldset,#ayar fieldset{border:0;margin:0;padding:0}
+#giy legend,#giy>label,#ayar legend{padding:0;color:#f6cd91;font-size:1em;font-weight:800}
+#giy fieldset{display:flex;justify-content:space-between;gap:4px;padding:.25em 0}
+#giy fieldset button{width:clamp(30px,min(3.6vw,5.8vh),46px);aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--boya);border:3px solid #101c28;box-shadow:0 0 0 1px #ffffff40}
+#giy fieldset button[aria-pressed=true]{box-shadow:0 0 0 2px #ffcd85}
+#giy fieldset button[aria-pressed=true]::after{content:"";display:block;margin:auto;width:35%;height:17%;transform:translateY(-15%) rotate(-45deg);border:solid white;border-width:0 0 3px 3px;filter:drop-shadow(0 1px 2px #161410)}
+#menu #ad,#menu #desen,#ayar select,#oda :is(input:not([type=radio]),select){border:1px solid #7894a45e;background-color:#091420}
+.giyAlt,.ayarAlt{display:flex;gap:10px;padding-top:1vh}
+.giyAlt button,.ayarAlt button{flex:auto}
+.giyAlt .ana,#ayar .ana,#oda .ana{background:#f4bf74;color:#21170c;min-height:44px;font-size:18px;padding:8px 14px}
+#donus{position:absolute;left:52.5%;transform:translateX(-50%);bottom:6%;display:flex;gap:6px;white-space:nowrap}
+#donus button{border:1px solid var(--borde);background:#0a1727de}
+#donus button:not(#sifir){font-size:25px;line-height:1}
+#ayar,#yardim{background:linear-gradient(150deg,#182d40,#091421 70%);border:1px solid #abc8d24f;border-radius:15px;box-shadow:0 18px 70px #0008}
+#ayar[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;overflow:hidden;width:min(590px,94vw);max-height:92dvh;padding:clamp(12px,2.7vh,28px)}
+#ayar .ayarGovde{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8097a9 transparent;padding:0 12px 0 2px}
+#ayar fieldset{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px 12px;padding:7px 0 15px}
+#ayar legend{width:100%;padding-top:12px;border-top:1px solid #afcee733;font-size:1.13em}
+#ayar input[type=range],#ayar input[type=checkbox]{accent-color:#fac374}
+#ayar output{color:#ffdcab;font-size:.85em;margin-left:.25em}
+#ayar .tik,#tamA{grid-column:1/-1;min-height:40px;cursor:pointer}
+#ayar .tik{flex-direction:row-reverse;justify-content:space-between}
+#ayar .ayarAlt{border-top:1px solid #afcee733;padding-top:12px}
+#ayar::backdrop,#yardim::backdrop{background:#030c17b8;backdrop-filter:blur(6px)}
+#oda{background:linear-gradient(115deg,#091826f7,#0b1c2df2 60%,#132e42e6),url(zirve.jpeg) center/cover}
+#oda .oKart,#oda fieldset{border:1px solid #d4e3ef36;border-radius:10px;background:#07152298}
+#oda header h2,#oda legend,#oda .oKart b{color:#ffcf8d}
+#oda header p{color:#cbdae6}
+#oda #oGiris{align-self:center;width:min(930px,100%);grid-template-columns:repeat(2,minmax(0,1fr))}
+#oGiris>:not(.oKart){grid-column:1/-1}
+#oGiris .oKart{display:flex;flex-direction:column;gap:12px;padding:clamp(12px,2vw,28px)}
+#oGiris .oKart>b{font-size:1.3em}
+#oGiris .oKart>:last-child{margin-top:auto}
+#oGiris .yan input{min-width:0}
+#hud.fenerHud #ipucu{top:max(env(safe-area-inset-top),3vh);bottom:auto;left:19%;right:30%;font-size:clamp(16px,1.55vw,24px);padding:0}
+@media(max-aspect-ratio: 3/2){
+  #zirveMenu{right:2vw;width:29vw}
+  #menu #giris button{font-size:clamp(15px,1.9vw,24px)}
+  #menu .kisa button{font-size:clamp(12px,1.35vw,15px)}
+}
+@media(max-height:600px),(max-width:900px){
+  #menu{--alto:clamp(36px,9.7vh,52px)}
+  #zirveMenu{gap:1.7vh;right:max(2.5vw,env(safe-area-inset-right));width:28vw;padding:2vh 4px}
+  #menu #giris{gap:1.3vh}
+  #menu #giris button{font-size:clamp(15px,2vw,19px);gap:.8em}
+  #menu #giris #basla{gap:1px .8em}
+  #menu #basla span{padding-left:2em;font-size:.76em}
+  #menu .kisa{padding-top:0}
+  #menu .kisa button{font-size:clamp(12px,1.6vw,15px);min-height:35px}
+  .arma svg{height:6.4vh}
+  .zirveBilgi{font-size:12px;gap:.5em;max-width:50%}
+  #menu.duzenle #zirveMenu{width:34vw}
+  #giy{gap:4px;font-size:14px}
+  #giy h2{font-size:22px}
+  #menu #ad,#menu #desen,#giy .giyAlt button{min-height:33px;font-size:15px;padding:4px 10px}
+  #giy fieldset{padding:3px 0}
+  #giy fieldset button{width:min(4.2vw,33px)}
+  #donus{bottom:3%;left:49%;gap:3px}
+  #donus button{padding:4px 9px;min-height:38px}
+  #ayar[open]{gap:6px;max-height:96dvh}
+  #ayar .ayarAlt{padding-top:7px}
+  #oda #oGiris{gap:7px}
+  #oGiris .oKart{gap:4px;font-size:15px}
+  #hud.fenerHud #ipucu{left:22%;right:32%;font-size:16px}
+}
+@media(max-width:700px) and (orientation:landscape){
+  #zirveMenu{width:31vw;right:max(1.5vw,env(safe-area-inset-right))}
+  #menu .kisa #tamM{display:none}
+  #menu #giris button{gap:.5em}
+}
+@media(orientation:portrait){
+  #kapak{background-size:100% 100%,100% 100%,150% auto;background-position:left top}
+  #zirveMenu,#menu.duzenle #zirveMenu{top:42%;height:58%;width:94%;right:3%;background:#0a1828eb;padding:14px}
+  #menu .arma,.zirveBilgi{display:none}
+  #menu #giris{grid-template-columns:1fr 1fr}
+  #menu #giris #basla{grid-column:1/-1}
+  #donus{top:34%;height:44px;left:65%}
+}
+#kapak{background-size:100% 100%,100% 100%,min(112vw,177.78vh) 100%}
+#menu.duzenle #zirveMenu{padding-inline:1.1vw;background:linear-gradient(90deg,#0c1c2b00,#0a1828f5 6%,#07111f 95%,transparent)}
+#menu.duzenle #giy{padding-inline:.95vw}
+#menu #giris #basla span{padding-left:3.29em}
+#menu #giris #basla{padding-block:.35em}
+#menu #giris #basla b{line-height:1.1}
+#menu #giris #basla span{font-size:.69em}
+#menu #giris #basla::after{right:6%}
+#menu #giris #basla{padding-right:10%}
+#ayar .lisans{padding-bottom:10px}
+@media(max-height:600px),(max-width:900px){
+  #menu #giris #basla span{padding-left:2.65em;font-size:.75em}
+  #giy fieldset{align-items:center;padding:4px 0;gap:0}
+  #giy legend{float:left;width:20%;font-size:13px}
+  #giy fieldset button{width:min(3.85vw,8.25vh);border-width:2px}
+  #menu.duzenle #zirveMenu{width:35vw;padding-block:1vh}
+  #menu.duzenle #giy{padding-inline:.65vw}
+  #menu #giy>label{line-height:1.05}
+  #giy .giyAlt{padding-top:0}
+  #menu.duzenle #donus{left:47%}
+  #giy h2{font-size:20px}
+}
+@media(max-height:365px) and (orientation:landscape){
+  .arma,#giy h2{display:none}
+  #menu #giris{gap:3px}
+  #menu #giris #basla{padding-block:3px}
+  #giy{gap:3px}
+}
+@media(orientation:portrait){
+  #kapak{background-size:100% 100%,100% 100%,150% auto}
+  #menu.duzenle #zirveMenu{width:94%}
+  #giy fieldset button{width:min(10vw,42px)}
+}
