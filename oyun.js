@@ -144,7 +144,10 @@ function build() {
   s8 = new Kuslar(Object.defineProperties({ ren, kus, ana, ev, kusOt, yorul, rota, kapiCal, onde: () => [hero.w, hero.m, sac.e, ...atki.u.map(u => u.e)], gorur: (x, y, z) => { if (!gorur(x, y, z, -.08, 0) || peek > 0) return false; const c = cam.position; for (let i = 1; i < 12; i++) { const t = i / 12; if (W.h(mix(c.x, x, t), mix(c.z, z, t)) > mix(c.y, y, t)) return false } return true }, get kayaGeo() { return rockGeo }, kayaMat: land.material, tasMat: ev.mat.tas, gunes: () => isikYon, yaz: k => hikYaz(2, k), shelter: () => shelter() || s8.siper(), isit: (v, c) => { stone = Math.max(0, stone - v); can = Math.min(1, can + c) } }, Object.getOwnPropertyDescriptors(ort)));
   s5 = new Yar(Object.defineProperties({ bitis }, Object.getOwnPropertyDescriptors(ort)));
   env = new Envanter({ scene, cfg, kaydet: saveCfg, hint, touch, /* kutuya dokunmak 1 2 3 tuşlarıyla aynı yoldan gider: eşyayı bir yere koymak da böyle olur */ sec: i => { if (mode === 'oyun' && orm && s9.s?.esya) s9.s.esya(i); else env.kullan(i) } });
-  s9 = new Yolcu(Object.defineProperties({ cantaKur, kadinYukle, kisiYukle, ren, env, evMat: ev.mat, ferahla: v => { stone = Math.max(0, stone - v) }, kalpTas: () => { stone = Math.max(0, stone - .16); hafif = 1; can = 1; me.sen = 0; kalpN++ }, uWi, gorur, touch, calm, uzan, el: J => tutus(J, 11).p, bz: () => landG.attributes.bz, zeminSer: m => { for (const q of land.t) q.material = m || s9.zm }, get kayaGeo() { return rockGeo }, yasliYukle, stone: () => stone, tasla: v => { stone = Math.max(stone, Math.min(.97, stone + v)) }, tasGeri: v => { stone = Math.min(stone, v) }, beddua: () => teyzeCagir('ruzgar'), esinti: (x, _, z = 0) => ruz9.set(x, 0, z), simsek: () => strike(), yan: (x, z) => tasPan(x, z), gec: gec9, karart: karart9, konus: konus9, ipucuVar: () => hintT > 0,
+  s9 = new Yolcu(Object.defineProperties({ ipucu18: (t, s) => {
+      if (t) return ipuYaz(t, s);
+      ipu.sira = null; hintT = 0; $('ipucu').style.opacity = 0
+    }, yansit18: p => p.project(cam), cantaKur, kadinYukle, kisiYukle, ren, env, evMat: ev.mat, ferahla: v => { stone = Math.max(0, stone - v) }, kalpTas: () => { stone = Math.max(0, stone - .16); hafif = 1; can = 1; me.sen = 0; kalpN++ }, uWi, gorur, touch, calm, uzan, el: J => tutus(J, 11).p, bz: () => landG.attributes.bz, zeminSer: m => { for (const q of land.t) q.material = m || s9.zm }, get kayaGeo() { return rockGeo }, yasliYukle, stone: () => stone, tasla: v => { stone = Math.max(stone, Math.min(.97, stone + v)) }, tasGeri: v => { stone = Math.min(stone, v) }, beddua: () => teyzeCagir('ruzgar'), esinti: (x, _, z = 0) => ruz9.set(x, 0, z), simsek: () => strike(), yan: (x, z) => tasPan(x, z), gec: gec9, karart: karart9, konus: konus9, ipucuVar: () => hintT > 0,
     bak: (y, k = 1) => { view.yaw += wrap(y - view.yaw) * k; view.idle = 0 }, sesle: (n, g, h = 1) => snd.play(n, g, h), snap: () => view.snap = true, bolumModu: v => { mode = v; show(''); if (v === 'sahne9') { hintT = 0; ipu.sira = null; $('ipucu').style.opacity = 0 } }, ekranYonu: () => Math.atan2(-cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10]), bakis: () => view.yaw, egik: () => view.pitch, /* yinelenen yamaçta oyuncuyla birlikte kamera, atkı ve saç da taşınır */ tasi: (x, y, z) => { const d = V(x, y, z); view.pos.add(d); view.at.add(d); for (const u of [...atki.u, ...sac.u]) for (const p of [...u.p, ...u.o]) p.add(d); sac.kf0?.add(d) }, tus: k => keys[k], asama: k => { if (k >= 67 && k <= 70 && s9.k !== k) { bolumAdi(18, GOREV[k][0]); hint(GOREV[k][1], 4) } s9.k = s9.k0 = k9 = k; s9.mY = null; hik9(k) }, yurudu: (dt, v) => { me.v = v; me.ph += v / adimBoyu(me.who, Math.max(v, .5)) * dt } }, Object.getOwnPropertyDescriptors(ort)));
   hv = new Hava({ scene, U, W, me, hint, fog: () => scene.fog, buzA: () => landG.attributes.bz, get gust() { return gust } });
   y7 = new Yaris({ kilik: { kisiYukle, U, ana: () => ({ govde: A.a, doku: uAna }) }, kaydet: saveCfg, fareBirak: () => { if (document.pointerLockElement) { locked = false; document.exitPointerLock() } }, scene, W, cfg, touch, menu, temizAd, govde: kisiGovde, gorur, ardinda, elle: qs.has('dur'), adres: (qs.has('dur') || qs.has('test')) && qs.get('adres'), ekran: show, get mode() { return mode }, set mode(v) { mode = v }, adYaz: a => { cfg.ad = $('ad').value = a; saveCfg(); snd.setVol(cfg.vol) },
@@ -161,7 +164,15 @@ function derle() {
   const t = ren.getRenderTarget(), kucuk = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType }), gizli = [], cull = [], ek = [land.t[0].material, sev === 3 && s3.top, sev === 5 && s5.kizgin].filter(m => m?.isMaterial).map(m => { const e = new THREE.Mesh(rockGeo, m); e.castShadow = true; scene.add(e); return e });
   /* yalnız derlemek yetmez: gölge malzemeleri ve dokular ilk çizimde yüklenir. Her şey bir kez küçücük bir resme çizilir */
   scene.traverse(o => { if (o.isLight) return; if (!o.visible) { gizli.push(o); o.visible = true } if (o.frustumCulled) { cull.push(o); o.frustumCulled = false } });
-  try { ren.setRenderTarget(kucuk); ren.compile(scene, cam); ren.render(scene, cam) } catch (e) { console.error(e) } finally { for (const o of gizli) o.visible = false; for (const o of cull) o.frustumCulled = true; if (HAFIF) ren.getContext().readPixels(0, 0, 1, 1, 6408, 5131, new Uint16Array(4)); /* sürücü işini perde arkasında bitirsin */ for (const e of ek) scene.remove(e); ren.setRenderTarget(t); kucuk.dispose() }
+  try { ren.setRenderTarget(kucuk); ren.compile(scene, cam);
+    if (sev === 9 && s9.s?.golgeOrnek18) {
+      const sis = scene.fog;
+      try { scene.fog = null; ren.compile(s9.s.golgeOrnek18, cam, scene);
+        // Three bağlantı sonuçlarını ilk kullanıma kadar okumaz.
+        for (const p of ren.info.programs) p.getUniforms?.() }
+      finally { scene.fog = sis }
+    }
+    ren.render(scene, cam) } catch (e) { console.error(e) } finally { for (const o of gizli) o.visible = false; for (const o of cull) o.frustumCulled = true; if (HAFIF || (sev === 9 && s9.k >= 66 && s9.k <= 70)) ren.getContext().readPixels(0, 0, 1, 1, 6408, 5131, new Uint16Array(4)); /* sürücü işini perde arkasında bitirsin */ for (const e of ek) scene.remove(e); ren.setRenderTarget(t); kucuk.dispose() }
 }
 /* telefon: oyun görünmeden birkaç kare çizilip süresi ölçülür, çizim boyu ona göre seçilir */
 function olcek() {
@@ -409,10 +420,29 @@ function film9(F, bit, on = 'b3_') { const p = $('perde').style; snd.teyzeSus();
 let ay9 = false; function aySonra() {
   ay9 = false; const e = $('ay9'); e.style.setProperty('--r', `url(hikaye/n0${cfg.who === 'm' ? 'm' : 'w'}-ay.webp)`); e.hidden = false; e.className = ''; void e.offsetWidth; e.className = 'gel'; return new Promise(ok => { const bit = () => { clearTimeout(t); removeEventListener('pointerdown', gec); removeEventListener('keydown', gec); ok(() => { e.className = 'git'; setTimeout(() => e.hidden = true, 1300) }) }, t0 = performance.now(), gec = () => { if (performance.now() - t0 > 900) bit() }, t = setTimeout(bit, 5600); addEventListener('pointerdown', gec); addEventListener('keydown', gec) })
 }
+// Fenerin gerçek çizim hedeflerini perde kapalıyken hazırla. İlk derleme
+// süresini sayma. Yalnız sürekli 40 kare/sn altında kalan tam çizimde
+// motorun zaten uygulayacağı tek boyut değişimini öne al.
+function fenerHazirla() {
+  resize();
+  const gl = ren.getContext(), piksel = new Uint8Array(4);
+  const ciz = () => {
+    const bas = performance.now();
+    comp.render(0);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, piksel);
+    return performance.now() - bas
+  };
+  ciz();
+  if (!HAFIF && scaleQ > .9 && ciz() > 25 && ciz() > 25 && ciz() > 25) {
+    scaleQ *= .84; W0 = 0; resize(); ciz()
+  }
+  slow = 0; fps = 60
+}
 let kalp9 = 0, sure9 = 0; function sahne9(k) {
   const p = $('perde').style; p.transition = 'none'; p.opacity = 1; mode = 'dizil'; show(''); hik9(k); env.sahne(k); const ay = ay9 && k === 54 ? aySonra() : null; let ayBit = null; const kur9 = () => {
     if (mode !== 'dizil' || sev !== 9) return; if (!s2Var) saveWorld(W); s2Var = true; s2.hazirla(); s2.temizle(); s2.su = 0; if (karda) { s3.kapat(); karAc(false) } if (dort || bes) { s4.kapat(); s5.kapat(); s8.kapat(); temaAc(0) } const tas = k > 1 && k !== 7 && k !== 10 && k !== 14 && k !== 18 && k !== 22 && k !== 26 && k !== 30 && k !== 34 && k !== 38 && k !== 42 && k !== 46 && k !== 50 && k !== 54 && k !== 58 && k !== 61 && k !== 66 && k9 === k - 1 ? Math.min(stone, .45) : 0; reset(); stone = tas; k9 = k; gun = 0; me.bat = me.itis = 0; gAt.set(999, 0, 0); view.idle = 0; best = 0; hafif = 0; agir = [0, 0]; yurek = null; warned = false; peek = 0; mine = null; anaGor = evde = false; okT = 0; bit2 = false; teyzeT = rnd(16, 24); gust = { t: 1e9, on: 0, warn: 0, a: 0, x: 0, z: 0, k: 0 }; W0 = 0; rockT = 10; T = 0; kalpN = 0;
     ana.goster(false); yik.g.visible = false; kus.gizle(); s9.hazirla(); if (!orm) ormAc(true); s9.goster(true); s9.kur(k); gunIsik(); cevre(s9.cevreS); derle(); syncLand(true); view.yaw = me.yaw; view.pitch = CAMS[cfg.cam].p ?? .1; view.orb = 0; view.snap = true; mode = 'oyun'; show(''); cv.focus({ preventScroll: true }); lock(); s9.s.basla?.();
+    if (s9.s.golgeOrnek18 && !qs.has('dur')) fenerHazirla();
     setTimeout(() => { p.transition = 'opacity 1.4s ease-out'; p.opacity = 0; ayBit?.(); bolumAdi(bol9(k), GOREV[k][0]); setTimeout(() => mode === 'oyun' && sev === 9 && s9.k === k && hint(GOREV[k][1], 4), 700) }, 150);
   }; env.goster(false); const y = Promise.all([s9.yukle(), k > 65 ? Promise.all([yukle16(s9.o), yukle17(s9.o), yukle18(s9.o, U)]) : k > 60 ? Promise.all([yukle16(s9.o), yukle17(s9.o)]) : k > 53 ? Promise.all([yukle16(s9.o), yukle16b(s9.o)]) : k > 49 ? yukle15(s9.o) : k > 45 ? yukle14() : k > 41 ? yukle13(s9.o) : k > 37 ? yukle12(s9.o) : k > 33 ? yukle11(s9.o) : k > 29 ? yukle10(s9.o) : k > 25 ? yukle9() : k > 21 ? yukle8() : k > 17 ? yukle7() : k > 13 ? yukle6(s9.o) : k > 9 ? yukle5() : k > 6 && yukle4()]); if (qs.has('dur') && s9.V && k < 7) kur9(); else y.then(() => ay?.then(f => { ayBit = f })).then(() => setTimeout(kur9, 30), e => { $('ay9').hidden = true; console.error(e); if (sev === 9 && mode === 'dizil') { perdeAc(); menu(); bolumler() } })
 }
