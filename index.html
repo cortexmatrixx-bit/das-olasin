@@ -35,9 +35,9 @@
       <label for="ad">Oyuncu adı</label>
       <input id="ad" maxlength="14" autocomplete="off" placeholder="Takma adın">
       <div id="paletler"></div>
-      <label for="desen">Atkı deseni ve ip rengi</label>
-      <div class="motif"><select id="desen"><option>Çift çizgi</option><option>Düz örgü</option><option>Enine çizgiler</option><option>Baklava</option><option>Anadolu kilimi</option><option>İsmim</option></select>
-      <select id="ipRenk" aria-label="Desen rengi"><option>Krem</option><option>Altın</option><option>Lacivert</option><option>Kızıl</option><option>Turkuaz</option></select></div>
+      <strong class="ipBas">Atkı deseni ve ip rengi</strong>
+      <div id="desen" role="group" aria-label="Atkı deseni"></div>
+      <div id="ipRenk" role="group" aria-label="İp rengi"></div>
       <canvas id="ornek" width="512" height="96" aria-label="Atkı önizlemesi"></canvas>
       <div class="giyAlt"><button type="button" id="giyIptal">Vazgeç</button><button type="submit" class="ana">Kaydet</button></div>
     </form>

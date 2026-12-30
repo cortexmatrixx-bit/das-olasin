@@ -14,7 +14,7 @@ input:not([type=range],[type=checkbox]),select{background:#05090ecc;width:100%}s
 input[type=range]{padding:0;width:100%;accent-color:var(--kor)}input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--kor)}
 :focus-visible{outline:3px solid var(--altin);outline-offset:2px}canvas:focus-visible{outline:0}
 .ekran{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px;overflow:auto;pointer-events:none;padding:max(20px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));text-shadow:0 1px 8px #05090e}
-.ekran>*{pointer-events:auto}#menu{background:linear-gradient(90deg,#05090ed9,#05090e66 34%,#05090e00 58%),linear-gradient(#05090e00 70%,#05090eb3);padding:clamp(20px,4.4vmin,48px) clamp(20px,4.6vw,72px)}#menu>*,.alt,.dagB{pointer-events:none}#menu button,#menu input,.kol{pointer-events:auto}
+.ekran>*{pointer-events:auto}#menu{background:linear-gradient(90deg,#05090ed9,#05090e66 34%,#05090e00 58%),linear-gradient(#05090e00 70%,#05090eb3);padding:clamp(20px,4.4vmin,48px) clamp(20px,4.6vw,72px)}#menu>*,.alt,.dagB{pointer-events:none}#menu button,#menu input,#menu select,.kol{pointer-events:auto}
 .logo{margin:0}.logo img{display:block;width:clamp(210px,min(33vw,56vh),500px);height:auto;margin:-10px 0 0 -12px;filter:drop-shadow(0 6px 22px #05090ecc)}#yukle .logo img{margin:0;width:min(420px,70vw)}
 nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}nav button{background:none;text-shadow:0 1px 6px #05090e}
 .slogan{font-size:20px;line-height:1.35;max-width:30ch;margin-bottom:6px}.alan{display:grid;gap:5px}.alan>label,.alan>span{font-size:15px;color:#d9dee3}.ikili{display:flex;gap:14px;flex-wrap:wrap}

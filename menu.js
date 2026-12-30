@@ -116,14 +116,23 @@ export function anaMenu(cfg,save,temizAd,touch,uygula) {
     });
     palet.append(grup);
   });
+  for(const [i,id,adlar] of [[4,'desen',['Çift çizgi','Düz örgü','Enine çizgi','Baklava','Kilim','İsmim']],[5,'ipRenk',['Krem','Altın','Lacivert','Kızıl','Turkuaz']]]){
+    adlar.forEach((ad,j)=>{
+      const b=document.createElement('button');
+      b.type='button';b.title=ad;b.setAttribute('aria-label',ad);
+      if(i===4)b.textContent=ad;
+      else b.style.background=['#fff1cc','#ffbf24','#101936','#b61b28','#30eac8'][j];
+      b.onclick=()=>{secim[i]=j;boya()};
+      $(id).append(b);
+    });
+  }
   function boya(){
     const ton=renkler.map(([,liste],i)=>{
       const j=secim[i];
       Array.from(palet.children[i].querySelectorAll('button')).forEach((e,k)=>e.setAttribute('aria-pressed',k===j));
       return j?parseInt(liste[j],16):null;
     });
-    $('desen').selectedIndex=secim[4];
-    $('ipRenk').selectedIndex=secim[5];
+    for(const [i,id] of [[4,'desen'],[5,'ipRenk']])Array.from($(id).children).forEach((b,j)=>b.setAttribute('aria-pressed',j===secim[i]));
     uygula(...ton,secim[4],secim[5],temizAd(giy.hidden?(cfg.ad||''):$('ad').value)||'Adsız');
   }
   function yukle(){
@@ -150,9 +159,7 @@ export function anaMenu(cfg,save,temizAd,touch,uygula) {
   $('donSol').onclick=()=>hedef-=Math.PI/4;
   $('donSag').onclick=()=>hedef+=Math.PI/4;
   $('sifir').onclick=()=>{hedef=.38;secim=[0,0,0,0,0,0];boya()};
-  $('ipRenk').onchange=e=>{secim[5]=e.target.selectedIndex;boya()};
   $('ad').addEventListener('input',boya);
-  $('desen').onchange=e=>{secim[4]=e.target.selectedIndex;boya()};
   giy.onsubmit=e=>{
     e.preventDefault();
     const ad=temizAd($('ad').value);
