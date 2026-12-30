@@ -4,7 +4,8 @@ import { NB, LEN, FP, REST, joints, bones, gait, otur, kar, adimBoyu } from './i
 import { clamp, HALF } from './dunya.js';
 import { Atki } from './atki.js';
 import { HAFIF } from './telefon.js';
-import { Oda, EN_COK, kodYap, kodTemiz, kimlik } from './oda.js';
+import { renkler } from "./menu.js";
+import { Lobi, stil, Oda, EN_COK, kodYap, kodTemiz, kimlik } from './oda.js';
 import { Sohbet } from './sohbet.js';
 import { KILIK, Kilik, kilikYukle, kilikAdi } from './kilik.js';
 import * as snd from './ses.js';
@@ -40,18 +41,40 @@ export class Yaris {
     $('oHedef').onchange = () => this.oda?.evSahibi && this.oda.yaz({ hedef: +$('oHedef').value });
     $('oPay').onclick = async () => { const u = `https://dasolasinemi.vercel.app/?oda=${this.oda?.kod}`, t = `Daş Olasın'da yarışalım. Oda kodu: ${this.oda?.kod}`, de = s => { $('oPay').textContent = s; clearTimeout(this.payT); this.payT = setTimeout(() => $('oPay').textContent = 'Arkadaşını davet et', 2500) }; try { if (navigator.share && this.o.touch) await navigator.share({ title: 'Daş Olasın', text: t, url: u }); else { await navigator.clipboard.writeText(`${t}\n${u}`); de('Davet bağlantısı kopyalandı') } } catch (e) { if (e.name !== 'AbortError') de('Kopyalanamadı, kodu söyle') } };
   }
-  ac(kod) { this.o.menu(); this.o.ekran('oda'); $('oGiris').hidden = false; $('oIc').hidden = true; $('oAd').value = this.o.cfg.ad === 'Adsız' ? '' : this.o.cfg.ad || $('ad').value; kod = kod && kodTemiz(kod); this.yaz(kod ? `${kod} odasına davetlisin. Adını yaz, “Odaya katıl”a bas.` : ''); if (kod) $('oKod').value = kod; $('oGiris').classList.toggle('davet', !!kod) }
+  ac(kod) { this.o.menu(); this.ara(); this.o.ekran('oda'); $('oGiris').hidden = false; $('oIc').hidden = true; $('oAd').value = this.o.cfg.ad === 'Adsız' ? '' : this.o.cfg.ad || $('ad').value; kod = kod && kodTemiz(kod); this.yaz(kod ? `${kod} odasına davetlisin. Adını yaz, “Odaya katıl”a bas.` : ''); if (kod) $('oKod').value = kod; $('oGiris').classList.toggle('davet', !!kod) }
   yaz(t) { $('oYaz').textContent = t }
   adAl() { const a = this.o.temizAd($('oAd').value); if (!a) { this.yaz(a === null ? 'Bu ad olmaz, başka seç.' : 'Önce adını yaz, arkadaşların seni tanısın.'); $('oAd').focus(); return false } this.o.adYaz(a); snd.start(); return true }
+  ara(){
+    this.lobi?.cik();
+    this.lobi=new Lobi(this.o.adres,(liste,mesaj)=>{
+      const alan=$('odalar'),uygun=liste.filter(r=>r.bekle&&r.n<EN_COK);
+      const gir=r=>{if(!this.oda&&this.adAl())this.baglan(r.kod,false)};
+      $('rastgele').disabled=!uygun.length;
+      $('rastgele').onclick=()=>gir(uygun[Math.floor(Math.random()*uygun.length)]);
+      alan.textContent=mesaj||(liste.length?'':'Henüz açık oda yok.');
+      for(const r of liste){
+        const satir=document.createElement('div'),b=document.createElement('button');
+        satir.className='yan';
+        satir.textContent=(this.o.temizAd(r.ad)||'Oyuncu')+' · '+r.n+'/'+EN_COK;
+        b.disabled=!uygun.includes(r);
+        b.textContent=r.n>=EN_COK?'Dolu':r.bekle?'Katıl':'Yarışta';
+        b.onclick=()=>gir(r);satir.append(b);alan.append(satir);
+      }
+    });
+  }
   baglan(kod, kur) {
+    if(this.oda)return;
+    this.lobi?.cik();this.lobi=null;
+    $('odalar').replaceChildren();$('rastgele').disabled=true;
     /* aynı sekmede yeniden girince skor kaybolmasın */
     let id; try { const e = JSON.parse(sessionStorage.getItem('das-oda') || '{}'); id = e.kod === kod && e.id || kimlik(); sessionStorage.setItem('das-oda', JSON.stringify({ kod, id })) } catch { id = kimlik() }
     this.id = id; this.tur = 0; this.yuklu = 0; this.sonDag = 0; this.yaz('Bağlanıyor…'); $('oKur').disabled = $('oGirB').disabled = true;
-    this.oda = new Oda({ id, ad: this.o.cfg.ad, who: this.o.cfg.who, kr: kilikAdi(this.o.cfg.kar) }, { kr: kilikAdi,
+    this.oda = new Oda({ id, stil:stil(this.o.cfg.stil), ad: this.o.cfg.ad, who: this.o.cfg.who, kr: kilikAdi(this.o.cfg.kar) }, { kr: kilikAdi,
       ad: a => this.o.temizAd(a) || 'Oyuncu', durum: d => this.durum(d), uyeler: () => this.uyeler(), saat: () => { this.sohbet.saat(this.oda.uye, this.id, i => this.oda.es.get(i)?.dc?.readyState === 'open'); this.saat() }, ses: (i, t, a) => this.sohbet.gelen(i, t, a), paket: (i, u) => this.paket(i, u), haber: (i, p) => this.haber(i, p),
       baglanti: (v, n) => { if (v) { $('oKop').hidden = true; if (!this.icte) { this.icte = true; this.sohbet.goster(true); this.benKil(); this.yaz(''); this.bekleme() } } else if (this.icte) $('oKop').hidden = false; else this.yaz(navigator.onLine === false ? 'İnternet yok. Bağlanınca kendi girer.' : 'Bağlanılamadı, yeniden deniyorum…') },
       dolu: () => this.at(`Oda dolu. En çok ${EN_COK} kişi girebilir.`), yok: () => this.at('Bu kodla açık oda yok. Kodu bir daha kontrol et.')
     }, this.o.adres); this.oda.gir(kod, kur);
+    if(kur&&$('paylas').selectedIndex===1)this.lobi=new Lobi(this.o.adres,null,this.oda);
   }
   at(t) { this.cik(true); this.ac(); this.yaz(t) }
   bekleme() {
@@ -150,6 +173,9 @@ export class Yaris {
   /* ---------- diğer oyuncular ---------- */
   kisi(u) {
     const kr = u.kr || '', who = kr ? KILIK[kr][1] : u.who; let k = this.k.get(u.id); if (k && k.who === who && k.i === u.i && k.secK === kr) { if (kr && k.kr === null) this.giydir(k, kr); return k } if (k) this.sil(k); const ad = who + u.i; k = this.havuz[ad]; if (!k) { const tex = new Float32Array(NB * 12), dt = new THREE.DataTexture(tex, NB * 3, 1, THREE.RGBAFormat, THREE.FloatType), uL = { value: -.3 }, r = RENKLER[u.i % 10], cn = document.createElement('canvas'); cn.width = 512; cn.height = 96; const isim = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cn), fog: false, depthWrite: false, transparent: true, toneMapped: false })); isim.visible = false; this.o.scene.add(isim); k = this.havuz[ad] = { e: this.o.govde(who, dt, uL, palet(r), r[0]), tex, dt, uL, isim, cn, poz: new Float32Array(LEN), tgt: new Float32Array(LEN), son: new Float32Array(LEN) } }
+    k.stil=stil(u.stil);
+    const ton=renkler.map(([,l],i)=>k.stil[i]?parseInt(l[k.stil[i]],16):null);
+    k.e.giy(...ton);k.sal=ton[1]??0xd7301f;
     Object.assign(k, { id: u.id, who, secK: kr, i: u.i, ad: u.ad, buf: [], fark: null, ara: 90, son0: 0, n: 0, S: { who, x: 0, y: 0, z: 0, yaw: 0, v: 0, ph: Math.random(), t: Math.random() * 9, up: 0, stone: 0, crouch: 0, gust: 0, air: 0, reach: 0, tumble: 0, mantle: null, tut: 0, on: false, gL: 0, gR: 0, inis: 0, yeni: 1 } }); k.poz.set(FP.yuruyen); k.son.set(FP.yuruyen);
     const g = k.cn.getContext('2d'); g.clearRect(0, 0, 512, 96); g.font = '800 54px "Sofia Sans",system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 10; g.lineJoin = 'round'; g.strokeStyle = 'rgba(5,9,14,.85)'; g.strokeText(u.ad, 256, 50, 490); g.fillStyle = '#fff'; g.fillText(u.ad, 256, 50, 490); k.isim.material.map.needsUpdate = true; this.k.set(u.id, k); this.giydir(k, kr); return k;
   }
@@ -171,9 +197,9 @@ export class Yaris {
     }
     /* atkı benzetimi yalnız en yakındakilere */
     yakin.sort((a, b) => a.d - b.d); const N = HAFIF ? 1 : 3, l = yakin.slice(0, N); while (this.atkilar.length < N && l.length > this.atkilar.length) this.atkilar.push({ a: new Atki(this.o.scene), k: null }); for (const a of this.atkilar) if (a.k && !l.includes(a.k)) { a.k = null; a.a.gizle() }
-    for (const k of l) { let a = this.atkilar.find(a => a.k === k); if (!a) { a = this.atkilar.find(a => !a.k); if (!a) continue; a.k = k; a.a.renk(RENKLER[k.i % 10][1]) } a.a.adim(dt, k.J, k.who, k.root, k.S, this.o.ruzgar(), this.o.saat(), clamp((k.uL.value - 1.4) / 1) * 1.6) }
+    for (const k of l) { let a = this.atkilar.find(a => a.k === k); if (!a) { a = this.atkilar.find(a => !a.k); if (!a) continue; a.k = k; a.a.renk(k.sal);a.a.desen(k.stil[4],k.stil[5],k.ad) } a.a.adim(dt, k.J, k.who, k.root, k.S, this.o.ruzgar(), this.o.saat(), clamp((k.uL.value - 1.4) / 1) * 1.6) }
   }
   sahneTemiz() { for (const k of this.k.values()) this.sil(k); this.k.clear() }
   /* odadan çık. menu: ana ekrana da dön */
-  cik(menu) { this.sohbet.bitir(); if (this.oda) { this.oda.cik(); this.oda = null } this.icte = false; this.tur = this.yuklu = 0; this.basT = this.zT = 0; $('oKur').disabled = $('oGirB').disabled = false; $('oKop').hidden = true; this.buyuk(); this.sahneTemiz(); if (this.bk) this.giydir(this.bk, ''); $('skorT').hidden = true; this.carkKapa(); this.o.birak(); if (menu) this.o.menu() }
+  cik(menu) { this.lobi?.cik();this.lobi=null; this.sohbet.bitir(); if (this.oda) { this.oda.cik(); this.oda = null } this.icte = false; this.tur = this.yuklu = 0; this.basT = this.zT = 0; $('oKur').disabled = $('oGirB').disabled = false; $('oKop').hidden = true; this.buyuk(); this.sahneTemiz(); if (this.bk) this.giydir(this.bk, ''); $('skorT').hidden = true; this.carkKapa(); this.o.birak(); if (menu) this.o.menu() }
 }

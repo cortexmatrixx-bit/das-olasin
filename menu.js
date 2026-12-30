@@ -12,7 +12,7 @@ const yollar = {
   yardim:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12ZM9 9A3 3 0 1 1 14 11Q12 12 12 14M12 17V17.3',
   nota:'M9 17V5L21 2V14M9 17A3.5 3 0 1 1 2 17A3.5 3 0 1 1 9 17ZM21 14A3.5 3 0 1 1 14 14A3.5 3 0 1 1 21 14ZM9 9 21 6'
 };
-const renkler = [
+export const renkler = [
   ['Mont',['174e96','145a55','903934','e49528','555366','c6c1ad']],
   ['Atkı',['d7301f','e89c27','315eae','19796b','e1ddcf','412248']],
   ['Çanta',['d9791a','445833','8a363d','333e50','387995','baa285']],
@@ -52,22 +52,44 @@ export function anaMenu(cfg,save,temizAd,touch,uygula) {
     const ikon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+yollar[b.dataset.simge]+'"/></svg>';
     b.insertAdjacentHTML('afterbegin',ikon);
   }
-  const menu=$('menu'),giy=$('giy'), muzik=new Audio();
-  muzik.loop=true;
-  muzik.preload='none';
-  muzik.src='ses/mz_sakin.mp3';
-  let izin=false, aci=.38, ciz, secim;
+  const menu=$('menu'),giy=$('giy');
+  let durak,izin=false, aci=.38, hedef=.38, son=0, ciz, secim, ctx, kazanc, parca, menude=false;
+  async function dongu(){
+    const veri=await fetch('ses/mz_sakin.mp3');
+    const b=await ctx.decodeAudioData(await veri.arrayBuffer());
+    // Son dört saniyeyi ilk dört saniyeyle eşit güçte birleştir.
+    const n=Math.round(4*b.sampleRate), bit=b.length-n;
+    for(let i=0;i<b.numberOfChannels;i++){
+      const d=b.getChannelData(i);
+      for(let j=0;j<n;j++){
+        const t=j*Math.PI/(2*n);
+        d[bit+j]=d[bit+j]*Math.cos(t)+d[j]*Math.sin(t);
+      }
+    }
+    const kaynak=ctx.createBufferSource();
+    kaynak.buffer=b;kaynak.loop=true;kaynak.loopStart=n/b.sampleRate;
+    kaynak.connect(kazanc);kaynak.start();
+    return kaynak;
+  }
   function ses(){
     const seviye=cfg.menuSes??.55;
-    muzik.volume=Math.min(1,Math.max(0,cfg.vol*seviye));
+    const sesDuzeyi=Math.min(1,Math.max(0,cfg.vol*seviye));
     const acik=izin && seviye>0;
     $('muzB').setAttribute('aria-pressed',acik);
     $('muzB').title=acik?'Menü müziğini kapat':'Menü müziğini aç';
-    if(!izin||menu.hidden||document.hidden||!muzik.volume) muzik.pause();
-    else if(muzik.paused) muzik.play().catch(()=>{izin=false});
+    const cal=izin&&menude&&!document.hidden&&sesDuzeyi>0;
+    if(cal&&!ctx){ctx=new AudioContext();kazanc=ctx.createGain();kazanc.connect(ctx.destination)}
+    if(!ctx)return;
+    kazanc.gain.setTargetAtTime(cal?sesDuzeyi:0,ctx.currentTime,.045);
+    clearTimeout(durak);
+    if(!cal)durak=setTimeout(()=>ctx.suspend().catch(()=>{}),300);
+    if(cal){
+      ctx.resume().catch(()=>{izin=false});
+      parca??=dongu().catch(()=>{parca=null;izin=false;ses()});
+    }
   }
   function baslat(e){
-    if(menu.hidden||izin||e.target.closest?.('#muzB'))return;
+    if(!menude||izin||e.target.closest?.('#muzB'))return;
     izin=true;ses();
   }
   for(const isim of ['pointerdown','keydown','click']) document.addEventListener(isim,baslat,true);
@@ -101,17 +123,18 @@ export function anaMenu(cfg,save,temizAd,touch,uygula) {
       return j?parseInt(liste[j],16):null;
     });
     $('desen').selectedIndex=secim[4];
-    uygula(...ton,secim[4]);
+    $('ipRenk').selectedIndex=secim[5];
+    uygula(...ton,secim[4],secim[5],temizAd(giy.hidden?(cfg.ad||''):$('ad').value)||'Adsız');
   }
   function yukle(){
-    secim=[6,6,6,6,3].map((n,i)=>{
+    secim=[6,6,6,6,6,5].map((n,i)=>{
       const j=cfg.stil?.[i];
       return Number.isInteger(j)&&j>=0&&j<n?j:0;
     });
     boya();
   }
   function giyin(ac){
-    aci=.38;
+    hedef=.38;
     $('ad').value=cfg.ad==='Adsız'?'':cfg.ad;
     $('ad').setCustomValidity('');
     giy.hidden=$('donus').hidden=!ac;
@@ -124,9 +147,11 @@ export function anaMenu(cfg,save,temizAd,touch,uygula) {
   $('giyB').onclick=()=>giyin(true);
   $('giyIptal').onclick=()=>giyin(false);
   $('ad').oninput=()=>$('ad').setCustomValidity('');
-  $('donSol').onclick=()=>aci-=Math.PI/4;
-  $('donSag').onclick=()=>aci+=Math.PI/4;
-  $('sifir').onclick=()=>{aci=.38;secim=[0,0,0,0,0];boya()};
+  $('donSol').onclick=()=>hedef-=Math.PI/4;
+  $('donSag').onclick=()=>hedef+=Math.PI/4;
+  $('sifir').onclick=()=>{hedef=.38;secim=[0,0,0,0,0,0];boya()};
+  $('ipRenk').onchange=e=>{secim[5]=e.target.selectedIndex;boya()};
+  $('ad').addEventListener('input',boya);
   $('desen').onchange=e=>{secim[4]=e.target.selectedIndex;boya()};
   giy.onsubmit=e=>{
     e.preventDefault();
@@ -147,7 +172,7 @@ export function anaMenu(cfg,save,temizAd,touch,uygula) {
   $('aTus').onchange=e=>{cfg.tus=e.target.checked;if(!$('hud').hidden)$('tusB').hidden=!cfg.tus};
   return {
     yukle,
-    ekran(){if(menu.hidden&&!giy.hidden)giyin(false);ses()},
+    ekran(id){menude=["menu","oda","harita"].includes(id);if(menu.hidden&&!giy.hidden)giyin(false);ses()},
     ayar(){
       $('ayar').querySelector('.ayarGovde').scrollTop=0;
       $('aM').value=cfg.menuSes??.55;
@@ -156,6 +181,6 @@ export function anaMenu(cfg,save,temizAd,touch,uygula) {
       $('ayarK').textContent=menu.hidden?'Oyuna dön':'Kapat';
       sayi();
     },
-    ciz(ren,me,oyuncu,atki){ciz??=vitrin(oyuncu,atki);ciz(ren,me,aci,!giy.hidden)}
+    ciz(ren,me,oyuncu,atki){const t=performance.now();aci+=(hedef-aci)*(1-Math.exp(-Math.min(50,t-son)/115));son=t;ciz??=vitrin(oyuncu,atki);ciz(ren,me,aci,!giy.hidden)}
   };
 }

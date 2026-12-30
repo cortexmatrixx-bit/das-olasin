@@ -151,3 +151,14 @@ body:has(#menu.duzenle:not([hidden])) #c{mask-image:radial-gradient(ellipse 25% 
   #menu.duzenle #zirveMenu{width:94%}
   #giy fieldset button{width:min(10vw,42px)}
 }
+
+.motif{display:grid;grid-template-columns:1.35fr 1fr;gap:6px}
+#menu .motif select,#oda #paylas{min-width:0;width:100%;background:#091420;color:white;border:1px solid #7894a45e;padding:8px;font:inherit}
+#lobi{display:grid;gap:10px;background:#071421cc;padding:12px;border-radius:8px}
+#lobi .yan{align-items:center;justify-content:space-between;gap:8px}
+#odalar{display:grid;gap:6px;color:#d9dee3;max-height:32vh;overflow:auto}
+#odalar .yan{border-top:1px solid #7894a444;padding-top:6px}
+#lobi b{color:#f6cd91}
+
+#ornek{position:static;touch-action:auto;display:block;height:clamp(26px,4.4vh,46px);width:auto;max-width:100%;justify-self:center;border-radius:3px;box-shadow:0 0 0 1px #fff3}
+#menu.duzenle #giy{gap:clamp(4px,.68vh,10px)}

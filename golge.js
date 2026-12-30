@@ -117,8 +117,12 @@ export function agizIci(U) {
 }
 /* canlı atkı: dünya konumunda örülü şerit */
 export function atkiMat(U) {
+  if(!U.uBez){
   const m = new THREE.MeshStandardMaterial({ roughness: .92, side: THREE.DoubleSide, color: 0xffffff });
   m.onBeforeCompile = s => { s.uniforms.uK = U.uK; s.uniforms.uR = U.uR; s.uniforms.uDesen = U.uDesen ||= { value: 0 }; s.vertexShader = sub(s.vertexShader, '#include <common>', '#include <common>\nvarying vec2 vA;', '#include <begin_vertex>', '#include <begin_vertex>\nvA=uv;'); s.fragmentShader = sub(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec2 vA;uniform float uK,uDesen;uniform vec3 uR;', '#include <color_fragment>', `vec2 p=vA*vec2(13.,75.);p.y+=abs(fract(p.x)-.5)*1.1;float o=.5+.5*cos(6.283*p.y)*smoothstep(.5,.2,abs(fract(p.x)-.5));vec3 c=uR*(.45+.75*o);c=mix(c,vec3(.75,.70,.6)*(.45+.75*o),uDesen<.5?step(.80,vA.y)*step(vA.y,.86)+step(.90,vA.y)*step(vA.y,.93):uDesen<1.5?0.:step(.70,fract(vA.y*7.)));if(vA.y>.955&&abs(fract(vA.x*9.)-.5)>.33)discard;diffuseColor.rgb=mix(c,vec3(.27,.26,.24)*(.6+.5*o),uK);`) }; return m;
+  }
+  const m = new THREE.MeshStandardMaterial({ roughness: .92, side: THREE.DoubleSide, color: 0xffffff });
+  m.onBeforeCompile = s => { s.uniforms.uK = U.uK; s.uniforms.uR = U.uR; s.uniforms.uBez=U.uBez;s.uniforms.uIp=U.uIp; s.vertexShader = sub(s.vertexShader, '#include <common>', '#include <common>\nvarying vec2 vA;', '#include <begin_vertex>', '#include <begin_vertex>\nvA=uv;'); s.fragmentShader = sub(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec2 vA;uniform float uK;uniform sampler2D uBez;uniform vec3 uR,uIp;', '#include <color_fragment>', `vec2 p=vA*vec2(13.,75.);p.y+=abs(fract(p.x)-.5)*1.1;float o=.5+.5*cos(6.283*p.y)*smoothstep(.5,.2,abs(fract(p.x)-.5));vec3 c=uR*(.45+.75*o);c=mix(c,uIp*(.55+.65*o),texture2D(uBez,vec2(vA.y,gl_FrontFacing?vA.x:1.-vA.x)).a);if(vA.y>.955&&abs(fract(vA.x*9.)-.5)>.33)discard;diffuseColor.rgb=mix(c,vec3(.27,.26,.24)*(.6+.5*o),uK);`) }; return m;
 }
 /* canlı saç: tel dokulu kartlar. Normal dışa bakar, arka yüzde ters dönmez; ışık tellerin üstünden bant gibi geçer */
 export function sacMat(U, doku) {

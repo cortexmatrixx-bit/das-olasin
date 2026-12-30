@@ -35,8 +35,10 @@
       <label for="ad">Oyuncu adı</label>
       <input id="ad" maxlength="14" autocomplete="off" placeholder="Takma adın">
       <div id="paletler"></div>
-      <label for="desen">Atkı deseni</label>
-      <select id="desen"><option>Çift çizgi</option><option>Düz örgü</option><option>Çizgili</option></select>
+      <label for="desen">Atkı deseni ve ip rengi</label>
+      <div class="motif"><select id="desen"><option>Çift çizgi</option><option>Düz örgü</option><option>Enine çizgiler</option><option>Baklava</option><option>Anadolu kilimi</option><option>İsmim</option></select>
+      <select id="ipRenk" aria-label="Desen rengi"><option>Krem</option><option>Altın</option><option>Lacivert</option><option>Kızıl</option><option>Turkuaz</option></select></div>
+      <canvas id="ornek" width="512" height="96" aria-label="Atkı önizlemesi"></canvas>
       <div class="giyAlt"><button type="button" id="giyIptal">Vazgeç</button><button type="submit" class="ana">Kaydet</button></div>
     </form>
     <div class="kisa">
@@ -58,10 +60,11 @@
   <header><div><h2>Multiplayer</h2><p>En çok 10 kişi. Zirveye ilk çıkan turu alır, sonra herkes baştan başlar.</p></div><button id="oGeri" type="button">Geri dön</button></header>
   <div id="oGiris">
     <div class="alan"><label for="oAd">Üstünde yazacak ad</label><input id="oAd" maxlength="14" autocomplete="off" placeholder="Takma adın"></div>
-    <div class="oKart"><b>Oda kur</b><p>Dağı ve ayarları sen seç, çıkan kodla arkadaşlarını davet et.</p><button class="ana" id="oKur">Oda kur</button></div>
+    <div class="oKart"><b>Oda kur</b><select id="paylas" aria-label="Oda görünürlüğü"><option>Özel · Kodla giriş</option><option>Açık · Listede göster</option></select><button class="ana" id="oKur">Oda kur</button></div>
     <form id="oGir" class="oKart"><b>Odaya katıl</b><label for="oKod">Arkadaşının verdiği 5 harflik kodu yaz</label><div class="yan"><input id="oKod" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KODU"><button id="oGirB">Odaya katıl</button></div></form>
+    <section id="lobi"><div class="yan"><b>Açık odalar</b><button id="rastgele" disabled>Rastgele katıl</button></div><div id="odalar" aria-live="polite"></div></section>
     <p id="oYaz" role="status"></p>
-    <p class="kucuk">Oyuncuların cihazları birbirine doğrudan bağlanır. Kodu yalnız tanıdıklarına ver.</p>
+    <p class="kucuk">Oyuncuların cihazları birbirine doğrudan bağlanır. Açık odalarda adın ve oda kodun görünür. Özel oda kodunu yalnız tanıdıklarına ver.</p>
   </div>
   <div id="oIc" hidden>
     <div class="oSol"><span id="oBas">Oda kodu</span><b class="buyuk" id="oKodY"></b><button id="oPay">Arkadaşını davet et</button>

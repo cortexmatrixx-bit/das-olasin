@@ -19,7 +19,7 @@ export class Oda {
   }
   bagla() {
     if (this.bitti) return; clearTimeout(this.yeniT); const eski = this.ws; if (eski) { eski.onclose = eski.onmessage = eski.onerror = null; try { eski.close() } catch { } }
-    let ws; try { ws = new WebSocket(`${this.adres}?apikey=${ANAHTAR}&vsn=1.0.0`) } catch { return this.koptu() } this.ws = ws; this.konu = 'realtime:oda3-' + this.kod; /* 3: oda ayarları ve her tur başka dağ. Eski sürüm bunları bilmediği için onunla aynı odaya girilmez */ this.girildi = false; const zaman = setTimeout(() => { if (!this.girildi) this.koptu() }, 9000);
+    let ws; try { ws = new WebSocket(`${this.adres}?apikey=${ANAHTAR}&vsn=1.0.0`) } catch { return this.koptu() } this.ws = ws; this.konu = this.lobi ? 'realtime:das-lobi4' : 'realtime:oda4-' + this.kod; /* 4: görünüm, oda ayarları ve her tur başka dağ. Eski sürüm bunları bilmediği için onunla aynı odaya girilmez */ this.girildi = false; const zaman = setTimeout(() => { if (!this.girildi) this.koptu() }, 9000);
     ws.onopen = () => { this.jref = String(++this.ref); this.yolla('phx_join', { config: { broadcast: { ack: false, self: false }, presence: { enabled: true, key: this.ben.id }, private: false } }, this.jref) };
     ws.onclose = ws.onerror = () => { clearTimeout(zaman); this.koptu() };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data) } catch { return } this.sonGelen = performance.now(); if (m.topic !== this.konu) return; const p = m.payload || {};
@@ -31,14 +31,14 @@ export class Oda {
   }
   yolla(event, payload, ref = String(++this.ref)) { if (this.ws?.readyState !== 1) return false; this.ws.send(JSON.stringify({ topic: event === 'heartbeat' ? 'phoenix' : this.konu, event, payload, ref, join_ref: event === 'heartbeat' ? null : this.jref })); return true }
   /* odadakilere kendini tanıtır; hazır işareti değişince yeniden */
-  tanit(hz) { if (hz !== undefined) { if (this.hz === hz) return; this.hz = hz } if (this.girildi) this.yolla('presence', { type: 'presence', event: 'track', payload: { ad: this.ben.ad, who: this.ben.who, kr: this.ben.kr || '', t: this.t, hz: this.hz || 0 } }) }
+  tanit(hz) { if (hz !== undefined) { if (this.hz === hz) return; this.hz = hz } if (this.girildi) this.yolla('presence', { type: 'presence', event: 'track', payload: { ad: this.ben.ad, who: this.ben.who, stil:this.ben.stil, kr: this.ben.kr || '', t: this.t, hz: this.hz || 0 } }) }
   karakter(kr) { this.ben.kr = kr; clearTimeout(this.krT); this.krT = setTimeout(() => this.tanit(), 350) }
   yay(ev, o) { if (this.girildi) this.yolla('broadcast', { type: 'broadcast', event: ev, payload: { ...o, i: this.ben.id } }) }
   koptu(neden) { if (this.bitti) return; const ilk = this.girildi || this.acik; this.girildi = false; if (this.ws) { this.ws.onclose = this.ws.onerror = this.ws.onmessage = null; try { this.ws.close() } catch { } } this.acik = false; if (ilk || this.dene === 0) this.olay.baglanti(false, neden); clearTimeout(this.yeniT); this.yeniT = setTimeout(() => this.bagla(), Math.min(12000, 900 * 2 ** this.dene++) * (1 + Math.random() * .4)) }
   /* odadakiler: sıra, geliş zamanına göre. Kuran hep başta */
   uyelik(v, tam) {
-    this.ham = v; const once = new Set(this.uye.keys()), l = [...v].filter(([id, o]) => /^[A-Z0-9]{8}$/.test(id) && typeof o.ad === 'string').map(([id, o]) => ({ id, ad: this.olay.ad(o.ad), who: o.who === 'm' ? 'm' : 'w', kr: this.olay.kr(o.kr), t: +o.t || 0, hz: o.hz === 1 })).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
-    if (!v.has(this.ben.id)) l.push({ id: this.ben.id, ad: this.ben.ad, who: this.ben.who, kr: this.ben.kr || '', t: this.t || Date.now() });
+    this.ham = v; const once = new Set(this.uye.keys()), l = [...v].filter(([id, o]) => /^[A-Z0-9]{8}$/.test(id) && typeof o.ad === 'string').map(([id, o]) => ({ id, ad: this.olay.ad(o.ad), who: o.who === 'm' ? 'm' : 'w', stil:stil(o.stil), kr: this.olay.kr(o.kr), t: +o.t || 0, hz: o.hz === 1 })).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
+    if (!v.has(this.ben.id)) l.push({ id: this.ben.id, ad: this.ben.ad, who: this.ben.who, stil:this.ben.stil, kr: this.ben.kr || '', t: this.t || Date.now() });
     const sira = l.findIndex(o => o.id === this.ben.id); if (sira >= EN_COK && !this.D?.sk?.[this.ben.id]) { this.cik(); this.olay.dolu(); return }
     this.uye = new Map(l.slice(0, EN_COK).map((o, i) => [o.id, { ...o, i }])); const yeni = !this.acik; if (tam) { this.acik = true; this.acT = performance.now(); if (yeni) this.olay.baglanti(true) }
     for (const id of once) if (!this.uye.has(id)) this.esSil(id);
@@ -105,3 +105,36 @@ export class Oda {
   cik() { if (this.bitti) return; if (this.girildi) this.yolla('phx_leave', {}); this.bitti = true; clearInterval(this.saat); clearTimeout(this.yeniT); document.removeEventListener('visibilitychange', this.geri); removeEventListener('online', this.geri); removeEventListener('pagehide', this.kapan); for (const id of [...this.es.keys()]) this.esSil(id); if (this.ws) { this.ws.onclose = this.ws.onerror = this.ws.onmessage = null; const w = this.ws; setTimeout(() => { try { w.close() } catch { } }, 150) } }
 }
 export const kimlik = () => rast(8);
+
+export const stil=s=>[6,6,6,6,6,5].map((n,i)=>Array.isArray(s)&&Number.isInteger(s[i])&&s[i]>=0&&s[i]<n?s[i]:0);
+
+// Lobi yalnızca açık oda kurucularının varlığını izler. Oyun paketleri bu kanala girmez.
+export class Lobi extends Oda {
+  constructor(adres,goster,oda){
+    super({id:kimlik()},{baglanti:()=>goster?.([],'Listeye yeniden bağlanılıyor…')},adres);
+    this.lobi=true;this.goster=goster;this.oda=oda;
+    goster?.([],'Odalar aranıyor…');
+    this.gir('',false);
+  }
+  tanit(){
+    this.son=null;
+    this.ilan();
+  }
+  ilan(){
+    const o=this.oda;
+    if(!o||!this.girildi)return;
+    const veri=o.evSahibi&&o.girildi?{kod:o.kod,ad:o.ben.ad,n:o.uye.size,bekle:o.D.f==='bekle'}:null;
+    const s=JSON.stringify(veri);
+    if(s===this.son)return;
+    this.son=s;
+    this.yolla('presence',{type:'presence',event:veri?'track':'untrack',payload:veri||{}});
+  }
+  nabiz(){super.nabiz();this.ilan()}
+  geldi(){}
+  uyelik(v){
+    this.ham=v;
+    if(!this.goster)return;
+    const liste=[...v.values()].filter(r=>typeof r.kod==='string'&&r.kod.length===5&&kodTemiz(r.kod)===r.kod&&typeof r.ad==='string'&&r.ad.length<=14&&Number.isInteger(r.n)&&r.n>0&&r.n<=EN_COK&&typeof r.bekle==='boolean');
+    this.goster(liste);
+  }
+}
