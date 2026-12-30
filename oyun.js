@@ -104,63 +104,35 @@ const coz = b => { const t = atob(b), u = new Uint8Array(t.length); for (let i =
 function cantasiz(g, ix, son = 1e9) { const t = g.attributes.tg.array, p = g.attributes.position, I = ix.array, c = new Uint8Array(p.count), r = []; for (let i = 0; i < p.count; i++) { const k = t[i * 4]; c[i] = k > 1 && k < 7 && k !== 3 && p.getY(i) < 23600 ? 1 : 0 } for (let i = 0; i < Math.min(I.length, son); i += 3) if (!(c[I[i]] | c[I[i + 1]] | c[I[i + 2]])) r.push(I[i], I[i + 1], I[i + 2]); return new THREE.BufferAttribute(new Uint32Array(r), 1) }
 /* oyuncunun sırt çantası tek başına: elde taşınır, yere konur. Üst kulpu sıfır noktasında, aşağı sarkar; boyu userData.h */
 function cantaKur(who) { const b = A[who], a = b.g.attributes, t = a.tg.array, p = a.position, I = b.ix[1].array, P = [], C = [], pal = RENK[who].map(c => new THREE.Color(c)), var1 = i => { const k = t[i * 4]; return k > 1 && k < 7 && k !== 3 && p.getY(i) < 23600 }; for (let i = 0; i < I.length; i += 3) if (var1(I[i]) && var1(I[i + 1]) && var1(I[i + 2])) for (let j = 0; j < 3; j++) { const q = I[i + j]; P.push(p.getX(q) / 16000, p.getY(q) / 16000, p.getZ(q) / 16000); C.push(...pal[t[q * 4]].toArray()) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeBoundingBox(); const B = g.boundingBox; g.translate(-(B.min.x + B.max.x) / 2, -B.max.y, -(B.min.z + B.max.z) / 2); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; m.userData.h = B.max.y - B.min.y; m.userData.g = [B.max.x - B.min.x, B.max.z - B.min.z]; return m }
-// Aynı köşe sırası korunur, konuşma ve göz hareketleri mevcut noktaları kullanır.
-function kapakYuzu(g){
+// İlk oyuncunun saçını başa yatır. Yüz, ağız ve göz noktaları değişmez.
+function duzSac(g){
   const {position:p,tg,tu}=g.attributes;
-  const gec=(a,b,x)=>{const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q)};
   for(let i=0;i<p.count;i++){
-    let x=p.getX(i)/16000,y=p.getY(i)/16000,z=p.getZ(i)/16000;
-    const grup=tg.getX(i),ax=Math.abs(x);
-    if(grup===3&&z>.042){p.setY(i,p.getY(i)-Math.round(440*gec(.042,.10,z)));continue}
-    if(y<1.54)continue;
-    if(grup===6||grup===7){
-      if(y<1.69)continue;
-      x*=.86;z*=.96;y+=.035;
-      if(grup===6&&z>.04)z+=.011*gec(.04,.08,z)*(1-gec(.09,.135,z));
-    }else if(grup===1||grup===0&&tu.getX(i)>.5){
-      const on=gec(.045,.105,z),cene=gec(1.54,1.58,y)*(1-gec(1.60,1.66,y))*on;
-      const burun=gec(.131,.15,z)*(1-gec(.011,.031,ax))*gec(1.625,1.65,y)*(1-gec(1.657,1.686,y));
-      const sac=gec(1.682,1.744,y),tepe=gec(1.742,1.84,y);
-      x*=1+.22*cene*gec(.03,.055,ax)-.19*burun-.20*sac;
-      // Dudak ve ağız içi aynı yerde kalır.
-      const alt=1-gec(1.578,1.6,y);
-      z+=.006*cene*alt-.006*burun;
-      y-=.002*cene*alt;
-      // Şakakları daralt, üst tutamları geriye ve yana yatır.
-      const tutam=Math.sin(172*x+35*z+48*y);
-      z-=tepe*(.055+.012*tutam);
-      x-=tepe*.027;
-      y+=tepe*(.011*tutam+.004)+.009*sac*on;
-      const bant=gec(1.679,1.726,y)*(1-gec(1.764,1.802,y));
-      const r=Math.hypot(x/.094,(z-.009)/.107);
-      const oran=1-bant*Math.max(0,1-1/Math.max(.001,r));
-      x*=oran;z=.009+(z-.009)*oran;
-    }else continue;
-    p.setXYZ(i,Math.round(x*16000),Math.round(y*16000),Math.round(z*16000));
+    const tur=tg.getX(i),x=p.getX(i)/16000,y=p.getY(i)/16000,z=p.getZ(i)/16000;
+    if(tur===3&&z>.042)p.setY(i,p.getY(i)-Math.round(440*Math.min(1,(z-.042)/.058)));
+    if(y<1.685)continue;
+    if(tur===6&&y>1.69){p.setX(i,Math.round(p.getX(i)*.843));
+      if(z>.045)p.setZ(i,p.getZ(i)+Math.round(260*Math.min(1,(z-.045)/.04)*Math.min(1,Math.abs(x)/.042)));
+      continue}
+    if(tur!==1&&(tur!==0||tu.getX(i)<.5))continue;
+    const yan=Math.min(1,Math.max(0,(Math.abs(x)-.072)/.022));
+    const ust=Math.min(1,Math.max(0,(y-1.725)/.06));
+    const agirlik=Math.min(1,(y-1.685)/.04)*Math.max(yan,ust);
+    const tepe=Math.max(0,y-1.748);
+    const kat=tur===1 ? .93:1;
+    p.setXYZ(i,Math.round(16000*x*(1-.209*agirlik)*kat),
+      Math.round(16000*(y-tepe*(tur===1 ? .52:.46)-ust*.003*Math.sin(110*x+19*z))),
+      Math.round(16000*(z*(1-.14*agirlik)*kat-.014*ust)));
   }
 }
 function govde(j) { /* köşeler ortak, üç ayrıntı düzeyi yalnız üçgen listesinde ayrılır */
   const g = new THREE.BufferGeometry(), ib = (a, n, z) => new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(a, 4), n, 0, z); g.setAttribute('position', ib(new Int16Array(coz(j.p)), 3, false)); g.setAttribute('normal', ib(new Int8Array(coz(j.no)), 3, true)); g.setAttribute('tu', new THREE.BufferAttribute(new Uint16Array(coz(j.u)), 2, true)); g.setAttribute('bI', new THREE.BufferAttribute(new Uint8Array(coz(j.bi)), 4)); g.setAttribute('bW', new THREE.BufferAttribute(new Uint8Array(coz(j.bw)), 4, true)); g.setAttribute('tg', new THREE.BufferAttribute(new Uint8Array(coz(j.t)), 4));
   return { g, ix: j.i.map(x => new THREE.BufferAttribute(new Uint32Array(coz(x)), 1)), kuyruk: j.kuyruk };
 }
-function dagciDoku(t,resim){
-  // Mont, gözler ve ağız içi eski atlasın kendi yerlerinde kalır.
-  const c=document.createElement('canvas'),g=c.getContext('2d');
-  c.width=t.image.width;c.height=t.image.height;
-  g.drawImage(t.image,0,0);
-  const w=c.width/2;
-  g.save();g.translate(w,0);g.scale(w,w);
-  g.beginPath();g.moveTo(0,0);g.lineTo(1,0);g.lineTo(1,.545);
-  g.lineTo(.69,.7);g.lineTo(.31,.7);g.lineTo(0,.545);g.closePath();g.clip();
-  g.drawImage(resim,0,0,1,1);
-  g.restore();t.image=c;t.needsUpdate=true;
-}
 async function load() {
   let done = 0; const bar = () => $('yB').firstElementChild.style.width = ++done / 16 * 100 + '%', js = async n => { const r = await fetch(`model/${n}.json`); if (!r.ok) throw new Error(n); const j = await r.json(); bar(); return j }, L = new THREE.TextureLoader(), tx = async (n, renk) => { const t = await L.loadAsync('model/' + n); if (renk) t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; bar(); return t };
-  const yuz=new THREE.ImageLoader().loadAsync('model/dagci.jpg').catch(()=>null);
   const S = snd.fetchAll().then(bar), T = Promise.all(['w', 'm'].flatMap(k => [tx(k + '_renk.jpg'), tx(k + '_kabart.jpg'), tx(k + '_sac.png')])), AT = Promise.all([tx('a_renk.jpg'), tx('a_kabart.jpg'), tx('a_sac.png'), tx('w_tutam.png')]), [w, m, h, a] = await Promise.all([js('w'), js('m'), js('hareket'), js('a')]), t = await T, at = await AT; await S; snd.ekler();
-  const portre=await yuz;if(portre)dagciDoku(t[3],portre);
-  m.lamp[1]+=.035; m.lamp[2]*=.96; kur(w, m, h, a); A.w = govde(w); A.m = govde(m); kapakYuzu(A.m.g); A.a = govde(a); await Promise.all([agiz.veri('w', A.w.g), agiz.veri('m', A.m.g), elVeri('w', A.w.g), elVeri('m', A.m.g), elVeri('a', A.a.g)]); A.wSac = at[3]; uAna = { renk: at[0], kabart: at[1], sac: at[2] }; cur.set(FP.zafer); son.set(cur);
+  kur(w, m, h, a); A.w = govde(w); A.m = govde(m); duzSac(A.m.g); A.a = govde(a); await Promise.all([agiz.veri('w', A.w.g), agiz.veri('m', A.m.g), elVeri('w', A.w.g), elVeri('m', A.m.g), elVeri('a', A.a.g)]); A.wSac = at[3]; uAna = { renk: at[0], kabart: at[1], sac: at[2] }; cur.set(FP.zafer); son.set(cur);
   for (const [i, k] of ['w', 'm'].entries()) { const o = { ...U, tC: { value: t[i * 3] }, tK: { value: t[i * 3 + 1] }, tS: { value: t[i * 3 + 2] } }; uSt[k] = { ...o, tB: tBst, uSa: { value: i } }; uHe[k] = { ...o, uSacR: {value:new THREE.Vector4(0,0,0,0)}, /* oğlanın saç kartları yalnız başın kenarında görünür, tepeden ip gibi durmaz */ uSk: { value: i }, ...agiz.kisi(k), tB: tBhe, uL, uYum, uEl, uSirt, uTon, pal: { value: RENK[k].map(c => new THREE.Color(c)) } } }
   $('yT').textContent = 'Dağ kuruluyor…'; await new Promise(r => setTimeout(r, 20)); U.tN.value = M.noiseTex(); if (HAFIF) [U.tDu.value, U.tZe.value, U.tDa.value] = pisir(ren, U.tN.value); build(); bar();
 }
