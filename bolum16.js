@@ -73,7 +73,20 @@ export class Istasyon extends Gol {
     B.zm && 0; this.istasyon(R); this.gecit(R); this.kamp(R); this.durak(R);
     this.K = this.bz = new Karabas(this); this.hep = [this.K]; this.eld = eldivenKur(M); this.eld.visible = false; this.g.add(this.eld);
     /* ağaçlar: yolların dışında, istasyonun ve geçidin çevresi sık */ this.orman({ kenar: (x, z) => dis(x, z) }, { sd: 61, ara: HAFIF ? 7.2 : 4.4, sinir: 1.1, uz: 22, genc: .36, atla: (x, z) => z > -30 && z < -2 && dis(x, z) < 2.4 || Math.abs(x) < 3 || Math.abs(x) < 6 && z > -34 && z < 0 || x < -8 && x > -17 && z > -72 && z < -46 }); this.ufuk();
-    for (const [x, z, r] of [[-6.4, -88, 1.7], [6.8, -81, 1.9], [13.5, -57, 2], [6.4, -44, 1.6], [-13, -1, 1.9], [12.6, 5, 2.1], [-9.8, 20, 1.8], [10, 42, 1.9], [-8.4, 60, 1.6], [8.6, 74, 1.9], [-8.3, 88, 1.8]].filter((q, i) => !HAFIF || i % 3 === 0)) this.kaya(x, z, r, r * 1.1); vadi(this, -1); vadi(this, 1);
+    // Geçidi iki yandan kapatan dağın ardındaki uzak vadiyi telefonda çizme.
+    if (HAFIF) {
+      this.vadiler = [new THREE.Group(), new THREE.Group()];
+      this.g.add(...this.vadiler);
+    }
+    for (const [x, z, r] of [[-6.4, -88, 1.7], [6.8, -81, 1.9], [13.5, -57, 2], [6.4, -44, 1.6], [-13, -1, 1.9], [12.6, 5, 2.1], [-9.8, 20, 1.8], [10, 42, 1.9], [-8.4, 60, 1.6], [8.6, 74, 1.9], [-8.3, 88, 1.8]].filter((q, i) => !HAFIF || i % 3 === 0)) {
+      const tas = this.kaya(x, z, r, r * 1.1);
+      if (HAFIF) this.vadiler[z < -30 ? 0 : 1].add(tas);
+    }
+    for (const yon of [-1, 1]) {
+      const ilk = this.g.children.length;
+      vadi(this, yon);
+      if (HAFIF) this.vadiler[yon < 0 ? 0 : 1].add(...this.g.children.slice(ilk));
+    }
     this.kalpKoy(KOLLAR[0][2][0] - .8, W.h(KOLLAR[0][2][0] - .8, KOLLAR[0][2][1]), KOLLAR[0][2][1]);
     const c = { 54: [1, -94], 55: [.6, -45.6], 56: [-1.6, 4], 57: [-2.4, 5.2] }[k]; Object.assign(me, { x: c[0], z: c[1], yaw: 0 }); this.guv = [c[0], c[1], undefined, 0]; this.ilkY = 99;
     this.at = { gor: k > 54, sus: k > 54, dost: k > 54, d1: k > 55 ? 1 : 0, d2: k > 55 ? 1 : 0, sicak: k > 56, uyku: k > 56, su: 0, buz: 1, mk: 0, kac: 0, cat: k > 55 ? 3 : 0 }; if (k > 54) { this.K.koy(c[0] + 1.2, c[1] + .8, 0); this.K.nesH = .4 } else { this.K.koy(KBAS[0], KBAS[1], -2.75); this.K.h.oyna('uzgun', 0) } if (k > 55) for (const q of YIG) q.u = 1; if (k === 57) { this.atesYak(1); this.at9.kor = 1 } this.isaretler(); if (k > 55) this.kutukYaz(1, 1); this.yigYaz(); this.tren.g.visible = false
@@ -299,6 +312,14 @@ export class Istasyon extends Gol {
   kurtYaz(dt) { const C = this.cu; this.K.adim(dt, { h: (x, z) => Math.max(this.o.W.h(x, z), this.zemin(x, z) ?? -99) }); /* ağzındaki dal */ const kd = this.dl9[2], g = kd.tas && !kd.al ? kd.G : C.st === 'agiz' ? C.G : null; if (g) { const p = this.K.agiz(); g.position.copy(p); g.rotation.set(0, this.K.yaw, 0) } }
   isikGuncel(dt) { const h = this.hv, H = HAVA[this.hv9], k = this.hvH ? 1 : son(this.sn ? .9 : .5, dt), L = this.L; this.hvH = 0; for (const q in H) if (Array.isArray(H[q])) H[q].forEach((v, i) => { h[q][i] += (v - h[q][i]) * k }); else h[q] += (H[q] - h[q]) * k; L.sis.setRGB(...h.sis); L.yog = h.yog; L.ust.setRGB(...h.ust); L.alt.setRGB(...h.alt); L.hemi = h.hemi; L.gunes.setRGB(...h.gun); L.guc = h.guc; L.yon.set(...h.yon).normalize(); L.gok.uf.copy(L.sis); L.gok.te.setRGB(...h.te); L.gok.br.setRGB(...h.br); L.gok.gr?.setRGB(h.br[0] * .8, h.br[1] * .8, h.br[2] * .8); L.cevre = this.hv9 === 'gece' ? .25 : .5; for (const u of this.uf) u.m.color.copy(u.a).multiplyScalar(this.hv9 === 'gece' ? .35 : 1).lerp(L.sis, .68); this.kM9 = h.kar; this.rz.set(this.hv9 === 'tipi' ? 3.2 : .5, 0, -.9) }
   ciz(dt, saat, mode, J, root, kam) {
+    if (this.vadiler) {
+      const goz = kam || this.o.me;
+      this.vadiler[0].visible = goz.z < -4 || goz.y > G0 + 8;
+      this.vadiler[1].visible = goz.z > -30 || goz.y > G0 + 8;
+      // Adam'ın konumu kemiklerde. Dağın ardındaki sahibi de istasyonla gizle.
+      if (this.sh) this.sh.e.visible = this.ksk.visible = this.shK.visible = this.vadiler[0].visible;
+      this.golge = this.faz === 57 ? 17 : 30;
+    }
     this.goz = kam; const { me } = this.o, S = this.sn, dd = Math.min(dt, .05), f = this.at9, T = this.tren, A = this.at; this.isikGuncel(dd); if (S) this.lamba = 0; if (!S) this.duy = this.faz === 54 && A.gor ? 'mz_vefa' : this.faz === 56 && f.yan ? 'mz_dost' : null; this.aksiyon(dd, A.kac && !(S?.ad === 'atla' && S.zz) ? 'aksiyon' : null, this.duy || (this.faz === 55 ? 'mz_sakin' : null)); if (this.muz === this.duy) this.mG = .40;
     { const u = f.yan ? 1 : 0; f.t += u * dd; const g = f.kor ? .32 : us(0, 2.2, f.t); f.al.forEach((e, i) => { e.visible = u > 0; const s = g * (i ? .62 : .95); e.scale.set(s * 1.15, s * 1.5, 1) }); this.isL.intensity = f.yan ? g * (this.hv9 === 'gece' ? 13 : 3) * (1 + .10 * Math.sin(saat * 11) * Math.sin(saat * 6.7)) : 0; snd.level('ates', f.yan ? .5 * g * us(14, 2, Math.hypot(me.x - f.x, me.z - f.z)) : 0) }
     /* sahibi: kasket ve kalp taş gövdeye oturur */ if (this.sh?.J) { const h = this.sh, s = Math.sin(h.yaw), c = Math.cos(h.yaw); if (!this.shY) { this.shY = 1; const q = new THREE.Quaternion().setFromAxisAngle(YA, h.yaw).multiply(h.J.Q[5]); this.ksk.quaternion.copy(q); this.ksk.position.copy(h.J.P[5]).applyMatrix4(h.kok).add(V(0, .128, .012).applyQuaternion(q)); this.shP = h.J.P[3].clone().applyMatrix4(h.kok) } this.shK.position.copy(this.shP).add(V(s * .19, .04, c * .19)); this.shK.rotation.y = h.yaw; const v = .5 + .5 * Math.sin(saat * 2.3); this.shM.emissiveIntensity = .9 + 1.0 * v; this.shL.position.copy(this.shP).add(V(s * .5, .05, c * .5)); this.shL.intensity = me.z < -36 ? .5 + .4 * v : 0 }

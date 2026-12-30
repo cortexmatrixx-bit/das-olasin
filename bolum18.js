@@ -473,7 +473,13 @@ class Fener extends Deniz {
       if(this.c70?.in)a.y=Math.max(a.y,this.kumY(a.x,a.z)+.6,1.45)
       if(this.ic&&!this.disT&&this.tur>140)a.y=Math.max(a.y,m.y+1.65)
       // Alttan bakarken sahanlık zincirdeki gövdeyi örtmesin. Yatay bakış serbest.
-      if(this.zAdim)a.y=Math.max(a.y,m.y+1.65)
+      if(this.zAdim){
+        // Kenardaki basamağın arkasından bakmak yerine taşıyıcı boşluğun içine yaklaş.
+        const c=this.zAdim,w=us(0,.36,c.t)*(c.birak==null?1:us(.76,.34,c.t-c.birak));
+        a.x=mix(a.x,X+1.12-.68*sin(y),w);
+        a.z=mix(a.z,Z-.55-.75*cos(y),w);
+        a.y=mix(a.y,m.y+1.67+.74*sin(e),w)
+      }
       return [68,15]
     }
     const lens=this.hazirKam(a,b,dik),m=this.o.me,c=this.c70;
@@ -748,8 +754,8 @@ class Fener extends Deniz {
     this.kiris.visible=false;
     // Merdiven boyunca uzanan demir yok. Üst halkalar sahanlığın
     // altından iner, alttakiler tutuş noktasıyla birlikte sallanır.
-    this.aski=grup(-1.61,16.65,.77);
-    this.zincir=grup(-1.61,16.65,.77);
+    this.aski=grup(-.91,17.97,.77);
+    this.zincir=grup(-.91,17.97,.77);
     const halkaGeo=new THREE.TorusGeometry(.09,.022,5,9);
     const halkalar=(ebeveyn,n,yon)=>{
       const dizi=new THREE.InstancedMesh(halkaGeo,pirinc,n);
@@ -761,7 +767,7 @@ class Fener extends Deniz {
       }
       dizi.castShadow=dizi.receiveShadow=true;ebeveyn.add(dizi)
     };
-    halkalar(this.aski,32,1);halkalar(this.zincir,27,-1);
+    halkalar(this.aski,26,1);halkalar(this.zincir,27,-1);
     this.aski.visible=this.zincir.visible=false;
     // Fenercinin köşesi ve defteri.
     kutu(.92,.5,.59,tahta,.86,6.39,-4.19);
@@ -1103,6 +1109,9 @@ class Fener extends Deniz {
   }
   kamSinir(p){
     super.kamSinir(p);
+    if(!this.ic&&!this.sessiz&&!this.kacis&&Math.abs(p.x-X-2.45)<1.52&&p.z<Z-7.5&&p.z>Z-21.9){
+      p.y=Math.max(p.y,this.rihtim(Z-p.z)+.38)
+    }
     if(this.ic&&!this.kacis&&this.tur<1&&p.z<Z-4.36)p.z=Z-4.36;
     if(!this.ic&&!this.sessiz&&!this.kacis&&this.konu==='kapi'&&this.o.me.z<Z-5.2&&p.z>Z-5.18){
       p.z=Z-5.18;
@@ -1177,7 +1186,7 @@ class Fener extends Deniz {
     const r=hypot(x-X,z-Z),h=y-Y;
     if(h<0||r>5.3)return false;
     if(this.kacis){
-      if(this.zincir.visible&&h>this.zincir.position.y-5.95&&h<this.zincir.position.y+7.15){
+      if(this.zincir.visible&&h>this.zincir.position.y-5.95&&h<this.zincir.position.y+5.89){
         const q=this.zincir.position,el=this.elZincir;
         const d=el?clamp((q.y-h)/Math.max(.1,Y+q.y-el.y)):0;
         const a=X+q.x,b=Z+q.z;
@@ -1531,7 +1540,8 @@ class Fener extends Deniz {
   }
   // Zincirin son halkası küresel bir yay çizer. İkinci basış bırakır.
   halka(u){
-    const d=V(1.05*u,-1,2.3*u).normalize();
+    // Tutuşta basamağın altına sarkma. Yayın ilk ucu kuyunun içinde kalır.
+    const d=V(.4*u-.045,-1,1.54*u+.105).normalize();
     d.y=-Math.sqrt(Math.max(.01,1-d.x*d.x-d.z*d.z));
     return d.multiplyScalar(5.72).add(this.zincir.position).add(this.detay.position)
   }
@@ -1659,7 +1669,7 @@ class Fener extends Deniz {
     // Mercek sahanlıktan kopunca zincir de kuyuya düşer.
     if(this.av&&this.aski.visible){
       const t=this.t-this.av.t;
-      this.aski.position.y=this.zincir.position.y=16.65-4.9*t*t;
+      this.aski.position.y=this.zincir.position.y=17.97-4.9*t*t;
       if(t>2.21)this.aski.visible=this.zincir.visible=false
     }
     const el=this.elZincir=this.halka(this.zAc);

@@ -885,7 +885,7 @@ function camera(dt) {
   else {
     view.idle += dt; if (sev === 8 && s8.sal > 0 && s8.salY) view.yaw += wrap(Math.atan2(s8.salY.x - me.x, s8.salY.z - me.z) - view.yaw) * (1 - Math.exp(-dt / s8.zaman * 1.6 * s8.sal)); /* serapta göz anaya kilitlenir */ if (touch && view.idle > 1.5 && me.v > 1) view.yaw += wrap(me.yaw - view.yaw) * dt * .9; if (mode === 'tas') view.yaw += dt * .3;
     const fx = Math.sin(view.yaw), fz = Math.cos(view.yaw), gg = W.grad(me.x, me.z); view.sl = (view.sl || 0) + (clamp(gg[0] * fx + gg[1] * fz, -.5, 1.2) - (view.sl || 0)) * (1 - Math.exp(-dt * 2)); const pt = view.pitch - view.sl * .42, cp = Math.cos(pt), sp = Math.sin(pt), dik = innerWidth < innerHeight, D0 = mode === 'tas' ? 3.6 : k.d * (dik ? 1.25 : 1), sx = k.s * (dik ? .2 : 1) + (view.ic = mix(view.ic || 0, evde ? (dik ? .3 : .8) : 0, 1 - Math.exp(-dt * 4))); let d = D0; const ox = me.x - fz * sx, oz = me.z + fx * sx; for (let i = 2; i <= 10; i++) { const q = D0 * i / 10, y = h + .25 + sp * q; if (y < W.h(ox - fx * cp * q, oz - fz * cp * q) + .3 || (orm ? !s9.dk && s9.s.dolu?.(ox - fx * cp * q, y, oz - fz * cp * q) : s2.evIci(ox - fx * cp * q, y, oz - fz * cp * q))) { d = Math.max(1.3, q - .4); break } }
-    v1.set(ox - fx * cp * d, h + .25 + sp * d, oz - fz * cp * d); v1.y = Math.max(v1.y, W.h(v1.x, v1.z) + .35); v2.set(ox + fx * 4, h + .1 - sp * 4, oz + fz * 4); if (me.v > 4) fov += 3; if (sev === 3 && s3.faz === 'kizak' && mode === 'oyun') fov += clamp((s3.v - 6) / 10) * 16; if (sev === 8) { fov -= 25 * s8.sal; if (s8.ev.kisalt(V(me.x, me.y + 1.5, me.z), v1)) sm = 22 }
+    v1.set(ox - fx * cp * d, h + .25 + sp * d, oz - fz * cp * d); v1.y = Math.max(v1.y, W.h(v1.x, v1.z) + .35); v2.set(ox + fx * 4, h + .1 - sp * 4, oz + fz * 4); if (me.v > 4) fov += 3; if (sev === 3 && s3.faz === 'kizak' && mode === 'oyun') fov += clamp((s3.v - 6) / 10) * 16; if (sev === 8) { fov -= 25 * s8.sal; if (s8.ev?.kisalt(V(me.x, me.y + 1.5, me.z), v1)) sm = 22 }
     /* evde duvarın arkasına kaçma */ if (Math.hypot(me.x - W.ev.x, me.z - W.ev.z) < 9 && me.y > ev.y - 2) { const b = V(me.x, me.y + 1.5, me.z); if (evde) { v1.y = Math.min(v1.y, ev.y + YUK - .3); fov += 8 } if (ev.kisalt(b, v1) || yik.kisalt(b, v1)) sm = 22 }
     if (karda && s3.faz === 'kizak' && mode === 'oyun' && s3.t < 1.9) { /* önce arkadan gelen çığ görünür */ const f = Math.atan2(me.vx, me.vz) + .35; v1.set(me.x + Math.sin(f) * 5.2, 0, me.z + Math.cos(f) * 5.2); v1.y = Math.max(me.y + .9, W.h(v1.x, v1.z) + .5); v2.set(me.x, me.y + 1.7, me.z); fov = 66; sm = 30; view.don = 1 } else if (view.don) { view.don = 0; view.snap = true }
     if (mode === 'acilis') { /* dağın önünden süzülür, oyuncuya doğru iner */
@@ -903,7 +903,20 @@ const gorur = (x, y, z, pay = .12, r = 1.6) => { if (hepsi) return true; const c
 const ardinda = (s, c) => { if (hepsi) return false; const y1 = s.y + 4.5; for (let t = .06; t < .9; t += .07) if (W.h(c.x + (s.x - c.x) * t, c.z + (s.z - c.z) * t) > c.y + 1 + (y1 - c.y - 1) * t + 1) return true; return false };
 let kamEv = false, lodT = 0; const lodD = V(), lodP = V(); const root = new THREE.Matrix4(), rq = new THREE.Quaternion(), YA = V(0, 1, 0);
 function lod() {
-  if (HAFIF) for (const m of land.t) { const s = m.geometry.boundingSphere, u = s.center.distanceTo(cam.position) - s.radius, i = m.ix[cfg.q && u < (cfg.q > 1 ? 24 : 12) ? 1 : u > [30, 42, 60][cfg.q] ? 2 : 0]; if (m.geometry.index !== i) m.geometry.setIndex(i) }
+  if (HAFIF) {
+    const k = orm ? s9.k : 0, durak = k === 57 || k === 63, tren = k >= 58 && k <= 60;
+    const uzak = durak ? 21 : cfg.q > 1 ? 60 : cfg.q ? 42 : 30;
+    for (const m of land.t) {
+      const s = m.geometry.boundingSphere;
+      let u = s.center.distanceTo(cam.position) - s.radius;
+      // Su durağında ve batıkta yüksek yamaç yüzünden küre aşağıdaki ovaya kadar taşıyor.
+      // 25 m'lik döşemenin en yakın kenarı da uzaktaysa uzak diziyi kullan.
+      if (durak) u = Math.max(u, Math.abs(s.center.x - cam.position.x) - 12.5, Math.abs(s.center.z - cam.position.z) - 12.5);
+      // Hareketli trenin altındaki sabit düzlem 60 m aşağıda. Asıl hat kendi ağında.
+      const i = m.ix[tren ? 2 : cfg.q && u < (durak ? 10 : cfg.q > 1 ? 24 : 12) ? 1 : u > uzak ? 2 : 0];
+      if (m.geometry.index !== i) m.geometry.setIndex(i)
+    }
+  }
   if (HAFIF && landG.attributes.bz.version !== bzV) { bzV = landG.attributes.bz.version; doseEs(0, 0, FN - 1, FN - 1, ['bz']) }
   if (HAFIF && s3?.cam) suz(s3.cam, gorur, me); if (HAFIF && hv?.p.cam) suz(hv.p.cam, gorur, me);
   lodD.copy(kon.d); lodP.copy(cam.position); const n = {}; for (const k in crowd) n[k] = 0; let hi = 0; const near = [], fx = view.at.x - cam.position.x, fz = view.at.z - cam.position.z, c = cam.position, hold = arrows.filter(a => a.t > 0).map(a => a.s), lim = (HAFIF ? [[1.8, 4.5, 11, 24], [2.2, 6, 14, 30], [2.8, 8, 20, 42]] : [[4, 14], [6, 20], [11, 34]])[cfg.q];
