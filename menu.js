@@ -16,7 +16,7 @@ export const renkler = [
   ['Mont',['174e96','145a55','903934','e49528','555366','c6c1ad']],
   ['Atkı',['d7301f','e89c27','315eae','19796b','e1ddcf','412248']],
   ['Çanta',['d9791a','445833','8a363d','333e50','387995','baa285']],
-  ['Kask',['4e6373','653f2b','995239','c29460','73747b','bcbabb']]
+  ['Saç',['211b18','653f2b','995239','c29460','73747b','bcbabb']]
 ];
 
 // Tek iskelet ve aynı giysi malzemeleri. Menüde dağın tamamını tekrar çizme.
@@ -110,7 +110,7 @@ export function anaMenu(cfg,save,temizAd,touch,uygula) {
     liste.forEach((r,j)=>{
       const b=document.createElement('button');
       b.type='button';b.style.setProperty('--boya','#'+r);
-      b.title=ad+' · '+[['Mavi','Petrol','Bordo','Hardal','Füme','Kum'],['Kırmızı','Altın','Mavi','Yeşil','Krem','Mor'],['Turuncu','Haki','Bordo','Lacivert','Petrol','Kum'],['Çelik','Kahve','Kızıl','Sarı','Gri','Gümüş']][i][j];
+      b.title=ad+' · '+[['Mavi','Petrol','Bordo','Hardal','Füme','Kum'],['Kırmızı','Altın','Mavi','Yeşil','Krem','Mor'],['Turuncu','Haki','Bordo','Lacivert','Petrol','Kum'],['Siyah','Kahve','Kızıl','Sarı','Gri','Gümüş']][i][j];
       b.setAttribute('aria-label',b.title);
       b.onclick=()=>{secim[i]=j;boya()};
       grup.append(b);

@@ -84,33 +84,45 @@ export function skinned(U, live) {
   m.onBeforeCompile = s => {
     if (live) { s.uniforms.uSacR = { value: new THREE.Vector4(0,0,0,0) }; s.uniforms.uTon = { value: new THREE.Vector4(1, 1, 1, 0) }; s.uniforms.uYum = { value: new THREE.Vector2() }; s.uniforms.uEl = { value: new Float32Array(10) }; s.uniforms.tEl = { value: EL }; s.uniforms.uSirt = { value: 0 }; Object.assign(s.uniforms, sessiz()) } Object.assign(s.uniforms, U); /* uTon: uyanan insanların mont rengi, w=1 açık */
     s.vertexShader = sub(s.vertexShader, '#include <common>', `#include <common>\n${live || !HAFIF ? SKIN : SK2}${live ? YUM + AGZ + 'uniform float uSk;' : ''}attribute vec2 tu;varying vec2 vU;${live ? '' : 'attribute vec4 iR;varying vec4 vR;'}varying vec3 rP,wP,wN;flat varying float vT;varying float vH;`,
-      '#include <beginnormal_vertex>', `mat4 SK=sk(${live ? '0' : 'int(iR.x+.5)'});vec3 yP=position/16000.,yN=normal;${live ? 'yum(yP,yN);if(uSk>.5&&tg.x>.5&&tg.x<1.5)yN=normalize(yP-vec3(0.,1.70,.0));' : ''}vec3 objectNormal=normalize(mat3(SK)*yN);`,
+      '#include <beginnormal_vertex>', `mat4 SK=sk(${live ? '0' : 'int(iR.x+.5)'});vec3 yP=position/16000.,yN=normal;${live ? 'yum(yP,yN);' : ''}vec3 objectNormal=normalize(mat3(SK)*yN);`,
       '#include <begin_vertex>', `rP=position/16000.;vec3 transformed=(SK*vec4(yP${live ? '+agz()' : ''},1.)).xyz;vT=tg.x;vH=tg.y/255.;vU=tu;${live ? '' : 'vR=iR;'}`,
       '#include <project_vertex>', '#include <project_vertex>\nwP=transformed;wN=objectNormal;');
     const C = `#include <common>\nvarying vec3 rP,wP,wN;flat varying float vT;varying float vH;${NOI}${HAFIF ? PIS : BUMP}${NM}`;
     if (live) s.fragmentShader = sub(s.fragmentShader, '#include <common>', C + 'uniform float uL,uKar,uKum;uniform vec4 uTon,uSacR;uniform vec3 pal[8];float sT,ed,ten;float org(vec2 u){vec2 p=u*vec2(150.,14.);p.y+=abs(fract(p.x)-.5)*1.1;return .5+.5*cos(6.283*p.y)*smoothstep(.5,.2,abs(fract(p.x)-.5));}',
-      '#include <color_fragment>', `ed=rP.y-uL+(fb(rP*7.)-.5)*.3;sT=1.-smoothstep(-.012,.012,ed);vec3 co;ten=0.;if(vT<.5){co=texture2D(tC,vU).rgb;co*=co;ten=step(.5,vU.x)*smoothstep(1.62,1.5,rP.y)*0.+step(.5,vU.x);float mx=max(co.r,max(co.g,co.b)),mn=min(co.r,min(co.g,co.b));co=mix(co,uTon.rgb*mx*1.5,uTon.w*(1.-ten)*smoothstep(.5,.72,(mx-mn)/(mx+.001))*smoothstep(.85,.95,rP.y));if(uSacR.w>.5 && ten>.5 && rP.y>1.60){
-float sacMaske=max(smoothstep(.1,.8,vH),(1.-smoothstep(.018,.105,mx))*smoothstep(1.64,1.71,rP.y));
-co=mix(co,uSacR.rgb*(.35+4.*mx),sacMaske);}
-if(uSk>.5&&rP.y>1.72&&ten>.5){
-  float sac=smoothstep(1.727,1.755,rP.y)*(1.-smoothstep(.07,.22,mx));
-  float tel=(rP.x+.35*rP.z+.65*(rP.y-1.77))*610.;
-  float d=.75+.13*sin(tel)+.08*sin(2.41*tel)+.18*cos(.13*tel);
-  co=mix(co,mix(vec3(.047,.025,.015),uSacR.rgb*.56,uSacR.w)*d,sac*.82);
-}}else if(vT<1.5){vec4 h=texture2D(tS,vec2(vU.x,vU.y));if(h.a<.25||uSk*dot(normalize(wN),normalize(cameraPosition-wP))>.42)discard;co=mix(h.rgb*h.rgb,mix(vec3(.024,.017,.014),uSacR.rgb*.42,uSacR.w)*(.5+4.*h.g),uSk);}else if(vT>7.5){
-  co=vT<8.5?mix(vec3(.077,.126,.17),uSacR.rgb,uSacR.w):
-     vT<9.5?vec3(.009,.014,.022):
-     vT<10.5?vec3(.026,.043,.06):
-     vT<11.5?vec3(.18,.245,.29):
-     vT<12.5?mix(vec3(.002,.018,.058),vec3(.019,.34,.53),vU.y):vec3(.03,.72,.95);
-}else{co=pal[int(vT+.5)];if(vT>2.5&&vT<3.5)co*=.45+.75*org(vU);else co*=.75+.4*fb(rP*40.);}
+      '#include <color_fragment>', `ed=rP.y-uL+(fb(rP*7.)-.5)*.3;sT=1.-smoothstep(-.012,.012,ed);vec3 co;ten=0.;if(vT<.5){co=texture2D(tC,vU).rgb;co*=co;ten=step(.5,vU.x)*smoothstep(1.62,1.5,rP.y)*0.+step(.5,vU.x);float mx=max(co.r,max(co.g,co.b)),mn=min(co.r,min(co.g,co.b));co=mix(co,uTon.rgb*mx*1.5,uTon.w*(1.-ten)*smoothstep(.5,.72,(mx-mn)/(mx+.001))*smoothstep(.85,.95,rP.y));if(uSk>.5&&ten>.5&&rP.y>1.53){
+ float x=abs(rP.x),y=rP.y,z=rP.z;
+ vec2 q=vec2(abs(vU.x-.75)*1774.,(1.-vU.y)*887.);
+ if(q.y<650.){
+  float b=clamp((q.x-10.)/82.,0.,1.);
+  float hat=223.-8.*sin(b*2.63)+4.*smoothstep(.72,1.,b);
+  float kalin=5.6-4.2*pow(b,3.);
+  float kas=smoothstep(5.,24.,q.x)*(1.-smoothstep(85.,96.,q.x))*(1.-smoothstep(.52,1.36,abs(q.y-hat)/kalin));
+  float goz=(1.-smoothstep(11.,26.,abs(q.y-252.)))*(1.-smoothstep(21.,41.,abs(q.x-62.)));
+  float dudak=1.-smoothstep(.59,1.22,length((q-vec2(0.,359.))/vec2(46.,11.8)));
+  float burun=(1.-smoothstep(3.,9.,abs(q.y-313.)))*(1.-smoothstep(6.,12.,abs(q.x-13.)));
+  vec3 deri=vec3(.50,.279,.182)*(.9+.26*mx);
+  deri=mix(deri,vec3(.50,.214,.149),.30*exp(-pow(abs(q.y-300.)/35.,2.)));
+  deri=mix(deri,co*1.18,max(goz*.76,burun));
+  deri=mix(deri,co*.41+vec3(.255,.095,.08),dudak);
+  deri=mix(deri,vec3(.047,.022,.014)*(.91+.14*cos(q.x*1.85+q.y*.62)),kas*(.68+.025*cos(q.x*2.+q.y)));
+  float alt=max(smoothstep(1.677,1.69,y)*(1.-smoothstep(.04,.079,z)),smoothstep(1.61,1.652,y)*(1.-smoothstep(-.05,-.01,z)));
+  co=mix(deri,mix(vec3(.046,.024,.015),uSacR.rgb*.4,uSacR.w),alt);
+ }
+}}else if(vT<1.5&&uSk>.5){
+ float ak=rP.x*362.+rP.z*65.+sin(rP.z*49.+rP.x*36.)*1.7;
+ float tel=.94+.19*cos(ak)+.09*sin(ak*2.1)+.06*cos(ak*6.2);
+ co=mix(vec3(.059,.030,.017),uSacR.rgb*.62,uSacR.w)*tel;
+}else if(vT<1.5){vec4 h=texture2D(tS,vec2(vU.x,vU.y));if(h.a<.25||uSk*dot(normalize(wN),normalize(cameraPosition-wP))>.42)discard;co=mix(h.rgb*h.rgb,mix(vec3(.024,.017,.014),uSacR.rgb*.42,uSacR.w)*(.5+4.*h.g),uSk);}else{co=pal[int(vT+.5)];if(vT>2.5&&vT<3.5)co*=.45+.75*org(vU);else co*=.75+.4*fb(rP*40.);}
 vec3 sc=mix(vec3(.13,.125,.12),vec3(.40,.38,.35),fb(rP*5.))*(.7+.6*fb(rP*14.));sc=mix(sc,mix(vec3(.44,.26,.13),vec3(.74,.50,.28),fb(rP*7.))*(.8+.4*fb(rP*30.)),uKum);sc=mix(sc,mix(vec3(.20,.42,.56),vec3(.70,.84,.92),fb(rP*6.+2.))*(.7+.5*fb(rP*17.)),uKar);co=mix(co,vec3(.56,.64,.76),uKar*.7*smoothstep(.62,.9,normalize(wN).y+(fb(rP*13.)-.5)*.9)*step(.8,rP.y)*step(vT,6.5)*(vT<.5&&ten>.5?.0:1.));diffuseColor.rgb=mix(co,sc*mix(1.,.45+1.3*dot(co,vec3(.33)),step(vT,.5)*.5),sT);`,
-      '#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.5,ten),mix(.5,.13,uKar),sT);if(vT>2.5&&vT<3.5)roughnessFactor=mix(.92,.5,sT);float sacK=max(smoothstep(.1,1.,vH),step(.5,vT)*step(vT,1.5))*(1.-sT);if(uSk>.5&&vT<.5&&ten>.5)sacK=max(sacK,smoothstep(.09,.04,dot(co,vec3(.4)))*step(1.6,rP.y)*(1.-sT));roughnessFactor=mix(roughnessFactor,.7,sacK);',
-      '#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n{material.specularColor*=1.-.6*sacK;material.specularF90=mix(material.specularF90,.35,sacK);\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-.9*sacK;\n#endif\n}',
-      '#include <normal_fragment_maps>', 'if(vT<.5)normal=kab(normal,-vViewPosition,1.15);else if(uSk>.5&&vT<1.5)normal=normalize(vNormal);else if(vT>1.5&&vT<6.5)normal=normalize(normal-(viewMatrix*vec4(bG(rP*2.6,normalize(wN),.35),0.)).xyz);if(sT>0.)normal=normalize(normal-(viewMatrix*vec4(bG(wP*1.4-floor(wP),normalize(wN),1.4*sT),0.)).xyz);',
-      '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat vn=abs(n3(rP*15.+fb(rP*6.)*2.)-.5);totalEmissiveRadiance+=mix(vec3(1.,.32,.05),vec3(.10,.42,.75),uKar)*(smoothstep(.05,.0,vn)*smoothstep(-.42,-.02,ed)*sT*1.3+smoothstep(.02,.0,abs(ed))*2.2);if(vT>12.5)totalEmissiveRadiance+=vec3(.055,2.6,4.)*(1.-sT);else if(vT>11.5)totalEmissiveRadiance+=vec3(.002,.34,.59)*(.28+vU.y*vU.y)*(1.-sT);else if(vT>6.5&&vT<7.5)totalEmissiveRadiance+=vec3(5.,4.3,3.)*(1.-sT);');
+      '#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.5+.24*uSk,ten),mix(.5,.13,uKar),sT);if(vT>2.5&&vT<3.5)roughnessFactor=mix(.92,.5,sT);float sacK=max(smoothstep(.1,1.,vH),step(.5,vT)*step(vT,1.5))*(1.-sT);if(uSk>.5&&vT<.5&&ten>.5)sacK=max(sacK,smoothstep(.09,.04,dot(co,vec3(.4)))*step(1.6,rP.y)*(1.-sT));roughnessFactor=mix(roughnessFactor,.7,sacK);',
+      '#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n{material.specularColor*=1.-.6*sacK;material.specularF90=mix(material.specularF90,.35,sacK);\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=(1.-.9*sacK)*(1.-uSk*ten);\n#endif\n}',
+      '#include <normal_fragment_maps>', 'if(vT<.5)normal=kab(normal,-vViewPosition,1.15-1.08*uSk*ten);else if(uSk>.5&&vT<1.5)normal=normalize(vNormal);else if(vT>1.5&&vT<6.5)normal=normalize(normal-(viewMatrix*vec4(bG(rP*2.6,normalize(wN),.35),0.)).xyz);if(sT>0.)normal=normalize(normal-(viewMatrix*vec4(bG(wP*1.4-floor(wP),normalize(wN),1.4*sT),0.)).xyz);',
+      '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat vn=abs(n3(rP*15.+fb(rP*6.)*2.)-.5);totalEmissiveRadiance+=mix(vec3(1.,.32,.05),vec3(.10,.42,.75),uKar)*(smoothstep(.05,.0,vn)*smoothstep(-.42,-.02,ed)*sT*1.3+smoothstep(.02,.0,abs(ed))*2.2);if(vT>6.5)totalEmissiveRadiance+=vec3(5.,4.3,3.)*(1.-sT)*mix(1.,.063+.93*(1.-smoothstep(.008,.012,length(rP.xy-vec2(0.,1.723)))),uSk);');
     else s.fragmentShader = sub(s.fragmentShader, '#include <common>', C + 'varying vec4 vR;uniform float uT,uSa,uKar,uKum;float gM;',
-      '#include <color_fragment>', `float lu=.5;if(vT<.5){vec3 c=texture2D(tC,vU).rgb;lu=dot(c,vec3(.33));}else if(vT<1.5){vec4 h=texture2D(tS,vU);if(h.a<.25||uSa>.5)discard;lu=.5;}else lu=.5;lu=mix(.46,lu,.5);vec3 q=wP+vR.w*7.;float f1=fb(q*.9),f2=fb(q*6.);vec3 co=mix(vec3(.22,.21,.20),vec3(.52,.495,.46),smoothstep(.3,.66,f1*.6+f2*.4))*(.66+.6*f2)*(.85+.3*vR.w)*(.62+.8*lu);gM=(1.-uKar)*smoothstep(.56,.74,normalize(wN).y*.5+f1*.5)*.8*step(vR.y,1.5);if(uKar>0.){vec3 bz=mix(vec3(.13,.32,.45),vec3(.50,.72,.84),smoothstep(.3,.7,f1*.5+f2*.5))*(.55+.9*lu);co=mix(co,bz,uKar*.86);co=mix(co,vec3(.56,.64,.76),uKar*smoothstep(.42,.68,normalize(wN).y+(f2-.5)*.6));}if(uKum>0.){gM*=1.-uKum;vec3 ks=mix(vec3(.40,.235,.115),vec3(.72,.485,.275),smoothstep(.3,.7,f1*.5+f2*.5))*(.62+.76*lu);co=mix(co,ks,uKum*(.72+.28*smoothstep(.1,.6,normalize(wN).y)));}co=mix(co,mix(vec3(.03,.06,.014),vec3(.13,.19,.04),f2),gM);co=mix(co,vec3(.25,.42,.55)*(.5+f2),step(1.5,vR.y)*step(vR.y,2.5)*.4);co=mix(co,vec3(.75,.48,.16)*(.3+.6*f2+.5*lu),step(2.5,vR.y));diffuseColor.rgb=co*mix(.45,1.,smoothstep(.0,.55,rP.y));`,
+      '#include <color_fragment>', `float lu=.5;if(vT<.5){vec3 c=texture2D(tC,vU).rgb;lu=dot(c,vec3(.33));}else if(vT<1.5&&uSk>.5){
+ float ak=vU.x*96.+1.42*sin(vU.y*7.+vU.x*14.)+.56*sin(vU.x*36.);
+ co=mix(vec3(.066,.032,.017),uSacR.rgb*.62,uSacR.w)*(.91+.29*cos(ak)+.11*sin(ak*2.3)+.07*sin(ak*6.));
+}else if(vT<1.5){vec4 h=texture2D(tS,vU);if(h.a<.25||uSa>.5)discard;lu=.5;}else lu=.5;lu=mix(.46,lu,.5);vec3 q=wP+vR.w*7.;float f1=fb(q*.9),f2=fb(q*6.);vec3 co=mix(vec3(.22,.21,.20),vec3(.52,.495,.46),smoothstep(.3,.66,f1*.6+f2*.4))*(.66+.6*f2)*(.85+.3*vR.w)*(.62+.8*lu);gM=(1.-uKar)*smoothstep(.56,.74,normalize(wN).y*.5+f1*.5)*.8*step(vR.y,1.5);if(uKar>0.){vec3 bz=mix(vec3(.13,.32,.45),vec3(.50,.72,.84),smoothstep(.3,.7,f1*.5+f2*.5))*(.55+.9*lu);co=mix(co,bz,uKar*.86);co=mix(co,vec3(.56,.64,.76),uKar*smoothstep(.42,.68,normalize(wN).y+(f2-.5)*.6));}if(uKum>0.){gM*=1.-uKum;vec3 ks=mix(vec3(.40,.235,.115),vec3(.72,.485,.275),smoothstep(.3,.7,f1*.5+f2*.5))*(.62+.76*lu);co=mix(co,ks,uKum*(.72+.28*smoothstep(.1,.6,normalize(wN).y)));}co=mix(co,mix(vec3(.03,.06,.014),vec3(.13,.19,.04),f2),gM);co=mix(co,vec3(.25,.42,.55)*(.5+f2),step(1.5,vR.y)*step(vR.y,2.5)*.4);co=mix(co,vec3(.75,.48,.16)*(.3+.6*f2+.5*lu),step(2.5,vR.y));diffuseColor.rgb=co*mix(.45,1.,smoothstep(.0,.55,rP.y));`,
       '#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.3,.62,f1),.85,gM)+min(.2,length(vViewPosition)*.005);roughnessFactor=mix(roughnessFactor,mix(.12,.7,smoothstep(.42,.68,normalize(wN).y)),uKar);',
       '#include <normal_fragment_maps>', 'if(vT<.5)normal=kab(normal,-vViewPosition,1.3);normal=normalize(normal-(viewMatrix*vec4(bG(wP*1.3,normalize(wN),.75/(1.+length(vViewPosition)*.05)),0.)).xyz);',
       '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat hB=.8+.2*sin(uT*4.+vR.w*40.);float hd=length((rP-vec3(0.,1.30,.10))*vec3(1.,1.,.8));if(vR.z>.5)totalEmissiveRadiance+=(.2+.8*smoothstep(.8,4.5,length(vViewPosition)))*vec3(1.,.36,.06)*(exp(-hd*hd*70.)*2.6+exp(-hd*hd*14.)*.35)*hB;if(vR.y>1.5&&vR.y<2.5)totalEmissiveRadiance+=vec3(.004,.028,.05)*(1.+.5*sin(uT*2.));if(vR.y>2.5)totalEmissiveRadiance+=vec3(1.,.5,.12)*(.35+.25*f2)*(.5+lu);');
