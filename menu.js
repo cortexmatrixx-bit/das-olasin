@@ -19,31 +19,134 @@ export const renkler = [
   ['Saç',['211b18','653f2b','995239','c29460','73747b','bcbabb']]
 ];
 
+// Kapak yalnız menünün kendi sahnesinde, oyun kamerasından bağımsız çizilir.
+const kapak = new THREE.TextureLoader().load('zirve.jpeg');
+function manzara(sahne) {
+  const oran={value:1}, botlar={value:new THREE.Vector4()}, duzen={value:0};
+  const fon=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({
+    depthTest:false,depthWrite:false,
+    uniforms:{resim:{value:kapak},oran,botlar,duzen},
+    vertexShader:`varying vec2 ek;
+      void main(){ek=uv;gl_Position=vec4(position.xy,1.,1.);}`,
+    fragmentShader:`varying vec2 ek;
+      uniform sampler2D resim;
+      uniform float oran,duzen;
+      uniform vec4 botlar;
+      float golge(vec2 p,vec2 boy){
+        vec2 q=p*vec2(oran,1.)/boy;
+        return exp(-dot(q,q));
+      }
+      void main(){
+        // Yazı ve tırmanıcıyı aynı oranda tut. Ekran farkını gökyüzü ve sağ yamaç karşılar.
+        float en=clamp(1.778/oran,.73,1.105)-duzen*.052;
+        float boy=clamp(en*oran/1.778,.76,1.);
+        if(boy>.96)boy=1.;
+        float kirp=.5*max(en+.115*duzen-.986,0.)+.020*duzen;
+        float kenar=.49*en-kirp;
+        float pay=duzen*smoothstep(kenar-.008,kenar+.073,ek.x)*(1.-smoothstep(.085,.37,ek.y));
+        float y=(ek.y-.22*(1.-boy)-pay*.034)/boy;
+        float cikinti=mix(.669,.64,duzen);
+        float sag=mix(cikinti,mix(kenar,1.,.19),smoothstep(.08,.49,y));
+        float x=ek.x<kenar?(ek.x+kirp)/en:ek.x<sag?
+          .49+.095*(ek.x-kenar)/(sag-kenar):.585+.415*(ek.x-sag)/(1.-sag);
+        vec3 c=texture2D(resim,vec2(x,y)).rgb;
+        // Dar ekranlarda kayanın ve yazının ölçüsü sabit kalır. Kalan alanı sisle birleştir.
+        float sis=smoothstep(0.,.04,1.-boy);
+        float dag=1.-smoothstep(.93-.4*(1.-boy),1.,y);
+        c=mix(vec3(.038,.083,.14),c,mix(1.,dag,sis)*smoothstep(-.01,.055,y));
+        vec2 sol=ek-botlar.xy, sagBot=ek-botlar.zw;
+        float iz=golge(sol,vec2(.054,.010))+golge(sagBot,vec2(.054,.010));
+        float yay=golge((sol+sagBot)*.5-vec2(.022,.004),vec2(.18,.026));
+        c*=1.-.57*min(1.,iz)-.35*yay;
+        gl_FragColor=vec4(c,1.);
+      }`
+  }));
+  fon.frustumCulled=false;fon.renderOrder=-10;sahne.add(fon);
+  const v=new THREE.Vector3();
+  return (kamera,ayak,giy)=>{
+    oran.value=kamera.aspect;duzen.value=giy?1:0;
+    kamera.updateMatrixWorld();
+    ayak.forEach((p,i)=>{
+      v.copy(p).project(kamera);
+      botlar.value.setComponent(i*2,.5+.5*v.x);
+      botlar.value.setComponent(i*2+1,.5+.5*v.y);
+    });
+  };
+}
+
+// Az sayıda kar tanesi ve lambanın çevresinde yumuşak ışık. Oyun sahnesine eklenmez.
+function esinti(sahne) {
+  const saat={value:0},boy={value:0},parla={value:0};
+  const nokta=new THREE.BufferGeometry(), p=new Float32Array(3*115);
+  for(let i=0;i<p.length;i++)p[i]=Math.random();
+  nokta.setAttribute('position',new THREE.BufferAttribute(p,3));
+  const kar=new THREE.Points(nokta,new THREE.ShaderMaterial({
+    uniforms:{saat,boy},transparent:true,depthTest:false,depthWrite:false,
+    vertexShader:`uniform float saat,boy;
+      varying float guc;
+      void main(){
+        float z=position.z;
+        vec2 uv=fract(position.xy+vec2(-.084,-.095)*saat*(.24+.8*z));
+        guc=(.20+.4*z)*(1.-smoothstep(.56,.70,uv.x))*smoothstep(.02,.18,uv.y);
+        gl_Position=vec4(uv*2.-1.,0.,1.);
+        gl_PointSize=max(2.,boy*(.002+.007*z*z));
+      }`,
+    fragmentShader:`varying float guc;
+      void main(){
+        vec2 q=gl_PointCoord-.5;
+        float d=length(vec2(q.x+q.y,.42*(q.x-q.y)));
+        gl_FragColor=vec4(.84,.94,1.,guc*(1.-smoothstep(.04,.29,d)));
+      }`
+  }));
+  kar.frustumCulled=false;sahne.add(kar);
+  const isik=new THREE.Mesh(new THREE.PlaneGeometry(.38,.38),new THREE.ShaderMaterial({
+    uniforms:{parla},transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,
+    vertexShader:`varying vec2 v;
+      void main(){v=uv-.5;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);
+      c.xy+=position.xy;gl_Position=projectionMatrix*c;}`,
+    fragmentShader:`uniform float parla;varying vec2 v;
+      void main(){float d=length(v);
+      gl_FragColor=vec4(1.,.77,.39,parla*(.6*exp(-18.*d)+.17*exp(-24.*d*d)));}`
+  }));
+  isik.frustumCulled=false;sahne.add(isik);
+  const azalt=matchMedia('(prefers-reduced-motion: reduce)');
+  return (lamba,aci,h)=>{
+    isik.position.copy(lamba);parla.value=Math.max(0,Math.cos(aci))**3;
+    kar.visible=!azalt.matches;
+    saat.value=performance.now()*.001;boy.value=h;
+  };
+}
+
 // Tek iskelet ve aynı giysi malzemeleri. Menüde dağın tamamını tekrar çizme.
-function vitrin(oyuncu, atki) {
+function vitrin(oyuncu, atki, ayak) {
   const sahne = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(34,1,.05,20);
-  sahne.background = new THREE.Color(0x0c1c2b);
-  sahne.add(new THREE.HemisphereLight(0xcce3ff,0x90746b,1.5));
-  const ana = new THREE.DirectionalLight(0xffddb0,2.1), kenar = new THREE.DirectionalLight(0xb8dfff,3.2);
+
+  const arka=manzara(sahne), hava=esinti(sahne);
+  sahne.add(new THREE.HemisphereLight(0xd6ecff,0xa09aa1,1.78));
+  const ana = new THREE.DirectionalLight(0xffe0b5,2.38), kenar = new THREE.DirectionalLight(0xb8e0ff,4.15);
   sahne.add(ana,kenar);
   for (const m of [oyuncu,...atki.u.map(u=>u.e)]) {
     const e = new THREE.Mesh(m.geometry,m.material);
     e.frustumCulled = false;
     sahne.add(e);
   }
-  return (ren,me,aci,giy) => {
+  return (ren,me,aci,giy,lamba) => {
     const w=innerWidth,h=innerHeight, a=me.yaw+aci;
-    const t=Math.min(1, w/h/1.46), d=(giy?3.18:3.77)/t;
-    const kay=giy ? -.068-.079*Math.sin(aci) : .078;
+    const t=Math.min(1,w/h/1.6), d=(giy?4.24:4.03)/t;
+    // Dönerken atkının iki ucunu da renk seçeneklerinden uzak tut.
+    const yana=Math.max(0,Math.sin(aci-.32));
+    const kay=giy ? .036-.083*yana*Math.min(1,1.78*h/w) : .066;
     if(kamera.en!==w || kamera.boy!==h || kamera.kay!==kay){
       kamera.en=w;kamera.boy=h;kamera.kay=kay;
       kamera.setViewOffset(w,h,-w*kay,0,w,h);
     }
     kamera.position.set(me.x+d*Math.sin(a),me.y+1.37,me.z+d*Math.cos(a));
-    kamera.lookAt(me.x,me.y+(giy?1.21:.95),me.z);
+    kamera.lookAt(me.x,me.y+((giy ? .943 : .975)-.28*(1-t))/t,me.z);
     ana.position.set(Math.sin(a+1),.78,Math.cos(a+1));
     kenar.position.set(Math.sin(a-2.15),.55,Math.cos(a-2.15));
     ren.setRenderTarget(null);
+    arka(kamera,ayak,giy);
+    hava(lamba,aci,ren.domElement.height);
     ren.render(sahne,kamera);
   };
 }
@@ -53,6 +156,7 @@ export function anaMenu(cfg,save,temizAd,touch,uygula) {
     const ikon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+yollar[b.dataset.simge]+'"/></svg>';
     b.insertAdjacentHTML('afterbegin',ikon);
   }
+  const ayak=[new THREE.Vector3(),new THREE.Vector3()];
   const menu=$('menu'),giy=$('giy');
   let durak,izin=false, aci=.38, hedef=.38, son=0, ciz, secim, ctx, kazanc, parca, menude=false;
   async function dongu(){
@@ -180,6 +284,14 @@ export function anaMenu(cfg,save,temizAd,touch,uygula) {
   $('aTus').onchange=e=>{cfg.tus=e.target.checked;if(!$('hud').hidden)$('tusB').hidden=!cfg.tus};
   return {
     yukle,
+    taban(J,root,y){
+      // Ayak bileği ve parmak arasındaki bot tabanı.
+      ayak.forEach((v,i)=>{
+        const k=16+4*i;
+        v.copy(J.P[k]).lerp(J.P[k+1],.58).applyMatrix4(root);
+        v.y=y;
+      });
+    },
     ekran(id){menude=["menu","oda","harita"].includes(id);if(menu.hidden&&!giy.hidden)giyin(false);ses()},
     ayar(){
       $('ayar').querySelector('.ayarGovde').scrollTop=0;
@@ -189,6 +301,6 @@ export function anaMenu(cfg,save,temizAd,touch,uygula) {
       $('ayarK').textContent=menu.hidden?'Oyuna dön':'Kapat';
       sayi();
     },
-    ciz(ren,me,oyuncu,atki){const t=performance.now();aci+=(hedef-aci)*(1-Math.exp(-Math.min(50,t-son)/115));son=t;ciz??=vitrin(oyuncu,atki);ciz(ren,me,aci,!giy.hidden)}
+    ciz(ren,me,oyuncu,atki,lamba){const t=performance.now();aci+=(hedef-aci)*(1-Math.exp(-Math.min(50,t-son)/115));son=t;ciz??=vitrin(oyuncu,atki,ayak);ciz(ren,me,aci,!giy.hidden,lamba)}
   };
 }

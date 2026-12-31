@@ -1,15 +1,9 @@
-/* Kapak ve gerçek zamanlı karakter aynı ekranı paylaşır. */
-#kapak{display:none;position:fixed;inset:0;background:
- linear-gradient(0deg,#04101ff5,transparent 15%,transparent 94%,#07142740),
- linear-gradient(90deg,transparent 36%,#0c1c2b40 48%,#0c1c2bde 64%,#07111ff5 83%,#040d18 100%),
- url(zirve.jpeg) left center / min(100vw,177.78vh) auto no-repeat,#0c1c2b}
-body:has(#menu:not([hidden])) #kapak{display:block}
-body:has(#menu:not([hidden])) #c{mask-image:radial-gradient(ellipse 18% 65% at 57.8% 48%,black 50%,#000a 70%,transparent 100%)}
-body:has(#menu.duzenle:not([hidden])) #c{mask-image:radial-gradient(ellipse 32% 76% at 46% 45%,black 70%,transparent)}
-#menu{position:fixed;inset:0;padding:0;display:block;background:linear-gradient(0deg,#06111f85,transparent 17%);color:#f4f5f2;--oro:#f3c27c;--borde:#d2e2ef38;--alto:clamp(44px,7.65vh,80px)}
+#menu{position:fixed;inset:0;padding:0;display:block;background:
+ linear-gradient(0deg,#040c18c7,transparent 9%,transparent 94%,#020e193b),
+ linear-gradient(90deg,transparent 58%,#06132240 67%,#040f1d9c 79%,#020a15ed);color:#f4f5f2;--oro:#f3c27c;--borde:#d2e2ef38;--alto:clamp(44px,7.65vh,80px)}
 #menu button,#ayar button,#oda button{transition:background-color .15s,color .15s,transform .15s,border-color .15s}
 #menu button:active,#ayar button:active,#oda button:active{transform:scale(.975)}
-#zirveMenu{position:absolute;right:max(4.6vw,env(safe-area-inset-right));top:0;height:100%;width:min(25vw,420px);padding:3vh 5px;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(12px,3vh,34px);overflow-y:auto;scrollbar-width:thin}
+#zirveMenu{pointer-events:auto;position:absolute;right:max(4.6vw,env(safe-area-inset-right));top:0;height:100%;width:min(25vw,420px);padding:3vh 5px;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(12px,3vh,34px);overflow-y:auto;scrollbar-width:thin}
 #zirveMenu>*{flex-shrink:0}
 .arma{display:flex;align-items:center;gap:14px;justify-content:center}
 .arma svg{height:clamp(25px,5.4vh,64px);fill:var(--oro);filter:drop-shadow(0 2px 7px #f4aa5233)}
@@ -17,7 +11,7 @@ body:has(#menu.duzenle:not([hidden])) #c{mask-image:radial-gradient(ellipse 32% 
 .arma i:last-child{transform:scaleX(-1)}
 #menu #giris{display:grid;gap:clamp(5px,1.02vh,13px)}
 #menu svg:not(.arma svg){fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#menu #giris button{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:1.12em;min-height:var(--alto);padding:0 7%;font-size:clamp(18px,min(1.68vw,3.25vh),28px);font-weight:800;letter-spacing:.005em;text-align:left;color:#eef4fa;background:linear-gradient(100deg,#2341588c,#1c334546);border:1px solid var(--borde);border-radius:6px;box-shadow:inset 2px 0 #b8dbf245}
+#menu #giris button{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:1.12em;min-height:var(--alto);padding:0 7%;font-size:clamp(18px,min(1.68vw,3.25vh),28px);font-weight:800;letter-spacing:.005em;text-align:left;color:#eef4fa;background:linear-gradient(106deg,#102334e6,#0c1d2eba);border:1px solid var(--borde);border-radius:6px;box-shadow:inset 2px 0 #b8dbf245,0 3px 8px #02091330}
 #menu #giris svg{width:1.18em;height:1.18em;color:var(--oro)}
 #menu #giris button::after{content:"";position:absolute;right:8%;width:.32em;height:.32em;border:solid #b6d5e59c;border-width:2px 2px 0 0;transform:rotate(45deg)}
 #menu #giris button:is(:hover,:focus-visible){border-color:var(--oro);background-color:#325875;box-shadow:inset 3px 0 var(--oro)}
@@ -50,7 +44,7 @@ body:has(#menu.duzenle:not([hidden])) #c{mask-image:radial-gradient(ellipse 32% 
 .giyAlt,.ayarAlt{display:flex;gap:10px;padding-top:1vh}
 .giyAlt button,.ayarAlt button{flex:auto}
 .giyAlt .ana,#ayar .ana,#oda .ana{background:#f4bf74;color:#21170c;min-height:44px;font-size:18px;padding:8px 14px}
-#donus{position:absolute;left:52.5%;transform:translateX(-50%);bottom:6%;display:flex;gap:6px;white-space:nowrap}
+#donus{position:absolute;left:53.6%;transform:translateX(-50%);bottom:2%;display:flex;gap:6px;white-space:nowrap}
 #donus button{border:1px solid var(--borde);background:#0a1727de}
 #donus button:not(#sifir){font-size:25px;line-height:1}
 #ayar,#yardim{background:linear-gradient(150deg,#182d40,#091421 70%);border:1px solid #abc8d24f;border-radius:15px;box-shadow:0 18px 70px #0008}
@@ -97,7 +91,7 @@ body:has(#menu.duzenle:not([hidden])) #c{mask-image:radial-gradient(ellipse 32% 
   #menu #ad,#giy .giyAlt button{min-height:33px;font-size:15px;padding:4px 10px}
   #giy fieldset{padding:3px 0}
   #giy fieldset button{width:min(4.2vw,33px)}
-  #donus{bottom:3%;left:49%;gap:3px}
+  #donus{bottom:1%;gap:3px}
   #donus button{padding:4px 9px;min-height:38px}
   #ayar[open]{gap:6px;max-height:96dvh}
   #ayar .ayarAlt{padding-top:7px}
@@ -111,15 +105,14 @@ body:has(#menu.duzenle:not([hidden])) #c{mask-image:radial-gradient(ellipse 32% 
   #menu #giris button{gap:.5em}
 }
 @media(orientation:portrait){
-  #kapak{background-size:100% 100%,100% 100%,150% auto;background-position:left top}
   #zirveMenu,#menu.duzenle #zirveMenu{top:42%;height:58%;width:94%;right:3%;background:#0a1828eb;padding:14px}
   #menu .arma,.zirveBilgi{display:none}
   #menu #giris{grid-template-columns:1fr 1fr}
   #menu #giris #basla{grid-column:1/-1}
   #donus{top:34%;height:44px;left:65%}
 }
-#kapak{background-size:100% 100%,100% 100%,min(112vw,177.78vh) 100%}
-#menu.duzenle #zirveMenu{padding-inline:1.1vw;background:linear-gradient(90deg,#0c1c2b00,#0a1828f5 6%,#07111f 95%,transparent)}
+
+#menu.duzenle #zirveMenu{padding-inline:1.1vw;background:linear-gradient(90deg,transparent,#08152299 8%,#06131f99 90%,transparent)}
 #menu.duzenle #giy{padding-inline:.95vw}
 #menu #giris #basla span{padding-left:3.29em}
 #menu #giris #basla{padding-block:.35em}
@@ -137,7 +130,6 @@ body:has(#menu.duzenle:not([hidden])) #c{mask-image:radial-gradient(ellipse 32% 
   #menu.duzenle #giy{padding-inline:.65vw}
   #menu #giy>label{line-height:1.05}
   #giy .giyAlt{padding-top:0}
-  #menu.duzenle #donus{left:47%}
   #giy h2{font-size:20px}
 }
 @media(max-height:365px) and (orientation:landscape){
@@ -147,7 +139,6 @@ body:has(#menu.duzenle:not([hidden])) #c{mask-image:radial-gradient(ellipse 32% 
   #giy{gap:3px}
 }
 @media(orientation:portrait){
-  #kapak{background-size:100% 100%,100% 100%,150% auto}
   #menu.duzenle #zirveMenu{width:94%}
   #giy fieldset button{width:min(10vw,42px)}
 }
@@ -170,3 +161,36 @@ body:has(#menu.duzenle:not([hidden])) #c{mask-image:radial-gradient(ellipse 32% 
 #menu #desen button[aria-pressed=true]{background:#f4bf74;color:#21170c}
 #menu #ipRenk button[aria-pressed=true]{outline:2px solid #ffcb80;box-shadow:inset 0 0 0 3px #101c28}
 #menu #ipRenk button[aria-pressed=true]::after{content:'✓';color:white;text-shadow:0 1px 3px black}
+
+/* Yatay telefonda ad ve paletler tek satır, dönüş düğmeleri ayakların altında. */
+@media(orientation:landscape) and (max-height:540px){
+  #menu.duzenle #zirveMenu{width:min(36vw,calc(39vw - env(safe-area-inset-right)));right:max(1.4vw,env(safe-area-inset-right));padding-block:1vh max(1vh,env(safe-area-inset-bottom))}
+  #menu.duzenle #giy{grid-template-columns:auto 1fr;align-items:center;gap:.74vh 6px}
+  #giy>:not(label,input){grid-column:1/-1}
+  #giy h2{display:none}
+  #menu #ad,#giy .giyAlt button{height:8.8vh;min-height:28px;padding:2px 6px}
+  #giy fieldset{padding:.92vh 0}
+  #giy fieldset button{width:min(3.95vw,7.6vh)}
+  #giy legend,#menu #giy>label,#giy .ipBas{font-size:clamp(12px,3.45vh,16px);line-height:1.15}
+  #menu #ipRenk button,#menu #desen button{min-height:7.8vh;padding:1px;line-height:1.02}
+  #giy #desen{gap:1vh 3px}
+  #ornek{height:5.7vh}
+  #menu.duzenle #donus{bottom:max(1vh,env(safe-area-inset-bottom))}
+  #donus button{min-height:clamp(30px,9vh,42px);padding:1px 6px;font-size:14px}
+  #menu #ad{font-size:16px}
+  #menu #giris #basla span{white-space:normal}
+  #menu #giris:has(#bul:not([hidden])){gap:.7vh;--alto:clamp(30px,8.6vh,45px)}
+  #menu .kisa{padding-bottom:env(safe-area-inset-bottom)}
+}
+@media(orientation:landscape) and (max-width:620px){
+  #menu #desen button{font-size:11.5px}
+  #donus button{padding-inline:5px}
+}
+
+@media(orientation:landscape) and (min-height:601px) and (max-height:705px){
+  #menu.duzenle #zirveMenu{padding-block:1vh}
+  #giy legend,#giy>label,#giy .ipBas{font-size:15px;line-height:1.15}
+  #giy fieldset{padding-block:3px}
+  #menu #ad,#giy .giyAlt button{min-height:38px;padding-block:5px}
+  #giy .giyAlt{padding-top:0}
+}

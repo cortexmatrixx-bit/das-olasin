@@ -24,7 +24,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 ## Dosyalar
 | Dosya | Görev |
 |---|---|
-| `menu.js`, `menu.css` | Menü müziği, karakter dönüşü ve görünüm (`cfg.stil`), açık oda listesi görünümü |
+| `menu.js`, `menu.css` | Kapak ve oyuncunun ortak menü sahnesi, menü müziği, karakter dönüşü ve görünüm (`cfg.stil`), açık oda listesi görünümü |
 | `index.html`, `stil.css` | sayfa, menü, Lisanslar bölümü; görünüş |
 | `oyun.js` | ortak motor |
 | `dunya.js` | dağın yükseklik alanı, taş insanlar, kayıt |
