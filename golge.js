@@ -105,6 +105,13 @@ export function skinned(U, live) {
   deri=mix(deri,co*1.18,max(goz*.76,burun));
   deri=mix(deri,co*.41+vec3(.255,.095,.08),dudak);
   deri=mix(deri,vec3(.047,.022,.014)*(.91+.14*cos(q.x*1.85+q.y*.62)),kas*(.68+.025*cos(q.x*2.+q.y)));
+  // Kısa sakal, yüzün UV koordinatlarında ifadeyle birlikte hareket eder.
+  float cizgi=389.-67.*smoothstep(31.,134.,q.x)-31.*smoothstep(115.,154.,q.x);
+  float sakal=smoothstep(cizgi-12.,cizgi+13.,q.y)*(1.-smoothstep(148.,189.,q.x));
+  float biyik=smoothstep(322.,338.,q.y)*(1.-smoothstep(342.,353.,q.y))*(1.-smoothstep(37.,62.,q.x));
+  float kil=max(sakal,biyik*.72)*(1.-dudak)*smoothstep(1.552,1.58,y)*smoothstep(.002,.043,z);
+  float tane=fract(52.982*fract(dot(floor(vU*vec2(1774.,887.)),vec2(.06711,.005837))));
+  deri=mix(deri,vec3(.051,.032,.026),kil*(.17+.20*tane*tane));
   float alt=max(smoothstep(1.677,1.69,y)*(1.-smoothstep(.04,.079,z)),smoothstep(1.61,1.652,y)*(1.-smoothstep(-.05,-.01,z)));
   deri=mix(tenBaz,deri,smoothstep(1.54,1.595,y));co=mix(deri,mix(vec3(.046,.024,.015),uSacR.rgb*.4,uSacR.w),alt);
  }
