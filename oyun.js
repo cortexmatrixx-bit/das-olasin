@@ -238,7 +238,7 @@ async function load() {
   let done = 0; const bar = () => $('yB').firstElementChild.style.width = ++done / 16 * 100 + '%', js = async n => { const r = await fetch(`model/${n}.json`); if (!r.ok) throw new Error(n); const j = await r.json(); bar(); return j }, L = new THREE.TextureLoader(), tx = async (n, renk) => { const t = await L.loadAsync('model/' + n); if (renk) t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; bar(); return t };
   const S = snd.fetchAll().then(bar), T = Promise.all(['w', 'm'].flatMap(k => [tx(k + '_renk.jpg'), tx(k + '_kabart.jpg'), tx(k + '_sac.png')])), AT = Promise.all([tx('a_renk.jpg'), tx('a_kabart.jpg'), tx('a_sac.png'), tx('w_tutam.png')]), [w, m, h, a] = await Promise.all([js('w'), js('m'), js('hareket'), js('a')]), t = await T, at = await AT; await S; snd.ekler();
   m.lamp=[0,1.723,.143];kur(w, m, h, a); A.w = govde(w); A.m = govde(m); duzSac(A.m.g); taraliSac(A.m); A.a = govde(a); await Promise.all([agiz.veri('w', A.w.g), agiz.veri('m', A.m.g), elVeri('w', A.w.g), elVeri('m', A.m.g), elVeri('a', A.a.g)]); A.wSac = at[3]; uAna = { renk: at[0], kabart: at[1], sac: at[2] }; cur.set(FP.zafer); son.set(cur);
-  for (const [i, k] of ['w', 'm'].entries()) { const o = { ...U, tC: { value: t[i * 3] }, tK: { value: t[i * 3 + 1] }, tS: { value: t[i * 3 + 2] } }; uSt[k] = { ...o, tB: tBst, uSa: { value: i } }; uHe[k] = { ...o, uSacR: {value:new THREE.Vector4(0,0,0,0)}, /* oğlanın saç kartları yalnız başın kenarında görünür, tepeden ip gibi durmaz */ uSk: { value: i }, ...agiz.kisi(k), tB: tBhe, uL, uYum, uEl, uSirt, uTon, pal: { value: RENK[k].map(c => new THREE.Color(c)) } } }
+  for (const [i, k] of ['w', 'm'].entries()) { const o = { ...U, tC: { value: t[i * 3] }, tK: { value: t[i * 3 + 1] }, tS: { value: t[i * 3 + 2] } }; uSt[k] = { ...o, tB: tBst, uSa: { value: i } }; uHe[k] = { ...o, tProfil:{value:t[i*3]},tYuz:{value:t[i*3]},uYuz:{value:0}, uSacR: {value:new THREE.Vector4(0,0,0,0)}, /* oğlanın saç kartları yalnız başın kenarında görünür, tepeden ip gibi durmaz */ uSk: { value: i }, ...agiz.kisi(k), tB: tBhe, uL, uYum, uEl, uSirt, uTon, pal: { value: RENK[k].map(c => new THREE.Color(c)) } } }
   $('yT').textContent = 'Dağ kuruluyor…'; await new Promise(r => setTimeout(r, 20)); U.tN.value = M.noiseTex(); if (HAFIF) [U.tDu.value, U.tZe.value, U.tDa.value] = pisir(ren, U.tN.value); build(); bar();
 }
 const boneTex = (d, h) => { const t = new THREE.DataTexture(d, NB * 3, h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t };
@@ -427,7 +427,16 @@ function pickWho() {
   ev?.foto('m'); me.who='m'; hero.w.visible=false; hero.m.visible=true;
   panel.yukle();
 }
-function giydir(mont, sal, canta, sacR, desen, ip, isim) {
+let dagciDoku,istenenYuz=0;
+function giydir(mont, sal, canta, sacR, desen, ip, isim, yuz=0) {
+  istenenYuz=yuz;
+  if(yuz&&!dagciDoku){
+    const loader=new THREE.TextureLoader();
+    dagciDoku=Promise.all(['dagci','profil'].map(k=>loader.loadAsync('model/'+k+'.png'))).then(([on,yan])=>{
+      uHe.m.tYuz.value=on;uHe.m.tProfil.value=yan;uHe.m.uYuz.value=istenenYuz;
+    }).catch(()=>{dagciDoku=null});
+  }
+  uHe.m.uYuz.value=uHe.m.tYuz.value===uHe.m.tC.value?0:yuz;
   const ton=(u,c)=>{
     const renk=new THREE.Color(c??0);
     u.value.set(renk.r,renk.g,renk.b,c==null?0:1);

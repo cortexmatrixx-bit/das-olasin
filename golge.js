@@ -82,13 +82,13 @@ export function skinned(U, live) {
   const m = live && HAFIF ? new THREE.MeshStandardMaterial({ roughness: .56, side: THREE.DoubleSide }) : live ? new THREE.MeshPhysicalMaterial({ roughness: .62, clearcoat: .35, clearcoatRoughness: .4, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ roughness: .45, side: THREE.DoubleSide });
   const NM = `uniform sampler2D tC,tK,tS;uniform float uSk;varying vec2 vU;vec3 kab(vec3 n,vec3 vp,float g){vec3 t=texture2D(tK,vU).xyz*2.-1.;t.xy*=g;vec3 a=dFdx(vp),b=dFdy(vp);vec2 u=dFdx(vU),v=dFdy(vU);vec3 p=cross(b,n),q=cross(n,a),T=p*u.x+q*v.x,B=p*u.y+q*v.y;float d=max(dot(T,T),dot(B,B)),s=d==0.?0.:inversesqrt(d);return normalize(mat3(T*s,B*s,n)*t);}`;
   m.onBeforeCompile = s => {
-    if (live) { s.uniforms.uSacR = { value: new THREE.Vector4(0,0,0,0) }; s.uniforms.uTon = { value: new THREE.Vector4(1, 1, 1, 0) }; s.uniforms.uYum = { value: new THREE.Vector2() }; s.uniforms.uEl = { value: new Float32Array(10) }; s.uniforms.tEl = { value: EL }; s.uniforms.uSirt = { value: 0 }; Object.assign(s.uniforms, sessiz()) } Object.assign(s.uniforms, U); /* uTon: uyanan insanların mont rengi, w=1 açık */
+    if (live) { s.uniforms.tProfil=U.tC;s.uniforms.tYuz=U.tC;s.uniforms.uYuz={value:0};s.uniforms.uSacR = { value: new THREE.Vector4(0,0,0,0) }; s.uniforms.uTon = { value: new THREE.Vector4(1, 1, 1, 0) }; s.uniforms.uYum = { value: new THREE.Vector2() }; s.uniforms.uEl = { value: new Float32Array(10) }; s.uniforms.tEl = { value: EL }; s.uniforms.uSirt = { value: 0 }; Object.assign(s.uniforms, sessiz()) } Object.assign(s.uniforms, U); /* uTon: uyanan insanların mont rengi, w=1 açık */
     s.vertexShader = sub(s.vertexShader, '#include <common>', `#include <common>\n${live || !HAFIF ? SKIN : SK2}${live ? YUM + AGZ + 'uniform float uSk;' : ''}attribute vec2 tu;varying vec2 vU;${live ? '' : 'attribute vec4 iR;varying vec4 vR;'}varying vec3 rP,wP,wN;flat varying float vT;varying float vH;`,
       '#include <beginnormal_vertex>', `mat4 SK=sk(${live ? '0' : 'int(iR.x+.5)'});vec3 yP=position/16000.,yN=normal;${live ? 'yum(yP,yN);' : ''}vec3 objectNormal=normalize(mat3(SK)*yN);`,
       '#include <begin_vertex>', `rP=position/16000.;vec3 transformed=(SK*vec4(yP${live ? '+agz()' : ''},1.)).xyz;vT=tg.x;vH=tg.y/255.;vU=tu;${live ? '' : 'vR=iR;'}`,
       '#include <project_vertex>', '#include <project_vertex>\nwP=transformed;wN=objectNormal;');
     const C = `#include <common>\nvarying vec3 rP,wP,wN;flat varying float vT;varying float vH;${NOI}${HAFIF ? PIS : BUMP}${NM}`;
-    if (live) s.fragmentShader = sub(s.fragmentShader, '#include <common>', C + 'uniform float uL,uKar,uKum;uniform vec4 uTon,uSacR;uniform vec3 pal[8];float sT,ed,ten;float org(vec2 u){vec2 p=u*vec2(150.,14.);p.y+=abs(fract(p.x)-.5)*1.1;return .5+.5*cos(6.283*p.y)*smoothstep(.5,.2,abs(fract(p.x)-.5));}',
+    if (live) s.fragmentShader = sub(s.fragmentShader, '#include <common>', C + 'uniform sampler2D tYuz,tProfil;uniform float uYuz;uniform float uL,uKar,uKum;uniform vec4 uTon,uSacR;uniform vec3 pal[8];float sT,ed,ten;float org(vec2 u){vec2 p=u*vec2(150.,14.);p.y+=abs(fract(p.x)-.5)*1.1;return .5+.5*cos(6.283*p.y)*smoothstep(.5,.2,abs(fract(p.x)-.5));}',
       '#include <color_fragment>', `ed=rP.y-uL+(fb(rP*7.)-.5)*.3;sT=1.-smoothstep(-.012,.012,ed);vec3 co;ten=0.;if(vT<.5){co=texture2D(tC,vU).rgb;co*=co;ten=step(.5,vU.x)*smoothstep(1.62,1.5,rP.y)*0.+step(.5,vU.x);float mx=max(co.r,max(co.g,co.b)),mn=min(co.r,min(co.g,co.b));co=mix(co,uTon.rgb*mx*1.5,uTon.w*(1.-ten)*smoothstep(.5,.72,(mx-mn)/(mx+.001))*smoothstep(.85,.95,rP.y));if(uSk>.5&&ten>.5){
  float x=abs(rP.x),y=rP.y,z=rP.z;
  vec2 q=vec2(abs(vU.x-.75)*1774.,(1.-vU.y)*887.);
@@ -112,6 +112,22 @@ export function skinned(U, live) {
   float kil=max(sakal,biyik*.72)*(1.-dudak)*smoothstep(1.552,1.58,y)*smoothstep(.002,.043,z);
   float tane=fract(52.982*fract(dot(floor(vU*vec2(1774.,887.)),vec2(.06711,.005837))));
   deri=mix(deri,vec3(.051,.032,.026),kil*(.17+.20*tane*tane));
+  // Fotoğrafın göz ve dudak merkezlerini hareketli yüzün UV adalarına hizala.
+  if(uYuz>.5){
+   float px=(vU.x-.75)*1774.;
+   float py=141.+(q.y-252.)*(q.y<252.?.59:.70);
+   vec2 uv=vec2(180.+px*.57,360.-py)/360.;
+   vec3 foto=texture2D(tYuz,uv).rgb;
+   float pay=(1.-smoothstep(87.,132.,q.x))*smoothstep(157.,201.,q.y)*(1.-smoothstep(399.,434.,q.y))*smoothstep(.019,.086,z);
+   // İki profili şakaktan çeneye doğru, kulak ve göz açıklıklarının dışında karıştır.
+   float yanX=clamp(147.-z*827.,49.,119.);
+   vec2 puv=vec2((rP.x<0.?yanX:750.-yanX)/750.,1.-clamp(196.+(1.67-y)*1160.,157.,302.)/500.);
+   vec3 yan=texture2D(tProfil,puv).rgb;
+   float yanPay=smoothstep(.041,.069,x)*smoothstep(.011,.047,z)*(1.-smoothstep(.083,.111,z))*smoothstep(1.55,1.595,y)*(1.-smoothstep(1.664,1.705,y));
+   deri=mix(deri,yan*yan*vec3(1.04,1.2,1.32),yanPay*.85);
+   float hareket=max(goz,dudak);
+   deri=mix(deri,foto*foto*vec3(1.05,1.19,1.26),pay*(.83-.81*hareket));
+  }
   float alt=max(smoothstep(1.677,1.69,y)*(1.-smoothstep(.04,.079,z)),smoothstep(1.61,1.652,y)*(1.-smoothstep(-.05,-.01,z)));
   deri=mix(tenBaz,deri,smoothstep(1.54,1.595,y));co=mix(deri,mix(vec3(.046,.024,.015),uSacR.rgb*.4,uSacR.w),alt);
  }
