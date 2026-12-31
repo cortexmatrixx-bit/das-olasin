@@ -3,7 +3,7 @@ import { skinned, agizIci } from './golge.js';
 
 // Merkez, boy, sağa dönüş, öne eğim, yana yatış. Film kadrajı 141 x 79.
 const poz={
- '03m':[91.6,21.6,19.4,-19,-6,-3], '05m':[76,27.3,51,-4,-4,1],
+ '03m':[91.6,21.6,19.4,-19,-6,-3], '05m':[76,27.7,49.5,-4,-4,1],
  '08m':[116,53,34,0,8,-100], '09m':[61,21,14,-12,9],
  '10m':[66,21,18,18,-9,-12], '10mb':[61,35,14,8,-4,-12],
  '13m':[87,73,18,0,8,-122], '14m':[75,17,13,165], '18m':[80,35,10,180],
@@ -23,6 +23,7 @@ const poz={
  'm0m-kacis':[73,35,6,167],'m0m-kurt':[62,25,8,0],n0m:[89,38,9,23],y1m:[27,17,18,-16],
  foto:[69,21,35,-15]
 };
+const renkler=new Map(),varsayilan=new T.Vector3(.84,1.15,1.4);
 let ciz;
 export function portreKur(ren,b,actor,u,tB){
  const sahne=new T.Scene(),cam=new T.OrthographicCamera(-.20,.20,.20,-.20,.1,5);
@@ -40,10 +41,10 @@ export function portreKur(ren,b,actor,u,tB){
  }
  g.setIndex(ix);
  const U={...u,tB:{value:tB},uL:{value:-2},uKar:{value:0},uKum:{value:0},uAg:{value:new Float32Array(u.uAg.value.length)}};
- const [mat]=skinned(U,true),sert={value:0},derle=mat.onBeforeCompile;
+ const [mat]=skinned(U,true),ton={value:new T.Vector3()},sert={value:0},derle=mat.onBeforeCompile;
  mat.onBeforeCompile=function(s,...args){
-  derle.call(this,s,...args);s.uniforms.sert=sert;
-  s.fragmentShader='uniform float sert;\n'+s.fragmentShader.replace('ed=rP.y-uL','if(rP.y<1.562-0.013*smoothstep(.04,.10,rP.z))discard;ed=rP.y-uL').replace('float hat=223.', 'float hat=223.+sert*(15.-32.*b)');
+  derle.call(this,s,...args);s.uniforms.sert=sert;s.uniforms.filmTon=ton;
+  s.fragmentShader='uniform float sert;uniform vec3 filmTon;\n'+s.fragmentShader.replace('ed=rP.y-uL','if(rP.y<1.562-0.013*smoothstep(.04,.10,rP.z))discard;ed=rP.y-uL').replace('vec3 sc=mix','if(ten>.5)co*=filmTon*mix(vec3(1.19,1.08,1.02),vec3(1.),smoothstep(1.55,1.62,rP.y));vec3 sc=mix').replace('float hat=223.', 'float hat=223.+sert*(15.-32.*b)');
  };
  mat.customProgramCacheKey=()=> 'film-portre';
  const m=new T.Mesh(g,mat);m.frustumCulled=false;m.position.set(0,-1.685,-.015);kok.add(m);
@@ -58,6 +59,7 @@ export function portreKur(ren,b,actor,u,tB){
    if(key==='05m')for(let i=0;i<5;i++)w[i]=Math.min(1,w[i]*1.42);
   }
   if(key==='08m'||key==='13m'||key==='e9m')w[8]=1;
+  ton.value.copy(renkler.get(key)||varsayilan);
   sert.value=key==='05m'?1:key==='03m' ? .78 : 0;
   if(ag)ag.visible=konus&&ic.visible;
   const d=Math.PI/180;
@@ -68,7 +70,7 @@ export function portreKur(ren,b,actor,u,tB){
   ren.readRenderTargetPixels(rt,0,0,N,N,veri);ctx.putImageData(im,0,0);
   // Çene altında boynu filmin ışığına yedir.
   ctx.save();ctx.translate(N/2,N/2);ctx.rotate(-roll*d);
-  const grad=ctx.createLinearGradient(0,-.325*N,0,-.273*N);
+  const grad=ctx.createLinearGradient(0,-.31*N,0,-.244*N);
   grad.addColorStop(0,'transparent');grad.addColorStop(1,'black');
   ctx.globalCompositeOperation='destination-in';ctx.fillStyle=grad;ctx.fillRect(-N,-N,2*N,2*N);ctx.restore();
   const boy=h*1.43;
@@ -92,6 +94,20 @@ function fon(r,key,[x,y,h],max=Infinity){
  const g=a.getContext('2d');
  g.drawImage(r,0,0,w,H);const X=cx*w/141,Y=cy*H/79,R=rx*w/141,B=ry*H/79;
  const l=Math.max(0,Math.floor(X-R)),t=Math.max(0,Math.floor(Y-B));
+ // Aynı kadrajdaki boyun ve yanakların orta tonunu kullan.
+ const numune={'03m':[91.5,31.3,3,1.2],'05m':[76,55,7,2]}[key]||[x,y+h*.2,h*.28,h*.22];
+ const [nx,ny,nw,nh]=numune;
+ const ornek=g.getImageData(Math.round((nx-nw)*w/141),Math.round((ny-nh)*H/79),Math.max(1,Math.round(nw*2*w/141)),Math.max(1,Math.round(nh*2*H/79))).data;
+ const ten=[];
+ for(let i=0;i<ornek.length;i+=4){
+  const [r,b,c]=[ornek[i],ornek[i+1],ornek[i+2]];
+  if(r>80&&r>b*1.16&&b>c*1.07&&c>r*.27&&b>r*.49)ten.push([r,b,c]);
+ }
+ if(ten.length>8){
+  ten.sort((a,b)=>a[0]-b[0]);const [r,g,b]=ten[Math.floor(ten.length*.62)];
+  const oran=(x,y)=>Math.max(.46,Math.min(1.95,x/y));
+  renkler.set(key,new T.Vector3(oran(r,181),oran(g,109),oran(b,83)));
+ }
  const im=g.getImageData(l,t,Math.min(w-l,Math.ceil(2*R+2)),Math.min(H-t,Math.ceil(2*B+2)));
  const v=im.data;
  for(let j=0;j<im.height;j++){

@@ -156,7 +156,7 @@ function taraliSac(b){
   for(const [i,m] of yeni)n.setXYZ(i,m.x,m.y,m.z);
  }
  // Çevre boyunca alın, kulak üstü ve ense aynı yüzeyde birleşir.
- const P=[],N=36,H=14,pi=Math.PI;
+ const P=[],N=32,H=10,pi=Math.PI;
  const S=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
  for(let j=0;j<N;j++){
   const a=2*pi*j/N,c=Math.cos(a),u=Math.sin(a),f=S(.26,.91,c),arka=S(0,.94,-c);
@@ -192,6 +192,36 @@ function taraliSac(b){
   tu.setXY(i,j/N,k/H);bI.setXYZW(i,5,0,0,0);bW.setXYZW(i,1,0,0,0);
   if(k)ix.push(no[h-1],no[l-1],no[l],no[h-1],no[l],i);
   if(k===H-1)ix.push(i,no[l],top);
+ }
+ // Saç gövdesine gömülü köklerden geriye kıvrılan konik tutamlar.
+ let sir=N*H+1;
+ function ek(q,m){
+  const i=no[sir++];
+  p.setXYZ(i,...q.multiplyScalar(16000).round().toArray());
+  n.setXYZ(i,...m.normalize().toArray());bI.setXYZW(i,5,0,0,0);bW.setXYZW(i,1,0,0,0);
+  tu.setXY(i,0,0);return i;
+ }
+ for(let j=0;j<10&&sir+19<=no.length;j++){
+  const a=(j-4.5)*.254,x=Math.sin(a),z=Math.cos(a),v=Math.abs(x);
+  const yuk=[0,5,1,8,3,11,5,9,2,0][j]*.001;
+  const yol=new THREE.CatmullRomCurve3([
+   V(.084*x,1.753-.027*v,.098*z),
+   V(.089*x+.005,1.788-.024*v,.101*z),
+   V(.084*x+.012,1.813-.03*v+yuk,.077*z),
+   V(.079*x+.021,1.824-.033*v+yuk,.054*z-.009*Math.cos(j*3))]);
+  let once;
+  for(const [t,r] of [[0,.016],[.36,.016],[.68,.012]]){
+   const c=yol.getPoint(t),d=yol.getTangent(t),u=V(z,0,-x),w=d.clone().cross(u).normalize(),halka=[];
+   u.copy(w).cross(d).normalize();
+   for(let k=0;k<6;k++){
+    const f=k*pi/3,m=u.clone().multiplyScalar(Math.cos(f)).addScaledVector(w,Math.sin(f));
+    halka.push(ek(c.clone().addScaledVector(m,r),m.addScaledVector(d,t*.45)));
+   }
+   if(once)for(let k=0;k<6;k++){const l=(k+1)%6;ix.push(once[k],once[l],halka[k],halka[k],once[l],halka[l])}
+   once=halka;
+  }
+  const uc=ek(yol.getPoint(1),yol.getTangent(1));
+  for(let k=0;k<6;k++)ix.push(once[k],once[(k+1)%6],uc);
  }
  b.ix=b.ix.map((attr,l)=>{
   const I=attr.array,R=ix.slice();

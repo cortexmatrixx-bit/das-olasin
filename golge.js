@@ -89,10 +89,10 @@ export function skinned(U, live) {
       '#include <project_vertex>', '#include <project_vertex>\nwP=transformed;wN=objectNormal;');
     const C = `#include <common>\nvarying vec3 rP,wP,wN;flat varying float vT;varying float vH;${NOI}${HAFIF ? PIS : BUMP}${NM}`;
     if (live) s.fragmentShader = sub(s.fragmentShader, '#include <common>', C + 'uniform float uL,uKar,uKum;uniform vec4 uTon,uSacR;uniform vec3 pal[8];float sT,ed,ten;float org(vec2 u){vec2 p=u*vec2(150.,14.);p.y+=abs(fract(p.x)-.5)*1.1;return .5+.5*cos(6.283*p.y)*smoothstep(.5,.2,abs(fract(p.x)-.5));}',
-      '#include <color_fragment>', `ed=rP.y-uL+(fb(rP*7.)-.5)*.3;sT=1.-smoothstep(-.012,.012,ed);vec3 co;ten=0.;if(vT<.5){co=texture2D(tC,vU).rgb;co*=co;ten=step(.5,vU.x)*smoothstep(1.62,1.5,rP.y)*0.+step(.5,vU.x);float mx=max(co.r,max(co.g,co.b)),mn=min(co.r,min(co.g,co.b));co=mix(co,uTon.rgb*mx*1.5,uTon.w*(1.-ten)*smoothstep(.5,.72,(mx-mn)/(mx+.001))*smoothstep(.85,.95,rP.y));if(uSk>.5&&ten>.5&&rP.y>1.53){
+      '#include <color_fragment>', `ed=rP.y-uL+(fb(rP*7.)-.5)*.3;sT=1.-smoothstep(-.012,.012,ed);vec3 co;ten=0.;if(vT<.5){co=texture2D(tC,vU).rgb;co*=co;ten=step(.5,vU.x)*smoothstep(1.62,1.5,rP.y)*0.+step(.5,vU.x);float mx=max(co.r,max(co.g,co.b)),mn=min(co.r,min(co.g,co.b));co=mix(co,uTon.rgb*mx*1.5,uTon.w*(1.-ten)*smoothstep(.5,.72,(mx-mn)/(mx+.001))*smoothstep(.85,.95,rP.y));if(uSk>.5&&ten>.5){
  float x=abs(rP.x),y=rP.y,z=rP.z;
  vec2 q=vec2(abs(vU.x-.75)*1774.,(1.-vU.y)*887.);
- if(q.y<650.){
+ if(q.y<650.||y<1.56){
   float b=clamp((q.x-10.)/82.,0.,1.);
   float hat=223.-8.*sin(b*2.63)+4.*smoothstep(.72,1.,b);
   float kalin=5.6-4.2*pow(b,3.);
@@ -100,13 +100,13 @@ export function skinned(U, live) {
   float goz=(1.-smoothstep(11.,26.,abs(q.y-252.)))*(1.-smoothstep(21.,41.,abs(q.x-62.)));
   float dudak=1.-smoothstep(.59,1.22,length((q-vec2(0.,359.))/vec2(46.,11.8)));
   float burun=(1.-smoothstep(3.,9.,abs(q.y-313.)))*(1.-smoothstep(6.,12.,abs(q.x-13.)));
-  vec3 deri=vec3(.50,.279,.182)*(.9+.26*mx);
+  vec3 tenBaz=vec3(.49,.288,.198); vec3 deri=tenBaz*(.96+.13*mx);
   deri=mix(deri,vec3(.50,.214,.149),.30*exp(-pow(abs(q.y-300.)/35.,2.)));
   deri=mix(deri,co*1.18,max(goz*.76,burun));
   deri=mix(deri,co*.41+vec3(.255,.095,.08),dudak);
   deri=mix(deri,vec3(.047,.022,.014)*(.91+.14*cos(q.x*1.85+q.y*.62)),kas*(.68+.025*cos(q.x*2.+q.y)));
   float alt=max(smoothstep(1.677,1.69,y)*(1.-smoothstep(.04,.079,z)),smoothstep(1.61,1.652,y)*(1.-smoothstep(-.05,-.01,z)));
-  co=mix(deri,mix(vec3(.046,.024,.015),uSacR.rgb*.4,uSacR.w),alt);
+  deri=mix(tenBaz,deri,smoothstep(1.54,1.595,y));co=mix(deri,mix(vec3(.046,.024,.015),uSacR.rgb*.4,uSacR.w),alt);
  }
 }}else if(vT<1.5&&uSk>.5){
  float ak=rP.x*362.+rP.z*65.+sin(rP.z*49.+rP.x*36.)*1.7;
