@@ -1,4 +1,3 @@
-import {filmKare} from "./portre.js";import * as mimik from "./agiz.js";
 // Açılış filmi: çizilmiş sahneler, yavaş kamera, kayıtlı sesler ve alt yazı. Dokunan sonraki sahneye geçer, "Hikâyeyi geç" hepsini atlar.
 import * as snd from './ses.js';
 /* ad: hikaye/<ad>.webp ({k} varsa kız w, oğlan m), sn: sahnenin boyu, ses: bu sahnede başlayan kayıt (ses/ac_*.mp3) ve bas: kaçıncı saniyede başladığı (yoksa önceki kayıt sürer),
@@ -31,7 +30,6 @@ const DAMLA = Array.from({ length: 150 }, () => [Math.random(), Math.random(), .
 /* Bitince ekran yavaşça kararır, oyun karanlıkta kurulur, sonra gece açılır. Geçilirse kararma daha kısa. */
 const KARAR = 1.5, AC = 1.8;
 export function hikayeGec(e) {
-  if(bitir)mimik.soyle(null);
   if (!bitir) return; const f = bitir, sure = e === 'bitti' ? KARAR : .5, p = $('perde'); bitir = null; no = -1; snd.anlatKes(sure);
   p.style.transition = `opacity ${sure}s ease-in`; p.style.opacity = 1;
   setTimeout(() => { f(); $('sayfa').replaceChildren(); kare = {}; el = null; setTimeout(() => { p.style.transition = `opacity ${AC}s ease-out`; p.style.opacity = 0 }, 250) }, sure * 1000 + 60);
@@ -40,11 +38,9 @@ export function hikayeIleri() { if (!bitir || no < 0) return; if (no + 1 < SAHNE
 export const hikayeAn = () => ({ no, t, toplam: SAHNE.length, yazi: el?.alt.textContent || '' });
 /* bu sahnede duyulması gereken kayıt ve filmdeki başlangıcı */
 function kayit(i) { while (i > 0 && !SAHNE[i].ses) i--; if (!SAHNE[i].ses) return null; return { ad: on + yer(SAHNE[i].ses), t: SAHNE[i].t + SAHNE[i].bas } }
-function resim(a) { return kare[a] ??= (() => { const r = new Image(); r.alt = ''; r.src = `hikaye/${yer(a)}.webp`; r.hazir = r.decode().catch(() => { }); return filmKare(yer(a),r) })() }
+function resim(a) { return kare[a] ??= (() => { const r = new Image(); r.alt = ''; r.src = `hikaye/${yer(a)}.webp`; r.hazir = r.decode().catch(() => { }); return r })() }
 /* sahneyi aç. atla: dokunarak geçildi, ses de o yere atlar */
 function sahne(i, atla) {
-  if(el.replik){mimik.soyle(null);el.replik=null}
-  if(i>1){const s=SAHNE[i-2];for(const a of [s.ad,...(s.ilk||[]).map(x=>x[1])])delete kare[a]}
   no = i; gurN = 0; const s = SAHNE[i], k = kayit(i); if (atla) { t = s.t; soz = null; snd.anlatKes(.08); if (!s.ses && k) { if (snd.anlat(k.ad, t - k.t)) soz = k } }
   const eski = el.kutu.lastElementChild, r = resim(s.ad); r.className = ''; el.kutu.append(...(s.ilk || []).map(x => resim(x[1])).reverse(), r); if (s.ilk) for (const x of s.ilk) el.kutu.append(resim(x[1]));
   for (const c of [...el.kutu.children]) if (c !== eski && c !== r && !(s.ilk || []).some(x => resim(x[1]) === c)) c.remove(); if (eski && eski !== r) el.kutu.prepend(eski);
@@ -56,7 +52,6 @@ function ciz(dt) {
   if (q > .35) while (el.kutu.firstElementChild !== r && !(s.ilk || []).some(x => resim(x[1]) === el.kutu.firstElementChild)) el.kutu.firstElementChild.remove();
   /* alt yazı */
   let w = null; for (const a of s.yazi) if (t >= a.t) w = a; if (t > s.t + s.sn - .12) w = null; if (el.w !== w) { el.w = w; el.alt.textContent = w ? w[1].replace('{hitap}', who === 'w' ? 'Abla' : 'Amca') : ''; el.alt.className = w ? w[2] : '' }
-  if(r.oynat){const soz=w?.[2]==="evlat"?w:null;if(el.replik!==soz){el.replik=soz;mimik.soyle("m",soz?.[1])}r.oynat(soz?Math.floor(q*18):-2,!!soz)}
   const c = s.cak ? q - s.cak : -1; el.cak.style.opacity = c >= 0 && c < .5 ? .7 * (1 - c / .5) : 0; el.kutu.parentElement.style.opacity = Math.min(1, t / .9);
   /* yağmur */
   const Y = el.yag, g = el.g; if (Y.hidden !== !s.yagmur) Y.hidden = !s.yagmur; if (!s.yagmur) return; const W = Y.width, H = Y.height; g.clearRect(0, 0, W, H); g.save();

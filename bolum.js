@@ -1,4 +1,3 @@
-import {kapakKur} from "./portre.js";
 // Hikâyenin bölümleri: sıra, kilit, kapaklar ve kayıt (cfg.hik). Eski seviyeler seviye.js'te "Görevler" olarak durur.
 const $ = id => document.getElementById(id);
 /* sev: oyun.js'teki seviye numarası, kapak: {k} kız w, oğlan m. acik: yapımı bitti mi */
@@ -26,17 +25,10 @@ export const DENEME = 1;
 const BOL = [['Kolay', 'Orta', 'Zor'], ['Çöl', 'Kum fırtınası', 'Son yol'], ['Sisli orman', 'Köprü', 'Fırtına', 'Mağara', 'Kayıp yolcu', 'Kule'], ['Köy', 'Yılan', 'Değirmen'], ['Kuru çark', 'Yükselen su', 'Gizli oda', 'Eşik'], ['Kırık köprü', 'Dere', 'İpler', 'Zirve'], ['Kanat yapımı', 'Süzülüş', 'Kaya çıkıntısı', 'Taş kapı'], ['Aralık kapı', 'Mekanizma', 'Kalp yuvaları', 'Taş Muhafız'], ['Kırık kirişler', 'Su baskını', 'Çöken gözler', 'Tahliye bacası'], ['Rüzgâr köprüsü', 'Sisteki Kadın', 'Kopan halatlar', 'Kamp ateşi'], ['Sırttan iniş', 'Sisli sazlık', 'Boz Kurt', 'Kasaba'], ['Orman yolu', 'Ağ tuzağı', 'Eşkıya kampı', 'Kafes'], ['Arabaya bin', 'Dağ yolu', 'Atlılar', 'Yıkık köprü'], ['Kurt kızağı', 'Tipi', 'Buzlu kayalık', 'Çoban kulübesi'], ['İnce buz', 'Buz kütleleri', 'Sisteki kadın', 'Veda'], ['Issız istasyon', 'Çığ yolu', 'Ayaz gecesi', 'Kaçan tren', 'Vagonların üstü', 'Kilitli kapı', 'Uçurum'], ['Batan vagon', 'Ağdaki yavru', 'Batık gemiler', 'Köpekbalıkları', 'Karabaş'], ['Az Kaldı', 'Fenerin Işığı', 'Yıkılan Merdiven', 'Sessiz Kürekler', 'Dişli Kayalar']]; /* sahne adları */
 /* bit: biten son bölüm, b: sıradaki ya da yarım kalan bölüm, k: 1. bölümün kademesi, var: hikâyeye başladı mı. Eskiden zirveye varmış olan 1. bölümü bitirmiş sayılır */
 export function hikKur(cfg) { return cfg.hik ||= cfg.sev?.[1] ? { bit: 1, b: 2, k: 1, var: 1 } : { bit: 0, b: 1, k: 1, var: 0 } }
-const izle=new IntersectionObserver(liste=>{
- for(const {target:e,isIntersecting} of liste)if(isIntersecting){
-  izle.unobserve(e);kapakKur(e,e.dataset.kapak,'background-image');
- }
-});
 export function bolumCiz(cfg, sec) {
-  izle.disconnect();
   const h = hikKur(cfg); $('basamak').className = 'bolum'; $('basamak').replaceChildren(...BOLUM.map((s, i) => {
     const n = i + 1, sira = DENEME || n <= h.bit + 1, ac = sira && s.acik, yarim = ac && h.var && h.b === n, li = document.createElement('li'), b = document.createElement('button'); li.className = (ac ? '' : 'kilit') + (ac && n > h.bit ? ' yeni' : ''); b.disabled = !ac;
     b.innerHTML = `<i class="res" style="background-image:url(${s.kapak.replace('{k}', cfg.who)})"></i><span class="no">${n}</span><b>${s.ad}</b><span class="yz">${s.yazi}</span><span class="alt2"><span>${ac ? yarim ? 'Devam et' : n <= h.bit ? 'Bitti, yeniden oyna' : 'Başla' : sira ? 'Hazırlanıyor' : `${n - 1}. bölümü bitir, açılsın`}</span></span>`; b.onclick = () => sec(n, !yarim); li.append(b);
-    const res=b.querySelector('.res');res.dataset.kapak=s.kapak.replace('{k}', cfg.who);izle.observe(res);
     if (DENEME && ac) { const d = document.createElement('div'); d.className = 'sahneler'; d.append(...BOL[i].map((a, j) => { const q = document.createElement('button'); q.textContent = `${j + 1}. ${a}`; if (j >= s.hazir) { q.disabled = true; q.textContent += " · Yakında" } q.onclick = () => sec(n, true, j + 1); return q })); li.append(d) } return li
   }));
 }

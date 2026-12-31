@@ -1,4 +1,3 @@
-import {kapak} from "./portre.js";
 // Zirvedeki ana evi: taş duvar, kiremit çatı, içeride soba, sedir, kilim. Kendi eksenleri: kapı +z yönünde, zemin y = 0.
 import * as THREE from 'three';
 import { HAFIF, birlestir } from './telefon.js';
@@ -87,9 +86,7 @@ export class Ev {
     this.L = new THREE.PointLight(0xffb469, 7, 8.5, .8); scene.add(this.L); this.kare = kare;
   }
   /* evladın fotoğrafı: açılış filminden */
-  foto(who) { if (this.fw === who) return; this.fw = who; const url=`hikaye/foto-${who}.jpg`;
-    const uygula=t=>{if(this.fw!==who){t.dispose();return} t.colorSpace=THREE.SRGBColorSpace;this.resim.material.map=t;this.resim.material.needsUpdate=true};
-    kapak(url).catch(()=>null).then(a=>a?uygula(new THREE.CanvasTexture(a)):new THREE.TextureLoader().load(url,uygula)) }
+  foto(who) { if (this.fw === who) return; this.fw = who; new THREE.TextureLoader().load(`hikaye/foto-${who}.jpg`, t => { t.colorSpace = THREE.SRGBColorSpace; this.resim.material.map = t; this.resim.material.needsUpdate = true }) }
   /* 3. seviyede zirvede ev yok */
   kapa(v) { this.kapali = v; this.g.visible = !v }
   yer(ev, y) { this.ev = ev; this.y = y; this.g.position.set(ev.x, y, ev.z); this.g.rotation.y = ev.yaw; this.s = Math.sin(ev.yaw); this.c = Math.cos(ev.yaw); this.L.position.copy(this.dunya(this.icL)) }
