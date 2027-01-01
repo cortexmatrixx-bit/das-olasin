@@ -51,7 +51,7 @@ export function kampN(i,r,yan=0){
 const TASLAR=[[yolX(35)+2.5,35,'siper','m'],[yolX(61)-2.6,61,'yardim','w'],[yolX(79)+2.6,79,'kosan','m'],
   [...kampN(.5,26),'uzanan','w'],[...kampN(1.5,25),'comelen','m'],[...kampN(2.5,26),'kosan2','w'],[...kampN(3.5,25),'yuruyen','m']]
 // Ana hikâye kaydının biçimini değiştirmeden yalnız tamamlanmış adımları tut.
-export const KASA_YON=2.513 // kampta Karabaş'ın kasası (20 de bunu kullanır)
+export const KASA_YON=.252 // kampta Karabaş'ın kasası (20 de bunu kullanır)
 export const ISARET='das-olasin-19-kapan-v1'
 export function adaSifirla(){
   try{localStorage.removeItem(ISARET)}catch{}

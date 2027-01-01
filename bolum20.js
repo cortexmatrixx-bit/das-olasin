@@ -2,7 +2,7 @@
 // devriyesinde gezer, oyuncu her birini dikkatini çekip hazırladığı tuzağa düşürür.
 // 76 ağ, 77 kafes, 78 çamur, 79 kovuk, 80 kulübe, 81 Karabaş, 82 harita ve kayalık. Tek dünya.
 import * as T from 'three'
-import {Ada, ISARET, D, X, Z, mes, yon, dal, grup, ciz, kutu, kampN} from './bolum19.js'
+import {Ada, ISARET, D, X, Z, mes, yon, dal, grup, ciz, kutu, kampN, KASA_YON} from './bolum19.js'
 import {sahneEkle} from './bolum3.js'
 import {PI, V, son, mix, wrap, gecici} from './yapi9.js'
 import {rasgele, us} from './orman.js'
@@ -47,11 +47,11 @@ const IS = [
    ['at', 5.7, -4.3, 'Kovuğun ağzına taş at', 0]],
   [['gozle', 8.6, -6.4, 'Kaptanın devriyesini izle', 7],
    ['fici', -5.3, .7, 'Fıçıyı kulübeye doğru yuvarla', 1],
-   ['vur', 1.2, 4.3, 'Kulübenin arka duvarına vur', 0]]
+   ['vur', .3, 2.35, 'Kulübenin arka duvarına vur', 0]]
 ]
 const KOL = [5.2, 2.6], KOLYAZI = ['Ağın ipini çek', 'Kafesin kapısını kapat', 'Dalları çek', 'Kovuğun ağzını kapat', 'Kulübenin kapısını kapat']
 const TASLAR = [[-7.4, -3.4], [7.8, -1.6], [-6.1, 2.9]]
-const KASAYON = 2.513, TEPE = [36, 161], TEPEY = 9.4
+const TEPE = [36, 161], TEPEY = 9.4
 // 21. bölüm buradan başlar: kayalığın üstü, oyuncu ve yanında Karabaş.
 export const ESIK20 = {oyuncu: [X + TEPE[0], 0, Z - TEPE[1], 2.51], karabas: [1.02, .1], harita: 1}
 
@@ -133,7 +133,7 @@ class Operasyon extends Ada {
     this.tutulan = clamp(k - 76, 0, 5); this.adim20 = 0; this.durum = 'giris'; this.kurNo = 5
     this.siperler20 = []; this.sesler = []; this.tasN = 0; this.tasCan = 0; this.iler = 0; this.seyir = 0
     this.bagli = false; this.eldiven19 = false; this.aydin = .04; this.alevPay = 0; this.bag.visible = false
-    for (const q of this.tuzak) q.hazir = 2
+    for (const q of this.tuzak) { q.hazir = 2; this.yapiGoster(q); for (const e of q.malE || []) e.visible = false }
     this.patikaCiz()
     this.ot70.kur((x, z) => this.otYog(x, z), HAFIF ? 12 : 17)
     this.calilar(); this.fenerDirek(); this.duzenek20(); this.kasa20(); this.manzara(); this.arayuz20()
@@ -158,13 +158,13 @@ class Operasyon extends Ada {
   otYog(x, z) {
     const d = Z - z, r = hypot(x - X, d - D), iz = this.izAra(x, z)
     if (iz < 1 || r < 8) return 0
-    for (const q of this.tuzak) if (hypot(x - q.p.x, z - q.p.z) < 1.9) return 0
+    for (const q of this.tuzak) { if (hypot(x - q.p.x, z - q.p.z) < 1.9) return 0; const k = q.kaz20 ||= this.yer20(q.i, ...KOL); if (hypot(x - k.x, z - k.z) < .85) return 0 }
     return us(1, 2.3, iz) * (.12 + .62 * us(9, 24, r)) * us(7, 14, d) * (1 - .9 * us(5.5, 3.4, hypot(x - X - TEPE[0], d - TEPE[1])))
   }
   // Saklanma çalıları: içine girilir, eğilince korsan göremez.
   calilar() {
     const R = rasgele(2020), l = []
-    for (let i = 0; i < 5; i++) for (const [x, z] of [[KOL[0], KOL[1]], [-8.6, -6.4], [8.6, -6.4], [-7.6, .6], [8.1, -1.6]]) l.push(this.yer20(i, x, z))
+    for (let i = 0; i < 5; i++) for (const [x, z] of [[KOL[0] + .55, KOL[1] + 1.05], [-8.6, -6.4], [8.6, -6.4], [-7.6, .6], [8.1, -1.6]]) l.push(this.yer20(i, x, z))
     for (const [x, d] of [[3.2, 88], [-3.4, 90.5]]) l.push(this.nok(x, d))
     const n = HAFIF ? 7 : 11, ot = this.ot70.e, e = new T.InstancedMesh(ot.geometry, ot.material, l.length * n), o = new T.Object3D()
     l.forEach((p, i) => {
@@ -203,19 +203,10 @@ class Operasyon extends Ada {
   /* ---------- tuzakların çalışan parçaları ---------- */
   duzenek20() {
     this.tuzak.forEach((q, i) => {
-      const g = q.g, L = this.lif
-      // Tetik ipi ve kazığı 19 kurmadıysa burada tamamla.
-      if (!q.kazik) { q.kazik = grup(g, KOL[0], 0, KOL[1]); dal(q.kazik, V(0, -.1, 0), V(.05, .62, .03), .05, this.od); for (let j = 0; j < 4; j++) { const e = ek(q.kazik, new T.Mesh(new T.TorusGeometry(.062, .015, 5, 12).rotateX(PI / 2), L), .03, .36 + j * .03, .02); e.castShadow = true } }
-      q.tetik = ek(g, new T.Mesh(new T.BufferGeometry(), L)); q.cek = 0; q.kap = 0; q.kapY = -1
-      q.uc = [V(.2, 2.5, 0), V(-.9, 1.75, -.9), V(1.4, .1, .3), V(.85, 1.35, -.7), V(1.25, 2.1, -.8)][i]
+      q.tetik = q.kazik.children.at(-4); q.kap = 0; q.kapY = -1
       if (i === 0) this.agKur(q)
-      if (i === 2) {
-        q.balcik = ciz(g, new T.CircleGeometry(1.62, 28).rotateX(-PI / 2), gecici(new T.MeshStandardMaterial({color: 0x3a2614, map: this.B.T.camur, roughness: .24, metalness: .05})), 0, -.15, 0); q.balcik.castShadow = false
-      }
-      if ([1, 3, 4].includes(i) && !q.kapi) this.kapiKur(q)
       if (q.kapi) q.acik = {r: q.kapi.rotation.clone(), p: q.kapi.position.clone()}
     })
-    this.ipler20()
     // Çıngırak: kafesin arkasında asılı kova ve ona giden ip.
     { const q = this.tuzak[1], k = this.cin = grup(q.g, -.2, 1.62, 1.02), b = hazir('wooden_bucket_01'), c = new T.Box3().setFromObject(b), s = .3 / c.getSize(V()).y; b.scale.setScalar(s); ek(k, b, 0, -c.max.y * s - .04, 0); this.ip20(q.g, V(-.2, 1.62, 1.02), V(-4.4, .7, 3.9), .012); const z = grup(q.g, -4.4, 0, 3.9); dal(z, V(0, -.1, 0), V(0, .76, 0), .045, this.od) }
     // Fener dalı: çamurun ardında çatallı sırık.
@@ -225,7 +216,7 @@ class Operasyon extends Ada {
     this.taslar = TASLAR.map(([x, z]) => { const p = this.yer20(3, x, z), g = grup(this.g, ...p.toArray()), R = rasgele(Math.round(x * 31)); for (let j = 0; j < 4; j++) { const e = ciz(g, new T.DodecahedronGeometry(.11, 0), this.tsM, R(-.2, .2), .05, R(-.2, .2)); e.scale.y = .7 } return {p, g, al: 0} })
     this.ucan = ciz(this.g, new T.DodecahedronGeometry(.075, 0), this.tsM); this.ucan.visible = false
     // Kulübeye yuvarlanan fıçı.
-    { const b = this.fici = hazir('wine_barrel_01'), c = new T.Box3().setFromObject(b), v = c.getSize(V()), s = .86 / v.y; this.ficiR = max(v.x, v.z) * s / 2; b.scale.setScalar(s); const g = this.ficiG = grup(this.tuzak[4].g, -4.45, this.ficiR, .5); b.position.set(-(c.min.x + c.max.x) / 2 * s, -(c.min.y + c.max.y) / 2 * s, -(c.min.z + c.max.z) / 2 * s); const ic = this.ficiIc = grup(g); ic.add(b); g.rotation.x = PI / 2; this.ficiT = 0 }
+    { const b = this.fici = hazir('wine_barrel_01'), c = new T.Box3().setFromObject(b), v = c.getSize(V()), s = .86 / v.y; this.ficiR = max(v.x, v.z) * s / 2; b.scale.setScalar(s); const g = this.ficiG = grup(this.tuzak[4].g, -4.45, this.ficiR, .5); b.position.set(-(c.min.x + c.max.x) / 2 * s, -(c.min.y + c.max.y) / 2 * s, -(c.min.z + c.max.z) / 2 * s); const ic = this.ficiIc = grup(g); ic.add(b); g.rotation.x = PI / 2; this.ficiT = 0; this.duvar.push(this.ficiE = [this.yer20(4, -4.45, .5), .5, .9]) }
   }
   fenerYap() {
     const g = new T.Group(), f = hazir('wooden_lantern_01'), b = new T.Box3().setFromObject(f); g.add(f); g.boy = b.max.y
@@ -233,18 +224,12 @@ class Operasyon extends Ada {
     const h = ek(g, new T.Sprite(gecici(new T.SpriteMaterial({map: this.isikDoku, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .7, fog: false}))), 0, .2, 0); h.scale.setScalar(1.9); return g
   }
   ip20(g, a, b, r = .014, sark = .16) { const o = a.clone().add(b).multiplyScalar(.5); o.y -= sark; return ciz(g, new T.TubeGeometry(new T.QuadraticBezierCurve3(a, o, b), 14, r, 5), this.lif) }
-  ipler20() { for (const q of this.tuzak) { q.tetik.geometry.dispose(); const b = V(KOL[0] + .03, .42, KOL[1] + .02), a = q.uc, o = a.clone().add(b).multiplyScalar(.5); o.y -= .3; q.tetik.geometry = new T.TubeGeometry(new T.QuadraticBezierCurve3(a, o, b), 16, .013, 5); q.tetik.castShadow = true } }
   agKur(q) {
     const t = DOKU(64, 64, x => { x.clearRect(0, 0, 64, 64); x.strokeStyle = '#d9b27a'; x.lineWidth = 7; x.beginPath(); x.moveTo(0, 0); x.lineTo(64, 64); x.moveTo(64, 0); x.lineTo(0, 64); x.stroke(); x.fillStyle = '#b98b50'; for (const [a, b] of [[32, 32], [0, 0], [64, 0], [0, 64], [64, 64]]) { x.beginPath(); x.arc(a, b, 6, 0, 7); x.fill() } })
     t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(19, 19)
     const n = HAFIF ? 26 : 34, geo = new T.PlaneGeometry(4, 4, n, n).rotateX(-PI / 2)
     const e = q.dusen = ciz(q.g, geo, gecici(new T.MeshStandardMaterial({map: t, alphaTest: .42, side: T.DoubleSide, roughness: 1})))
     q.duz = geo.attributes.position.array.slice(); e.frustumCulled = false
-    if (!q.ag) {
-      // 19’daki ağ yerdeyse bağlandığı iki sırığı ekle, asılı hâli bu ağın kendisi gösterir.
-      for (const s of [-1, 1]) { dal(q.g, V(s * 1.75, -.2, .9), V(s * 1.55, 2.95, .1), .065, this.od); this.ip20(q.g, V(s * 1.55, 2.85, .1), V(s * 2.9, .05, 1.8), .016, .05) }
-      dal(q.g, V(-1.72, 2.8, .12), V(1.72, 2.78, .12), .05, this.od)
-    }
     this.agCiz(q, 0, 0)
   }
   // u 0: sırıkların arasında asılı. 1: korsanın üstüne inmiş, eteği yerde.
@@ -263,19 +248,14 @@ class Operasyon extends Ada {
     }
     P.needsUpdate = true; q.dusen.geometry.computeVertexNormals()
   }
-  kapiKur(q) {
-    const i = q.i, [w, h, x, z, a] = {1: [1.94, 1.98, -.97, -1.06, -1.95], 3: [1.9, 1.62, -.98, -1.24, -1.9], 4: [2.62, 2.12, -1.31, -1, -1.9]}[i], g = q.kapi = grup(q.g, x, 0, z), m = i === 3 ? this.kabuk19 : i === 4 ? this.od : this.kabuk19
-    const n = i === 4 ? 9 : 8
-    for (let j = 0; j < n; j++) { const u = (j + .5) * w / n; if (i === 4) { kutu(g, u, .58, 0, w / n * .94, 1.04, .05, m); if (j % 2 === 0) kutu(g, u, h / 2 + .06, 0, .055, h, .05, m) } else dal(g, V(u, .04, 0), V(u + .01, i === 3 ? .35 + h * Math.sqrt(1 - ((u / w - .5) * 1.5) ** 2) * .82 : h, 0), i === 3 ? .085 : .042, m) }
-    for (const y of i === 3 ? [.42, 1.02] : i === 4 ? [.3, 1.05, h - .08] : [.3, 1.02, h - .03]) kutu(g, w / 2, y, .06, w, .1, .05, this.od)
-    birlestir(g); q.kapali = {r: [0, 0, 0], p: [x, 0, z]}; g.rotation.y = a; q.kapi = g
-  }
   // Tuzağın kapanışı: 0 kurulu, 1 kapalı.
   kapan(i, u, cir = 0) {
     const q = this.tuzak[i]; q.kap = u
-    if (i === 0) { const k = us(0, 1, u); if (k !== q.kapY || cir) this.agCiz(q, k, cir); q.kapY = k; if (q.ag) q.ag.visible = u <= 0; q.dusen.visible = !q.ag || u > 0 }
-    else if (i === 2) { const o = q.ortu || q.kilit; if (o) { o.visible = u < .98; o.position.x = 2.6 * us(0, 1, u); o.position.y = .12 * sin(PI * u) } }
+    if (i === 0) { const k = us(0, 1, u); if (k !== q.kapY || cir) this.agCiz(q, k, cir); q.kapY = k; q.ag.visible = u <= 0; q.dusen.visible = u > 0 }
+    else if (i === 2) { const o = q.ortu; o.visible = u < .98; o.position.x = 2.6 * us(0, 1, u); o.position.y = .12 * sin(PI * u) }
     else if (q.kapi) {
+      // Yuvarlanan kovuk kapağının eski yerindeki engel kalkar.
+      if (i === 3 && u > .9 && !q.acildi) { q.acildi = 1; const o = q.g.localToWorld(V(2.02, 0, -1.46)), j = this.duvar.findIndex(d => mes(d[0], o) < .1); if (j >= 0) this.duvar.splice(j, 1) }
       const A = q.acik, r = q.kapali.r, p = q.kapali.p, k = u * u * (3 - 2 * u)
       q.kapi.rotation.set(mix(A.r.x, r[0], k), mix(A.r.y, r[1], k) + cir * .012 * sin(this.t * 23), mix(A.r.z, r[2], k), A.r.order); q.kapi.position.set(mix(A.p.x, p[0], k), mix(A.p.y, p[1], k), mix(A.p.z, p[2], k))
     }
@@ -284,7 +264,7 @@ class Operasyon extends Ada {
   kasa20() {
     // 19’un kasasıyla aynı ölçü ve çubuklar, kamptan uzağa bakan ucu kapı.
     const k = this.kasa; k.visible = false
-    const g = this.kafes20 = grup(this.g, this.kopYer.x, this.kopYer.y, this.kopYer.z); g.rotation.y = KASAYON
+    const g = this.kafes20 = grup(this.g, this.kopYer.x, this.kopYer.y, this.kopYer.z); g.rotation.y = KASA_YON
     const S = grup(g), od = this.od, b = this.bambu
     for (const y of [.04, .99]) { for (const x of [-.45, .45]) kutu(S, x, y, 0, .07, .085, 1.8, od); for (let j = -4; j <= 4; j++) kutu(S, 0, y, j * .19, .91, .055, y < .1 ? .19 : .09, b) }
     for (const s of [-1, 1]) { for (let j = -4; j <= 4; j++) kutu(S, s * .45, .51, j * .21, .05, .98, .048, b); dal(S, V(-.44, .57, s * .9), V(.44, .57, s * .9), .001, od) }
@@ -391,6 +371,7 @@ class Operasyon extends Ada {
     if (t > 2.8) { this.dondu = false; this.git('oyna', false, m.yaw); this.kutuYaz('Yakalandın ama ellerinden kurtuldun.\nKaldığın yerden sürdür', 3.4) }
   }
   kacirdi20() { this.adim20 = min(this.adim20, 1); this.vurN = 0 }
+  git(d, tut, yaw) { super.git(d, tut, yaw); document.body.classList.toggle('adaUyanis', !!tut && d !== 'kapi') }
   /* ---------- görev akışı ---------- */
   isle(p, yazi, sn = 0, r = 1.5) {
     const m = this.o.me; if (sn && m.v > .6 && this.iler < .05) { this.hedef = p; this.metin = this.el(yazi, true); this.iler = 0; return false }
@@ -434,7 +415,7 @@ class Operasyon extends Ada {
       const son9 = this.ficiT >= 1, q = son9 ? this.yer20(i, -3.15, .5) : p; this.eyl = ['it', this.ficiG.getWorldPosition(V()).add(V(0, .2, 0))]
       if (this.isle(q, son9 ? 'Fıçıyı yumrukla' : yazi, sn)) { this.ficiB = this.ficiB || this.t; this.lure(c, 'o_agacdus', true) }
     } else if (ad === 'vur') {
-      this.eyl = ['vur', this.T20(i, .9, 1.25, 1.78)]
+      this.eyl = ['vur', this.T20(i, .3, 1.25, 1.78)]
       if (c.hal !== 'bak') { this.hedef = p; this.metin = ['sasir', 'gel'].includes(c.hal) ? 'Kulübenin arkasına geç ve bekle' : yazi; if (c.hal === 'devriye') this.adim20 = 1; return }
       if (this.isle(p, yazi + ` (${this.vurN || 0}/3)`, 0)) { this.vurN = (this.vurN || 0) + 1; this.vurAn = this.t; snd.play('kapi_cal', .7, 1 + .1 * this.vurN); if (this.vurN > 2) { this.vurN = 0; this.adim20++; c.hal = 'gir'; c.t = 0; this.o.hint('İçeri giriyor! Hemen ipin başına koş', 2.6) } }
     } else if (this.isle(p, yazi, sn)) this.lure(c, ad === 'dal' ? 'o_dal' : 'o_can')
@@ -486,7 +467,7 @@ class Operasyon extends Ada {
     this.kapan(i, clamp((t - .95) / [.62, .5, .45, .55, .5][i]))
     if (t > .75 && !this.ipS) { this.ipS = 1; snd.play('o_gicirti', .7) }
     if (t > [1.3, 1.4, 1.15, 1.45, 1.42][i] && !this.kapandi) { this.kapandi = 1; snd.play(['o_yosun', 'kapi_ac', 'o_su', 'o_agacdus', 'kapi_ac'][i], .9, i === 1 ? .8 : 1); if (i !== 2) snd.play('o_kir', .4) }
-    const d = c.ic, r = us(1.5, 2.6, t); c.p.x = mix(c.p0.x, d.x, r); c.p.z = mix(c.p0.z, d.z, r); c.yaw = c.y0 + wrap(q.a + PI - c.y0) * us(1.4, 2.4, t); c.v = r > 0 && r < 1 && ![0, 2].includes(i) ? .5 : 0
+    const d = c.dip, r = us(1.5, 2.6, t); c.p.x = mix(c.p0.x, d.x, r); c.p.z = mix(c.p0.z, d.z, r); const yn = i === 3 ? us(2.5, 2.8, t) * (PI - .1) : 0; c.yaw = c.y0 + wrap(q.a + PI - c.y0) * us(1.4, 2.4, t) + yn; c.v = r > 0 && r < 1 && ![0, 2].includes(i) ? .5 : 0
     const b = 2.75; if (t > b && !this.soz20) { this.soz20 = 1; this.sozS = b + this.soyle20(L); c.konusur = this.t + this.sozS - b }
     if (i === 2 && this.soz20 === 1 && t > this.sozS + .35) { this.soz20 = 2; const n = this.soyle20('camur2'); this.sozS = t + n; c.konusur = this.t + n }
     const bit = (this.sozS || 9) + (i === 2 && this.soz20 < 2 ? 9 : .5), yuz = i === 4 ? 2.1 : 0; this.yuzT = t > bit && yuz ? t - bit : 0
@@ -509,7 +490,7 @@ class Operasyon extends Ada {
     // Kapının kolu kamptan batıya bakar. Basılı tutulunca el kolu bırakmadan kapı açılır.
     const m = this.o.me, g = this.kafes20, s = g.localToWorld(V(.62, 0, -1.34)); s.y = this.kumY(s.x, s.z); this.hedef = s
     if (mes(m, s) < 1.35) {
-      this.metin = this.el('Karabaş’ı kurtar', true); this.K.nesH = .6
+      this.metin = this.el('Kasayı aç, Karabaş’ı kurtar', true); this.K.nesH = .6
       if (this.el19) { this.git('kapi', true); this.iler = 0; snd.play('o_anahtar', .6) }
     } else this.metin = 'Karabaş’ın yanına git ve kasayı aç'
   }
@@ -577,16 +558,17 @@ class Operasyon extends Ada {
     else if (h !== 'yakala' || t > 1) for (const c of this.kor) c.adim(dt)
     let yakin = null, en = 1e9; for (const c of this.kor) { c.ciz(dt, this.t, min(mes(m, c.p), mes(filmYeri, c.p))); const d = mes(filmYeri, c.p); if (!c.tuzakta && d < en) { en = d; yakin = c } }
     if (yakin && en < 26) { this.gezIsik.position.copy(yakin.q.g.localToWorld((this.gzV ||= V()).copy(yakin.fener.position))); this.gezIsik.position.y += .1; this.gezIsik.intensity = 7 * us(26, 20, en) } else this.gezIsik.intensity = 0
+    if (h === 'film') { const c = this.kor[this.filmI]; this.gezIsik.position.copy(c.q.g.localToWorld((this.gzV ||= V()).set(-.2, .7, .55))); this.gezIsik.intensity = 4 }
     /* çevre */
     const uzak = min(mes(m, this.merkez), mes(filmYeri, this.merkez)); this.kamp.visible = uzak < 60; this.kule19.visible = mes(m, this.agacDip) < 42; this.ayakIz.visible = true; for (const e of this.izler) e.visible = mes(m, e.position) < 33
     this.bag.visible = false; for (const e of this.bilezik) e.visible = false; this.atesIsigi.intensity = 0; this.kampAlev(uzak < 52 ? 1 : 0, this.t); this.kiyiAlev(0, this.t); this.ot70.ciz(filmYeri === m ? V(m.x, 0, m.z) : filmYeri, this.otArazi)
-    for (const q of this.tuzak) { q.g.visible = min(mes(q.p, m), mes(q.p, filmYeri)) < 46; q.malzeme.visible = q.diger.visible = false; if (q.g.visible && q.kap >= 1) { const c = this.kor[q.i]; this.kapan(q.i, 1, mes(q.p, filmYeri) < 16 ? c.cirp : 0) } q.tetik.visible = q.kap < 1; if (q.balcik) q.balcik.visible = q.g.visible }
+    for (const q of this.tuzak) { q.g.visible = min(mes(q.p, m), mes(q.p, filmYeri)) < 46; if (q.g.visible && q.kap >= 1) { const c = this.kor[q.i]; this.kapan(q.i, 1, mes(q.p, filmYeri) < 16 ? c.cirp : 0) } q.tetik.visible = q.kap < 1; }
     if (this.cinT) { const u = this.t - this.cinT; this.cin.rotation.z = .5 * sin(u * 11) * Math.exp(-u * 1.1); if (u > 5) this.cinT = 0 } else if (this.eyl?.[0] === 'cin' && this.iler > 0) this.cin.rotation.z = .2 * sin(this.t * 13)
     if (this.salN) this.asiliF.rotation.z = .3 * sin((this.t - this.salN) * 5) * Math.exp(-(this.t - this.salN) * .5)
-    if (this.ficiB && this.ficiT < 1) { this.ficiT = min(1, (this.t - this.ficiB) / 1.7); const u = 1 - (1 - this.ficiT) ** 2; this.ficiG.position.x = mix(-4.45, -2.25, u); this.ficiIc.rotation.y = -2.2 * u / this.ficiR }
+    if (this.ficiB && this.ficiT < 1) { this.ficiT = min(1, (this.t - this.ficiB) / 1.7); const u = 1 - (1 - this.ficiT) ** 2; this.ficiG.position.x = mix(-4.45, -2.25, u); this.ficiIc.rotation.y = -2.2 * u / this.ficiR; this.ficiE[0].copy(this.yer20(4, this.ficiG.position.x, .5)) }
     this.kafes20.visible = this.kamp.visible; this.kasa.visible = false; this.kasaKapi.rotation.y = 1.95 * (this.kafesAc || 0); this.uzakKiyi.visible = h === 'son' || k === 82 && m.y > 10.5; this.evIsik.material.opacity = .85 + .12 * sin(this.t * 2.1)
     /* Karabaş */
-    if (k < 82 && h !== 'kavus') { const kalk = k === 81 && mes(m, this.kopYer) < 9 || h === 'acilis' && t > 8.2; K.x = this.kopYer.x; K.z = this.kopYer.z; K.yaw = KASAYON + PI; K.v = 0; K.kilit = false; K.hedef = h === 'acilis' ? V(K.x - 1.6, this.kopYer.y + .2, K.z + 1.1) : null; K.otur(kalk ? 'dur' : 'yat', .6); K.h.goster(true); if (k === 81 && kalk && !this.sevT) { this.sevT = this.t + 5; this.ses('kp_ince', K, .8, 1) } if (this.sevT < this.t) this.sevT = 0; if (k < 81) K.nesH = 0 }
+    if (k < 82 && h !== 'kavus') { const kalk = k === 81 && mes(m, this.kopYer) < 9 || h === 'acilis' && t > 8.2; K.x = this.kopYer.x; K.z = this.kopYer.z; K.yaw = KASA_YON + PI; K.v = 0; K.kilit = false; K.hedef = h === 'acilis' ? V(K.x - 1.6, this.kopYer.y + .2, K.z + 1.1) : null; K.otur(kalk ? 'dur' : 'yat', .6); K.h.goster(true); if (k === 81 && kalk && !this.sevT) { this.sevT = this.t + 5; this.ses('kp_ince', K, .8, 1) } if (this.sevT < this.t) this.sevT = 0; if (k < 81) K.nesH = 0 }
     else if (k === 82 && !this.tutar) { K.hedef = null; K.takip(dt) }
     this.kY = this.kumY(K.x, K.z) + (mes(K, this.kopYer) < 1 ? .09 * us(1, .8, mes(K, this.kopYer)) : 0); K.eg = clamp((this.kumY(K.x - .3 * sin(K.yaw), K.z - .3 * cos(K.yaw)) - this.kumY(K.x + .3 * sin(K.yaw), K.z + .3 * cos(K.yaw))) / .6, -.5, .5)
     this.gumus = 1 - this.aydin; this.p = 1 - this.aydin * .96; this.dolgu.intensity = us(9, 33, Z - m.z) * 1.02 + this.aydin * .44; this.ayIsik.intensity = 1.4 - .53 * this.aydin; this.ay.visible = true
@@ -616,7 +598,7 @@ class Operasyon extends Ada {
     yer.y = (this.kumY(c.p.x, c.p.z) - c.p.y) + .01; f.position.lerp(yer, dus); k[1] = mix(1, .3, dus)
     const el = (v, kut, g = 1) => { for (const [a, s] of [[7, 1], [11, -1]]) uzan(J, a, V(v[0] * s, v[1], v[2]), V(s * kut[0], kut[1], kut[2]), w * g, true); k[0] = k[1] = w }
     if (i === 0) { egil(J, .10 * w + .05 * sl, .07 * sin(this.t * 3) * zor, .2); el([.27 + .03 * sl, 1.36 + .05 * sin(this.t * 9) * zor, .33], [1, -.7, -.3]); on(J, [5], new T.Quaternion().setFromEuler(new T.Euler(-.12 * w, .45 * sin(this.t * 1.3) * w, 0))) }
-    else if (i === 1 || i === 4) { const z = (i === 1 ? .49 : .475) / b; egil(J, .08 * w + .05 * sl, 0, .1); for (const [a, s] of [[7, 1], [11, -1]]) { const p = V(s * .21, (i === 1 ? 1.24 : 1.34) + .05 * s, z + .012 * sl); uzan(J, a, p, V(s, -.8, -.3), w, true); kavra(J, a, p, V(0, 1, 0), w) } k[0] = k[1] = w; on(J, [5], new T.Quaternion().setFromEuler(new T.Euler(0, .3 * sin(this.t * .9) * (1 - zor) * w, 0))) }
+    else if (i === 1 || i === 4) { const don = i === 4 && this.durum === 'film' ? -.75 * us(1.6, 2.4, c.t) : 0, z = (i === 1 ? .49 : .475) / b; egil(J, .08 * w + .05 * sl, 0, .1); for (const [a, s] of [[7, 1], [11, -1]]) { const p = V(s * .21, (i === 1 ? 1.24 : 1.34) + .05 * s, z + .012 * sl); uzan(J, a, p, V(s, -.8, -.3), w, true); kavra(J, a, p, V(0, 1, 0), w) } k[0] = k[1] = w; on(J, [5], new T.Quaternion().setFromEuler(new T.Euler(0, don || .3 * sin(this.t * .9) * (1 - zor) * w, 0))) }
     else if (i === 2) {
       c.bat = .52 * us(1.05, 2.3, c.t)
       // Sırayla bir ayağını kurtarmaya uğraşır, kollarıyla dengesini arar.
@@ -624,7 +606,7 @@ class Operasyon extends Ada {
       for (const [a, o, g] of [[14, 1, sol], [18, -1, sag]]) uzan(J, a, J.P[a + 2].clone().lerp(V(o * .17, .11 + .24 * g, .05 + .12 * g), w), V(o * .35, .2, 1), w)
       egil(J, .14 * w * (.5 + sol + sag), .15 * sin(s) * w, .5)
       for (const [a, o] of [[7, 1], [11, -1]]) uzan(J, a, V(o * (.58 - .1 * sin(s * 2 + o)), 1.16 + .22 * sin(s + o * .8), .16 + .14 * cos(s * 1.4 + o)), V(o * .2, -1, -.3), w, true); k[0] = k[1] = .2
-    } else { this.cok(J, .34, w); const z = .46 / b; egil(J, .12 * w, 0, .1); for (const [a, s] of [[7, 1], [11, -1]]) { const p = V(s * .2, 1 + .04 * s, z + .01 * sl); uzan(J, a, p, V(s, -.7, -.3), w, true); kavra(J, a, p, V(0, 1, 0), w) } k[0] = k[1] = w; on(J, [5], new T.Quaternion().setFromEuler(new T.Euler(-.05, .55 * sin(this.t * 1.1) * (1 - zor) * w, 0))) }
+    } else { this.cok(J, .34, w); egil(J, .12 * w + .03 * sl, 0, .1); for (const [a, o] of [[7, 1], [11, -1]]) { const p = V(o * .56, 1.12 + .05 * o, .2 + .02 * sl); yetis(J, [[a, p]], w * .5); yasla(J, a, p, V(o, 0, 0), V(0, .8, .5), w) } k[0] = k[1] = 0; on(J, [5], new T.Quaternion().setFromEuler(new T.Euler(-.05, .55 * sin(this.t * 1.1) * (1 - zor) * w, 0))) }
     if (c.konusur > this.t) on(J, [5], new T.Quaternion().setFromEuler(new T.Euler(.06 * sin(this.t * 7), .05 * sin(this.t * 4.3), 0)))
   }
   // Ayaklar yerinde kalır, gövde alçalır ve dizler öne bükülür.
@@ -688,16 +670,18 @@ class Operasyon extends Ada {
     if (h === 'film') {
       const i = this.filmI, c = this.kor[i], o = this.T20(i, 0, 1.05, 0), A = this.tuzak[i].a
       if (this.yuzT > 0) { this.cekim20(5); a.copy(this.aciBul(bas.clone().add(V(0, -.05, 0)), m.yaw, 1.3, .05, yan)); b.copy(bas); return [40 + g, 5] }
-      if (t < .92) { this.cekim20(1); const q = bas.clone(); q.y -= .7; a.copy(this.aciBul(q, m.yaw, 1.9, .55, [1, -1, 1.5, -1.5, .6, -.6, 2])); b.copy(q); return [46 + g, 5] }
+      if (t < .92) { this.cekim20(1); const q = bas.clone(); q.y -= .7; a.copy(this.aciBul(q, A + PI, 1.9, .55, [1, -1, 1.5, -1.5, .6, -.6, 2])); b.copy(q); return [46 + g, 5] }
       if (t < 2.75) { this.cekim20(2); a.copy(this.aciBul(o, A + PI, 4.3, .75, [.5, -.5, .8, -.8, .2, 1.2, -1.2])); b.copy(o); return [52 + g, 5] }
-      this.cekim20(3); const e = c.q.g.localToWorld(c.q.f.adam.goz()); e.y -= .1; (this.yzB ||= V()).lerp(e, this.kamA ? .12 : 1); a.copy(this.aciBul(e, c.yaw, [1.7, 1.75, 1.9, 1.7, 1.75][i], .06, [.3, -.3, .5, -.5, .1, .8, -.8])); b.copy(this.yzB); return [40 + g, 5]
+      this.cekim20(3); const e = c.q.g.localToWorld(c.q.f.adam.goz()); e.y -= .1
+      if (i > 2) { a.copy(i === 3 ? this.T20(3, .22, 1.3, .85) : this.T20(4, .82, 1.78, -.66)); b.copy(e); return [(i === 3 ? 54 : 46) + g, 5] }
+      (this.yzB ||= V()).lerp(e, this.kamA ? .12 : 1); a.copy(this.aciBul(e, c.yaw, [1.7, 1.75, 1.9][i], i === 1 ? -.36 : .06, i === 1 ? [.03, -.03, .4, -.4] : [.3, -.3, .5, -.5, .1, .8, -.8])); b.copy(this.yzB); return [40 + g, 5]
     }
     if (h === 'yakala') { b.copy(bas); a.copy(this.kamA ||= this.aciBul(bas, m.yaw + PI, 3.4, .8, yan)); return [56 + g, 5] }
-    if (h === 'kapi') { this.cekim20(1); a.copy(this.kafes20.localToWorld(V(2.3, 1.5, -2.5))); b.copy(this.kafes20.localToWorld(V(.1, .62, -.8))); return [50 + g, 5] }
+    if (h === 'kapi') { this.cekim20(1); a.copy(this.kafes20.localToWorld(V(-2.2, 1.45, -2.3))); b.copy(this.kafes20.localToWorld(V(.1, .62, -.8))); return [50 + g, 5] }
     if (h === 'kavus') {
       const P = this.kvP || m, q = (i, y, z) => { const yn = yon(P, this.kopYer), s = sin(yn), c = cos(yn); return V(P.x + c * i + s * z, P.y + y, P.z - s * i + c * z) }
-      if (t < 3.9) { this.cekim20(1); a.copy(q(2.5, 1.1, .9)); b.copy(q(0, .5, 1.1)); return [52 + g, 4] }
-      if (t < 8.2) { this.cekim20(2); a.copy(q(1.75, 1.05, .1)); b.copy(q(0, .74, .3)); return [44 + g, 4] }
+      if (t < 3.9) { this.cekim20(1); a.copy(q(-2.0, 1.3, .7)); b.copy(q(0, .5, 1.1)); return [52 + g, 4] }
+      if (t < 8.2) { this.cekim20(2); a.copy(q(-1.8, 1.05, .1)); b.copy(q(0, .74, .3)); return [44 + g, 4] }
       this.cekim20(3); a.copy(q(-1.6, 1.12, .75)); b.copy(q(0, .84, .25)); return [42 + g, 4]
     }
     if (h === 'harita') {

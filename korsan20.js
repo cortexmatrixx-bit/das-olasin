@@ -59,13 +59,15 @@ export class Devriye {
   }
   get tuzakta() { return this.hal === 'tutuldu' }
   // Kafes içi, kovuk ve kulübede duracağı yer. Ağ ve çamurda tuzağın ortası.
-  get ic() { return this.S.yer20(this.i, 0, [0, .15, 0, .25, .2][this.i]) }
-  get on() { return this.S.yer20(this.i, 0, [-2.5, -2.6, -2.7, -2.9, -3.1][this.i]) }
-  tut(hazir = false) { this.hal = 'tutuldu'; this.sup = 0; this.v = 0; this.t = hazir ? 9 : 0; const p = this.ic; if (hazir) { this.p.set(p.x, this.S.kumY(p.x, p.z), p.z); this.yaw = this.S.tuzak[this.i].a + PI } }
+  get ic() { return this.S.yer20(this.i, this.i === 4 ? -.6 : 0, [0, .15, 0, -.1, -.05][this.i]) }
+  // Yakalanınca kapının önünde durduğu yer: elleri parmaklığa yetişir.
+  get dip() { return this.S.yer20(this.i, this.i === 4 ? -.66 : 0, [0, -.56, 0, -.9, -.5][this.i]) }
+  get on() { return this.S.yer20(this.i, this.i === 4 ? -.7 : 0, [-2.5, -2.6, -2.7, -2.9, -3.1][this.i]) }
+  tut(hazir = false) { this.hal = 'tutuldu'; this.sup = 0; this.v = 0; this.t = hazir ? 9 : 0; const p = this.dip; if (hazir) { this.p.set(p.x, this.S.kumY(p.x, p.z), p.z); this.yaw = this.S.tuzak[this.i].a + PI } }
   // Dikkatini çeken ses ya da ışık. yer verilmezse tuzağın içine gelir.
   cagir(disarida = false) { if (this.tuzakta || this.hal === 'kovala') return false; this.hal = 'sasir'; this.disarida = disarida; this.t = 0; this.yol = null; return true }
   devriyeye() { if (this.tuzakta) return; this.hal = this.icerde ? 'cik' : 'devriye'; this.yol = null; this.t = 0; this.bek = .6 }
-  get icerde() { return mes(this.p, this.ic) < [1, 1.25, 1.1, 1.5, 1.5][this.i] }
+  get icerde() { return mes(this.p, this.ic) < [1, 1.25, 1.1, 1.6, 1.4][this.i] }
   // Gövdenin baktığı yöne yürür: ayak kaymaz, dönüş ani olmaz.
   yuru(dt, p, v) {
     const a = yon(this.p, p), d = mes(this.p, p), f = wrap(a - this.yaw); this.yaw += clamp(f, -1, 1) * son(v > 2 ? 9 : 5.5, dt)
