@@ -406,7 +406,8 @@ class Operasyon extends Ada {
       if (this.iler >= 1) { this.tamam20(); this.o.hint('Yolunu öğrendin. Kafesin arkasındaki çıngırağı salla', 3) }
     } else if (ad === 'feneral') {
       const f = this.direkler[2]; f.f.visible = true; this.eyl = ['al', f.d.localToWorld(V(-.48, 1.95, 0))]
-      if (this.isle(p, yazi, sn, 1.6)) { this.elde20 = true; f.f.visible = f.leke.visible = false; this.tamam20('o_canta') }
+      const yakin = c.hal === 'devriye' && mes(c.p, p) < 8
+      if (this.isle(p, yakin ? 'Devriye fenere yakın, çalıda eğil ve geçmesini bekle' : yazi, sn, 1.6)) { this.elde20 = true; f.f.visible = f.leke.visible = false; this.tamam20('o_canta') }
     } else if (ad === 'as') {
       this.eyl = ['as', this.T20(i, -.1, 1.68, 5.9)]
       const geri = !this.elde20
@@ -524,7 +525,10 @@ class Operasyon extends Ada {
   harita20(dt) {
     const m = this.o.me, p = this.haritaOn ||= (() => { const a = yon(this.masa, this.merkez), q = this.masa.clone(); q.x += 1.28 * sin(a); q.z += 1.28 * cos(a); return q })()
     if (!this.alindi) { if (this.isle(p, mes(m, p) < 6 ? 'Sandığın üstündeki eski haritayı al' : 'Erzakların olduğu yeri ara', 0, 1.5)) { this.alindi = 1; snd.play('o_canta', .6); this.git('harita', true); this.soz20 = 0 } return }
-    const s = this.nok(...TEPE); this.hedef = s; this.metin = mes(m, s) > 2 ? 'Patikayı izle, yüksek kayalığa çık' : 'Kayalığın ucunda dur'
+    const s = this.nok(...TEPE), yol = this.izYol.at(-1).map(q => this.nok(...q))
+    // Halka ve ok patikayı izletir: oyuncuya en yakın parçanın ucu sıradaki duraktır.
+    let en = 1e9, n = 0; for (let j = 1; j < yol.length; j++) { const A = yol[j - 1], B = yol[j], l = (B.x - A.x) ** 2 + (B.z - A.z) ** 2, u = clamp(((m.x - A.x) * (B.x - A.x) + (m.z - A.z) * (B.z - A.z)) / l), d = hypot(m.x - A.x - u * (B.x - A.x), m.z - A.z - u * (B.z - A.z)) - .01 * j; if (d < en) { en = d; n = u * mes(A, B) > mes(A, B) - 1.6 ? j + 1 : j } }
+    this.hedef = n < yol.length - 1 && mes(m, s) > 4 ? (en > 5 && mes(m, yol[0]) < 12 ? yol[0] : yol[n]) : s; this.metin = mes(m, s) > 2 ? 'Patikayı izle, yüksek kayalığa çık' : 'Kayalığın ucunda dur'
     if (mes(m, s) < 1.5) { this.git('son', true); this.soz20 = 0; this.cekN = 0; this.s0 = V(m.x, 0, m.z) }
   }
   haritaFilm(dt, t) {
