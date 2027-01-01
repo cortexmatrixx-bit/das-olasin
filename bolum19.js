@@ -51,7 +51,7 @@ export function kampN(i,r,yan=0){
 const TASLAR=[[yolX(35)+2.5,35,'siper','m'],[yolX(61)-2.6,61,'yardim','w'],[yolX(79)+2.6,79,'kosan','m'],
   [...kampN(.5,26),'uzanan','w'],[...kampN(1.5,25),'comelen','m'],[...kampN(2.5,26),'kosan2','w'],[...kampN(3.5,25),'yuruyen','m']]
 // Ana hikâye kaydının biçimini değiştirmeden yalnız tamamlanmış adımları tut.
-export const KASA_YON=.252 // kampta Karabaş'ın kasası (20 de bunu kullanır)
+export const KASA_YON=0.252 // kampta Karabaş'ın kasası (20 de bunu kullanır)
 export const ISARET='das-olasin-19-kapan-v1'
 export function adaSifirla(){
   try{localStorage.removeItem(ISARET)}catch{}
@@ -1000,7 +1000,7 @@ export class Ada extends Fener{
       m.y=mix(this.kumY(m.x,m.z),p.y+6.96,a)
       m.yaw+=wrap(PI-m.yaw)*son(11,dt)
       if(yukari&&a===1)this.merdivende=false
-      if(!yukari&&a<=0){adaSifirla();this.asama(74);this.git('kur',false,yon(m,this.tuzak[0].kur));this.isaretle()}
+      if(!yukari&&a<=0){adaSifirla();this.asama(74);this.git('kur',false,yon(m,this.tuzak[0].p));this.isaretle()}
     }else if(h==='plan'){
       const adim=t<7.45?0:t<12?1:t<17.65?2:3
       this.plan.textContent=[
