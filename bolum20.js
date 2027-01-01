@@ -146,9 +146,11 @@ class Operasyon extends Ada {
     for (const c of this.kor) if (c.i < this.tutulan) { this.kapan(c.i, 1); c.tut(true) }
     const yer = k > 76 && k < 81 ? this.yer20(k - 77, ...KOL) : k === 81 ? this.yer20(4, ...KOL) : k === 82 ? this.nok(-4.1, D - 2.6) : this.nok(3.2, 88)
     const p = kayit?.v === 1 && kayit.k === k ? kayit.oyuncu : k === 76 && once?.bitti ? once.oyuncu : null
-    const uygun = p && [p.x, p.z, p.yaw].every(Number.isFinite) && mes(p, this.merkez) < 90 && !this.dolu(p.x, this.kumY(p.x, p.z) + 1, p.z) && mes(p, this.agacDip) > 3
+    const uygun = p && [p.x, p.z, p.yaw].every(Number.isFinite) && mes(p, this.merkez) < 90 && !this.dolu(p.x, this.kumY(p.x, p.z) + 1, p.z) && mes(p, this.agacDip) > .7
     Object.assign(m, uygun ? {x: p.x, z: p.z, yaw: p.yaw} : {x: yer.x, z: yer.z, yaw: yon(yer, this.merkez)})
     m.y = this.kumY(m.x, m.z); this.guvenli = V(m.x, m.y, m.z); this.guvYaw = m.yaw
+    // 19 merdivenin dibinde biter: açılışta kamp gösterilirken birkaç adım öne yürür.
+    this.ilkYol = k === 76 && mes(m, this.agacDip) < 2.5 ? [V(m.x, 0, m.z), V(m.x + 2.1, 0, m.z + .2), V(yer.x, 0, yer.z)] : null
     this.op = 1
     if (k === 82) { this.kafesAc = 1; this.K.koy(m.x + 1, m.z + .6, m.yaw) }
     this.git(k === 76 ? 'acilis' : 'oyna', k === 76, m.yaw)
@@ -484,6 +486,7 @@ class Operasyon extends Ada {
     this.gozKapak.style.opacity = us(1.6, 0, t)
     if (t > 11.6 && !this.soz20) { this.soz20 = 1; this.sozS = 11.6 + this.soyle20('m1') }
     if (t > 8.9 && !this.inle) { this.inle = 1; this.ses('kp_ince', this.K, 1, 1) }
+    if (this.ilkYol && t < 9) { const [a, o, c] = this.ilkYol, u = clamp((t - 2) / 5) * 2, p = u < 1 ? a.clone().lerp(o, u) : o.clone().lerp(c, u - 1), v = dt ? mes(m, p) / dt : 0; if (v > .1) m.yaw += wrap(yon(m, p) - m.yaw) * son(8, dt); m.x = p.x; m.z = p.z; m.y = this.kumY(m.x, m.z); this.o.yurudu(dt, min(1.6, v)); if (u >= 2) { m.yaw = yon(m, this.merkez); this.guvenli.set(m.x, m.y, m.z) } }
     const b = (this.sozS || 99) + .6
     if (t > b) { this.soz20 = 0; this.o.env.kilit = 0; m.yaw = yon(m, this.merkez); this.git('oyna', false, m.yaw); this.o.bak(m.yaw); this.o.snap(); this.gorevAc(); this.isaretle20() }
   }
@@ -535,7 +538,7 @@ class Operasyon extends Ada {
     const [a, b] = ESIK20.karabas, s = sin(yw), c = cos(yw), kx = x + c * a + s * b, kz = z - s * a + c * b; if (hypot(kx - K.x, kz - K.z) > .25 && t < 6) this.gitK(K, dt, kx, kz, 2, .2); else { K.v = 0; K.x += (kx - K.x) * son(4, dt); K.z += (kz - K.z) * son(4, dt); K.yaw += wrap(yw - K.yaw) * son(4, dt); K.otur('otur', .6); K.hedef = t > 5.4 && t < 9 ? null : V(x + 60 * s, 8, z + 60 * c) }
     if (t > 5.6 && !this.soz20) { this.soz20 = 1; this.soyle20('m4') }
     this.gozKapak.style.opacity = us(15.2, 17, t)
-    if (t > 17.2 && !this.bitti) { this.bitti = true; Object.assign(m, {x, z, yaw: yw}); this.isaretle20(true); this.B.sonraki() }
+    if (t > 17.2 && !this.bitti) { Object.assign(m, {x, z, yaw: yw}); this.isaretle20(true); this.B.sonraki() }
   }
   /* ---------- her kare ---------- */
   adimAda(dt, E, ix, iy) {
