@@ -103,13 +103,13 @@ export function korsan(i,M){
     if(!i){bagla(bel,1);anahtar.rotation.z=.16*sin(3*t);etek(t)}
     if(i===2)bagla(bas,5)
   };
-  function adim(t,w=0,s=0,yuz=false){
+  function adim(t,w=0,s=0,yuz=false,hiz=null){
     const dt=Math.min(.08,Math.max(0,t-(son??t)));son=t;
     agirlik=w;ses=s;suda=yuz;
-    adam.v=i&&!yuz?.82:0;
+    adam.v=hiz??(i&&!yuz?.82:0);
     adam.bas=i?.38*sin(t+i):.22*sin(1.6*t)*(1-w);
     adam.egik=i?.025:.04+.15*w;
     adam.adim(dt,t)
   }
-  return {g,kol,luz,anahtar,adim}
+  return {g,kol,luz,anahtar,adim,adam}
 }

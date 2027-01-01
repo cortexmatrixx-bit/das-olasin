@@ -16,18 +16,21 @@ import * as snd from './ses.js';
 import { ESIK17, fenerKulesi } from './bolum17b.js';
 import { hazir, hazirCok, hazirYukle } from './hazir.js';
 import {korsanYukle} from './korsan.js';
-export const yukle18 = (o,U) => Promise.all([korsanYukle(o,U),snd.sozPaket([...snd.SES18,'f18_kiyi','f18_kurek2','f18_kurek3','f18_tayfa','mz_gizli','mz_vefa','o_can']),
+export const yukle18 = (o,U) => Promise.all([korsanYukle(o,U),snd.sozPaket([...snd.SES18,'f18_ag','f18_k7','f18_k8','f18_m6','mz_sakin','mz_savas','f18_kiyi','f18_kurek2','f18_kurek3','f18_tayfa','mz_gizli','mz_vefa','o_can']),
   hazirYukle(['dutch_ship_medium','rock_07','rock_09','wooden_lantern_01','dead_tree_trunk',
     'wine_barrel_01','Barrel_01','wooden_crate_01','wooden_crate_02','wooden_bucket_01','cannon_01'])]);
 const [X,Z] = ESIK17.fener, [SX,SZ] = ESIK17.sal, Y = 2, KIYI = Z-12, A = Math.atan2(X-SX,KIYI-SZ);
 const KUREK18=['f18_kurek','f18_kurek2','f18_kurek3'];
 const BX=X+4.76,BZ=Z-20.13;
-const KUM=BZ-710, boy70=d=>.105*d+.09;
+export const KUM=BZ-710, boy70=d=>.105*d+.09;
 
+// Batıştan sonra kameradan çıksalar da beş yüzücünün rotası sürer.
+// Kayığa yaklaşırken üçü soldan, ikisi sağdan geçer.
+const SIGLIK=[-2,1,2,-1,0].map(i=>[BX+i*2.4,KUM+12+Math.abs(i)*1.5])
 export const ESIK18={
   oyuncu:[BX,boy70(8),KUM-8,PI],karabas:[BX+1.85,boy70(6),KUM-6,0],
   kayik:[BX,boy70(4)+.25,KUM-4,0],ay:[BX+8,18,KUM+76],isik:1.4,dalga:.12,
-  yuzenler:[]
+  yuzenler:SIGLIK
 };
 const sozler = {
  k4:'Elimden kurtulamazsın ufaklık!',k5:'Kayalık! Dümeni kır, dümeni kır!',
@@ -38,7 +41,7 @@ const sozler = {
  k1:'Işık var! Fenerde biri var! Topları hazırlayın!', k2:'Ateş!', gul:'Dur Karabaş, dur! Yalama yüzümü!'
 };
 const {sin,cos,hypot} = Math;
-class Fener extends Deniz {
+export class Fener extends Deniz {
   kur() {
     snd.fenerCikis(true);
     const zemin=(x,z)=>{
@@ -122,7 +125,7 @@ class Fener extends Deniz {
       this.bekci.heart=false;this.o.W.dirty=true;this.los.color.setHex(0xff6123);
       this.kacBasla();if(inis&&this.B.k>=69)this.kacYer(0);
       if(this.B.k>=69){
-        const sonKayit=this.B.k===70;
+        const sonKayit=this.B.k>=70;
         this.tur=0;this.disT=10;this.yol=20.13;this.coktu=true;
         this.mercek.visible=this.kapi.visible=false;this.disari(0,false,false);
         this.sessizBasla();
@@ -204,17 +207,17 @@ class Fener extends Deniz {
     if(this.c70?.in){
       // Gol.sinir eski geçidin sınırını uygular. Kumda yalnız ağaç ızgarası ortak.
       this.B.ag.carp(m)
-      m.x=clamp(m.x,BX-39,BX+39);m.z=clamp(m.z,KUM-37,KUM-.28)
+      if(this.adaBoy)this.adaSinir(m);else {m.x=clamp(m.x,BX-39,BX+39);m.z=clamp(m.z,KUM-37,KUM-.28)}
       const p=this.kayik.position
       const it=(x,z,w,l)=>{
         const u=(m.x-x)/w,v=(m.z-z)/l,r=hypot(u,v)
         if(r<1&&r){m.x=x+w*u/r;m.z=z+l*v/r}
       }
       it(p.x,p.z,1.52,3.08)
-      it(BX+1.85,KUM-6,.55,.83)
+      if(!this.adaBoy)it(BX+1.85,KUM-6,.55,.83)
       it(BX-3.6,KUM-5,.58,.58)
       for(const q of this.kumEngel)it(q.x,q.z,q.w,q.l)
-      for(const q of this.agac){
+      for(const q of this.adaBoy?this.yakinAgac(m.x,m.z):this.agac){
         const r=.54*q.k+.41;
         if(Math.abs(m.x-q.x)<r&&Math.abs(m.z-q.z)<r)it(q.x,q.z,r,r)
       }
@@ -553,7 +556,7 @@ class Fener extends Deniz {
       }
     }
     if(this.gozKapak)this.gozKapak.hidden=mode!=='oyun';
-    this.eld.visible=!!J&&this.konu==='sal';
+    this.eld.visible=!!J&&(this.konu==='sal'||this.eldiven19);
     this.detay.visible=this.p>.315; this.kule.visible=!this.detay.visible;
     this.kapi.rotation.y=this.kacis?PI/2:.37+1.04*us(.95,1,this.p)+.05*sin(this.t);
     this.mG=this.yanma ? .45 : this.ic ? .22 : .16;
@@ -1862,7 +1865,7 @@ class Fener extends Deniz {
   sessizBasla(){
     this.balikci??=this.o.W.add({x:BX-4,z:BZ-46,y:.86,yaw:1.48,k:1.06,p:this.balikciPoz,who:'m',seed:69,heart:true,sabit:true});
     this.o.W.dirty=true;
-    if(this.B.k!==70)this.o.asama(69);
+    if(this.B.k<70)this.o.asama(69);
     this.tutar=true;this.bakis18=null;this.kacis=this.ic=false;this.sessiz=true;this.islem=null;
     this.emir=0;this.can69=false;this.o.env.kilit=0;
     this.vurus=0;this.sure69=this.mesafe=this.hiz69=this.don69=this.yan69=this.faz=this.ayT=this.gumus=0;
@@ -2042,18 +2045,22 @@ class Fener extends Deniz {
       const p=new THREE.Mesh(kirik,tas);p.visible=false;
       p.scale.set(1.3+i%3*.33,.9+i%2*.5,1.7);g.add(p);return p
     });
-    const yukseklik=(x,d)=>boy70(d)+us(4,20,Math.abs(x))*(.68*sin(x*.5)+.31*cos(d))+us(9,33,d)*(3+2*cos(x*.32));
-    const kum=new THREE.PlaneGeometry(88,51,62,42),p=kum.attributes.position;
+    const ada=!!this.adaBoy,orta=ada?98:15
+    const yukseklik=(x,d)=>{
+      const y=boy70(d)+us(4,20,Math.abs(x))*(.68*sin(x*.5)+.31*cos(d))+us(9,33,d)*(3+2*cos(x*.32))
+      return ada?this.adaBoy(x,d,y):y
+    }
+    const kum=ada?new THREE.PlaneGeometry(190,217,HAFIF?114:158,HAFIF?130:180):new THREE.PlaneGeometry(88,51,62,42),p=kum.attributes.position;
     kum.rotateX(-PI/2);
     for(let i=0;i<p.count;i++){
-      const x=p.getX(i),d=15-p.getZ(i);
+      const x=p.getX(i),d=orta-p.getZ(i);
       p.setY(i,yukseklik(x,d))
     }
     kum.computeVertexNormals();
     const ao=[],bz=[];
     for(let i=0;i<p.count;i++){
       ao.push(R(.72,1)*(.32+.68*us(.01,.59,p.getY(i))));
-      bz.push(us(6,-2,p.getZ(i))*.64)
+      bz.push(us(6,-2,p.getZ(i)+15-orta)*.64)
     }
     kum.setAttribute('ao',new THREE.Float32BufferAttribute(ao,1));
     kum.setAttribute('bz',new THREE.Float32BufferAttribute(bz,1));
@@ -2064,13 +2071,14 @@ class Fener extends Deniz {
         'co=mix(vec3(.58,.36,.16)*(.41+lf+cc.r*2.+zz.g),co,smoothstep(.64,1.65,wP.y+cc.r)); diffuseColor.rgb=co*')
     };
     const sahil=new THREE.Mesh(kum,yer);
-    sahil.position.set(BX,0,KUM-15);sahil.receiveShadow=true;g.add(sahil);
+    sahil.position.set(BX,0,KUM-orta);sahil.receiveShadow=true;g.add(sahil);
     const h=this.kumY=(x,z)=>yukseklik(x-BX,KUM-z),bitki=rasgele(1871);
     for(let j=0;j<4;j++)for(let i=-6;i<=6;i++){
       const x=BX+i*3.7+bitki(-1.5,1.5),z=KUM-bitki(10,13)-j*4;
-      if(Math.abs(x-BX)<7&&z>KUM-20)continue;
+      if(Math.abs(x-BX)<7&&(z>KUM-20||this.B.k>70))continue;
       this.agac.push({x,z,y:h(x,z)-.28,tip:j?i&1:2,k:bitki(.62,1.12),yaw:bitki(6.28),ez:bitki(-.12,.12)})
     }
+    if(ada)this.adaOrman()
     const ot=new Egrelti(g,B.T,this.o.U,this.o.uWi,B.UO);
     gecici(ot.e.material);ot.kur((x,z)=>us(6,11,KUM-z)*us(3,7,Math.abs(x-BX)+.51*(KUM-z-10))*.87,17);
     ot.ciz(V(BX,0,KUM-13),{h,grad:(x,z)=>[h(x+.5,z)-h(x-.5,z),h(x,z+.5)-h(x,z-.5)]});
@@ -2178,7 +2186,7 @@ class Fener extends Deniz {
   disliBasla(){
     this.eskiKar70=this.B.UO.uKy.value;
     this.B.UO.uKy.value=1000;
-    this.yakinKaya=[];this.o.asama(70);this.deniz70.visible=true;this.o.env.kilit=0;
+    this.yakinKaya=[];if(this.B.k<=70)this.o.asama(70);this.deniz70.visible=true;this.o.env.kilit=0;
     this.siga.visible=this.iskele.visible=false;
     for(const e of this.detay.children)if(![this.gemi,this.gulle,this.ay].includes(e))e.visible=false;
     for(const e of this.acikDeniz.children)if(e!==this.ayIsik)e.visible=false;
@@ -2258,7 +2266,11 @@ class Fener extends Deniz {
         }
         if(c.cek===1){this.tutar=true;c.son+=dt;this.bir70('nefes',true,()=>snd.play('o_nefes_al',.7));
           this.bir70('hir',c.son>5,()=>snd.play('kp_hir',.45));
-          if(c.son>9)this.B.sonraki()
+          if(c.son>9&&!this.bitti){
+            ESIK18.son={x:c.x,sonX:c.sonX,sonZ:c.sonZ,t:c.t,d:c.d,don:c.don}
+            ESIK18.yuzenler=this.korsan.tayfa.slice(0,5).map(({g})=>[g.position.x,g.position.z])
+            this.B.sonraki()
+          }
         }
       }
     }
@@ -2406,6 +2418,12 @@ class Fener extends Deniz {
         for(const e of this.iz70)e.visible=false;
         c.batikGizli=true
       }
+      const pay=us(0,36,c.oh)
+      for(let i=0;i<5;i++){
+        const [x,z]=SIGLIK[i],p=S.tayfa[i].g.position
+        p.x=mix(BX+(i%2?-1:1)*(8+i*.76),x,pay)+.16*sin(t*1.2+i)
+        p.z=mix(BZ-581-1.35*i,z,pay)
+      }
       return
     }
     const {burun,kic,govde,direkler}=S;
@@ -2435,7 +2453,11 @@ class Fener extends Deniz {
       }
       if(g.parent!==this.deniz70){this.deniz70.add(g);if(i>0&&i<5)S.tayfa[i].luz.parent.visible=false}
       let x=BX+(i%2?-1:1)*(8+i*.76),z=BZ-581-1.35*i;
-      if(i<5)x+=.16*sin(t*1.2+i);
+      if(i<5){
+        const r=us(0,36,c.oh)
+        x=mix(x,SIGLIK[i][0],r)+.16*sin(t*1.2+i)
+        z=mix(z,SIGLIK[i][1],r)
+      }
       const y=dalga(x,z);
       g.position.copy(a).lerp(V(x,y-(i<5?1.32*g.scale.y:.33)+.07*sin(i+4*t),z),u);
       g.position.y+=2.8*sin(PI*u);
