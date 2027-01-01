@@ -65,7 +65,7 @@ const AGN=12
 /* parçaları kurar. hepsi yerinde doğar; Kurulum yığına taşır. bitir(): son hâl */
 export function yapi(S,q){
   const R=rasgele(1900+q.i),kok=new T.Group(),par=[],Y={kok,par,q,i:q.i};q.gov.add(kok)
-  const M=Y.M={kabuk:S.dal19,od:S.od,lif:S.lif,dal:S.bambu,bez:S.bez,maden:S.maden}
+  const M=Y.M={kabuk:S.dal19,od:S.M(0xa8764e,{map:S.B.T.tahta}),lif:S.lif,dal:S.bambu,bez:S.bez,maden:S.maden}
   const boru=(g,a,b,r,m,n=7)=>{const e=new T.Mesh(new T.CylinderGeometry(r*.86,r,a.distanceTo(b),n),m);e.position.lerpVectors(a,b,.5);e.quaternion.setFromUnitVectors(YA,b.clone().sub(a).normalize());e.castShadow=e.receiveShadow=true;g.add(e);return e}
   const kutu=(g,x,y,z,w,h,d,m)=>{const e=new T.Mesh(new T.BoxGeometry(w,h,d),m);e.position.set(x,y,z);e.castShadow=e.receiveShadow=true;g.add(e);return e}
   // Düz silindir yerine hafif eğri, budaklı dal.
@@ -112,8 +112,9 @@ export function yapi(S,q){
     {const g=new T.Group();orgu(g,1.58,1.94,6,.027);g.position.y=-1;k.add(g)}
     Y.acik=-1.78;q.kapali={r:[0,0,0],p:[0,2.06,-1.06]}
     Y.cekU=u=>{k.rotation.x=-Y.acik*u}
-    Y.cekYer=()=>V(-.3,1.55+.12*sin(S.t*3),-1.72)
-    Y.ipUc=()=>k.localToWorld(V(-.3,-1.9,0))
+    /* oyuncu kapağın dönüş alanının yanında durur, sarmaşık ön köşeden aşar */
+    Y.cekYer=()=>V(-1.16,1.5,-1.02)
+    Y.ipAsma=V(-.86,2.15,-1.04);Y.ipUc=()=>k.localToWorld(V(-.77,-1.9,0))
     ek(5,'destek','Destek dalı',[.74,1.06,-2.55],Q(0,0,PI/2+.03),2.16,g=>sirik(g,2.16,.042))
   }else if(q.i===2){
     const N=[[0,0],[.82,.1],[.34,.78],[-.5,.66],[-.84,-.1],[-.3,-.8],[.56,-.68]]
@@ -141,7 +142,7 @@ export function yapi(S,q){
     for(const [x,z,b] of [[1.5,-1.85,1.2],[2.1,-1.95,1.45],[2.7,-1.75,1.25],[-1.25,-1.55,1.15]]){const g=new T.Group();yesil(g,0,0,0,b);yesil(g,.16,0,.12,b*.8);g.position.set(x,0,z);kok.add(g);leke(6,x,.3,z,u=>{g.visible=u>.02;g.scale.setScalar(.25+.75*u)})}
   }else{
     const k=Y.kapi=q.kapi=new T.Group(),KX=-1.26,KZ=-.98;k.position.set(KX,0,KZ);kok.add(k)
-    for(let j=0;j<4;j++)ek(1,'tahta','Uzun tahta',[KX+.17+j*.285,1.0,KZ],dik,1.92,g=>kutu(g,0,0,0,1.92+R(-.03,.03),.268,.042,M.od),{grup:0,kapak:1})
+    for(let j=0;j<4;j++)ek(1,'tahta','Uzun tahta',[KX+.17+j*.285,1.0,KZ],dik,1.92,g=>{/* alt yarı dolu, üst yarı parmaklık: içerideki görünür */kutu(g,-.38,0,0,1.16,.268,.042,M.od);kutu(g,.57,0,0,.76+R(-.03,.03),.1,.036,M.od)},{grup:0,kapak:1})
     for(const y of [.42,1.58])ek(1,'kusak','Kuşak',[KX+.6,y,KZ-.045],Q(),1.12,g=>kutu(g,0,0,0,1.12,.15,.04,M.kabuk),{grup:1,kapak:1})
     ek(1,'capraz','Çapraz tahta',[KX+.6,1.0,KZ-.046],Q(0,0,.8),1.3,g=>kutu(g,0,0,0,1.34,.13,.036,M.kabuk),{grup:2,kapak:1})
     Y.civi=[];for(const y of [1.58,.42])for(const x of [.17,.6,1.03]){const e=new T.Mesh(new T.CylinderGeometry(.022,.014,.1,7).rotateX(PI/2),M.maden);e.position.set(KX+x,y,KZ-.13);kok.add(e);Y.civi.push({as:2,e,p:V(KX+x,y,KZ-.07),n:0,u:0})}
@@ -334,10 +335,10 @@ export class Kurulum{
     // Ayakta durulacak yer: halkada ya da duvar önündeki çizgide.
     const once=V(m.x,0,m.z);let stx,stz,uzakEl=0
     if(el){
-      if(c){const h=clamp(el.x+(this.T.kam[0][0]<0?.52:-.52),c[0],c[1]);this.cx+=clamp(h-this.cx,-2.6*dt,2.6*dt);uzakEl=abs(h-this.cx)}
+      if(c){const h=clamp(el.x+(this.T.kam[0][0]<0?1:-1)*(tip==='cak'?.3:.52),c[0],c[1]);this.cx+=clamp(h-this.cx,-2.6*dt,2.6*dt);uzakEl=abs(h-this.cx)}
       else{const Y=this.T.yay||9,h=clamp(atan2(el.x/this.T.halka[0],el.z/this.T.halka[1]),-Y,Y),f=this.T.yay?h-this.aci:wrap(h-this.aci),r=this.T.halka[0],hz=(hypot(el.x,el.z)<.35?0:2.7/r)*dt;this.aci+=clamp(f,-hz,hz);uzakEl=abs(f)*r*(hz?1:0)}
     }
-    if(c){stx=this.cx;stz=c[2]}else{stx=this.T.halka[0]*sin(this.aci);stz=this.T.halka[1]*cos(this.aci)}
+    if(c){stx=this.cx;stz=c[2]+(tip==='cak'?.3:0)}else{stx=this.T.halka[0]*sin(this.aci);stz=this.T.halka[1]*cos(this.aci)}
     const st=this.dunya(V(stx,0,stz)),dx=st.x-m.x,dz=st.z-m.z,dl=hypot(dx,dz),ad=min(dl,2.9*dt);if(dl>.0005){m.x+=dx/dl*ad;m.z+=dz/dl*ad}m.y=S.kumY(m.x,m.z)
     const hz=hypot(m.x-once.x,m.z-once.z)/(dt||1);this.hz=(this.hz||0)+(hz-(this.hz||0))*kay(12,dt);o.yurudu(dt,this.hz>.12?this.hz:0)
     if(el){const w=this.dunya(el),b=this.hz>.8&&dl>.3?atan2(dx,dz):atan2(w.x-m.x,w.z-m.z);if(hypot(w.x-m.x,w.z-m.z)>.12)m.yaw+=wrap(b-m.yaw)*kay(9,dt)}
@@ -351,8 +352,9 @@ export class Kurulum{
       if(tip==='diz'){const v=E&&this.yuva(E,this.x,this.y),kt=v&&this.hata(E,v),gr=this.grup,bek=t-this.sonIs>7||(this.yanlis||0)>1;for(const w of this.L){if(!w.h||w.ok||w.gel){if(w.h&&w.ok)w.h.visible=false;continue}w.h.visible=(w.grup||0)===gr||w===v;const mt=w===v?kt?this.hm.yok:this.hm.ok:E&&E.tur===w.tur&&(bek||nb>.5)?this.hm.ok:this.hm.bos;for(const h of w.h.children)h.material=mt}this.hm.bos.opacity=.2+.12*nb}}
     if(tip==='cek'){if(!this.tut&&this.u>0&&this.u<1&&t-this.sonIs>1.2){this.u=max(0,this.u-.035*dt);this.Y.cekU(this.u)}
       if(this.Y.ag){this.Y.halatEl=V(-2.42,el.y-.1,-.5);this.Y.halatCiz()}
-      if(this.q.i===1){tel(this.cekIp,el,this.yer(this.Y.ipUc()))}}
-    if(tip==='bag'&&this.q.i===0&&this.as===4)this.Y.halatCiz()
+      if(this.q.i===1){if(this.tut)el.y-=.34*((this.vurus||0)/.52);tel(this.cekIp,el,this.Y.ipAsma);this.cekIp2||(this.cekIp2=this.cekIp.clone(),this.q.g.add(this.cekIp2));this.cekIp2.visible=this.cekIp.visible;tel(this.cekIp2,this.Y.ipAsma,this.yer(this.Y.ipUc()))}else if(this.cekIp2)this.cekIp2.visible=false}
+    if(this.cekIp2&&tip!=='cek')this.cekIp2.visible=false
+    if(tip==='bag'&&this.q.i===0&&this.as===4){this.Y.halatEl=V(el.x,el.y+.02,el.z);this.Y.halatCiz()}
     if(tip==='ov'){
       const w=this.L.find(w=>!w.ok)||this.L.at(-1);this.alet.visible=!this.gecT
       const hp=this.tut&&this.cam?this.isaret(this.x,this.y,w.p):null;if(hp){const r=hypot(hp.x,hp.z);if(!c&&r>1.3){hp.x*=1.3/r;hp.z*=1.3/r}hp.y=w.p.y}this.hedA=hp
@@ -407,5 +409,5 @@ export class Kurulum{
     const ek=V(1,0,0).applyQuaternion(e.quaternion),u=yr(e.position.clone().add(ek)).sub(h).normalize(),gg=V(0,1.1,.3),orta=clamp(gg.clone().sub(h).dot(u),-p.uz*.32,p.uz*.32),ar=min(.23,p.uz*.2),sg=abs(u.x)>.35?Math.sign(u.x):-Math.sign(u.y||1)*-1
     const L=iki.map(([j,s])=>[j,h.clone().addScaledVector(u,orta+ar*s*sg)]);yetis(J,L,al);const yb=abs(u.y)>.7?u.clone().multiplyScalar(Math.sign(u.y)):null;for(const [j,q] of L)kavra(J,j,q,yb||u.clone().multiplyScalar((j===7?-1:1)*Math.sign(u.x||1)),al,abs(u.y)>.7?undefined:V(0,1,.15))
   }
-  kapat(){this.p.remove();this.hayal.removeFromParent();this.alet.removeFromParent();this.hal.removeFromParent();this.dol.removeFromParent();this.cekIp.removeFromParent();for(const e of this.halk)e.removeFromParent();this.goz.removeFromParent();this.Y.halatEl=null;for(const k in this.hm)this.hm[k].dispose()}
+  kapat(){this.p.remove();this.hayal.removeFromParent();this.alet.removeFromParent();this.hal.removeFromParent();this.dol.removeFromParent();this.cekIp.removeFromParent();this.cekIp2?.removeFromParent();for(const e of this.halk)e.removeFromParent();this.goz.removeFromParent();this.Y.halatEl=null;for(const k in this.hm)this.hm[k].dispose()}
 }

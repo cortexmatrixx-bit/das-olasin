@@ -51,6 +51,7 @@ export function kampN(i,r,yan=0){
 const TASLAR=[[yolX(35)+2.5,35,'siper','m'],[yolX(61)-2.6,61,'yardim','w'],[yolX(79)+2.6,79,'kosan','m'],
   [...kampN(.5,26),'uzanan','w'],[...kampN(1.5,25),'comelen','m'],[...kampN(2.5,26),'kosan2','w'],[...kampN(3.5,25),'yuruyen','m']]
 // Ana hikâye kaydının biçimini değiştirmeden yalnız tamamlanmış adımları tut.
+export const KASA_YON=2.513 // kampta Karabaş'ın kasası (20 de bunu kullanır)
 export const ISARET='das-olasin-19-kapan-v1'
 export function adaSifirla(){
   try{localStorage.removeItem(ISARET)}catch{}
@@ -714,7 +715,7 @@ export class Ada extends Fener{
         const m=p.clone();m.x+=(i-2)*1.06;m.z+=.53*(i%2)
         if(this.adam(q,dt,m,2.52)<.28)q.iz++
       }else{
-        const yol=i===1?[this.nok(1.21,99),this.nok(-2.7,103),this.nok(-1.95,107),this.kopYer.clone().add(V(1.21,0,0))]:
+        const yol=i===1?[this.nok(1.21,99),this.nok(-2.7,103),this.nok(-1.95,107),this.kopYer.clone().add(V(1.21*sin(KASA_YON),0,1.21*cos(KASA_YON)))]:
           [this.nok(i<2?-5:5,103),this.nok(i<2?-3:3,108),q.yuva]
         const hedef=yol[q.iz-this.patika.length]
         if(hedef&&this.adam(q,dt,hedef,2.5)<.09)q.iz++
@@ -722,7 +723,9 @@ export class Ada extends Fener{
     }
     if(this.kasa.visible){
       const a=this.tayfa[4]
-      const x=k.p.x-2.42,z=k.p.z
+      // Kampa varırken kasa çadırların arasındaki boşluğa döner.
+      const ac=mix(PI/2,KASA_YON,k.iz>this.patika.length+2?us(4,.4,hypot(k.p.x-this.kopYer.x-1.21*sin(KASA_YON),k.p.z-this.kopYer.z-1.21*cos(KASA_YON))):0)
+      const x=k.p.x-2.42*sin(ac),z=k.p.z-2.42*cos(ac)
       a.p.x=mix(a.p.x,x,son(6,dt));a.p.z=mix(a.p.z,z,son(6,dt))
       a.p.y=this.kumY(a.p.x,a.p.z);a.g.rotation.y+=wrap(PI-.73-a.g.rotation.y)*son(7,dt);a.hiz=k.hiz
       k.g.rotation.y+=wrap(PI+.73-k.g.rotation.y)*son(12,dt)
@@ -816,8 +819,8 @@ export class Ada extends Fener{
       q.f.adim(this.t,0,0,q.su,q.hiz)
     }
     if(this.B.k>=72&&!this.tasiniyor){
-      this.K.kilit=true;this.kasa.visible=this.B.k>=73;this.kasa.position.copy(this.kopYer);this.kasa.scale.setScalar(1);this.kasa.rotation.set(0,PI/2,0)
-      this.kopek(this.kopYer.x,this.kopYer.z,PI/2,'yat',this.kopYer.y+.09)
+      this.K.kilit=true;this.kasa.visible=this.B.k>=73;this.kasa.position.copy(this.kopYer);this.kasa.scale.setScalar(1);this.kasa.rotation.set(0,KASA_YON,0)
+      this.kopek(this.kopYer.x,this.kopYer.z,KASA_YON,'yat',this.kopYer.y+.09)
     }
     for(const q of this.tuzak){
       q.g.visible=this.B.k>=74&&mes(q.p,m)<44
