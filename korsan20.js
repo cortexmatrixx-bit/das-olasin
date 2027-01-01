@@ -106,7 +106,7 @@ export class Devriye {
     else if (this.hal === 'incele') { this.dur(dt); this.bas = .7 * sin(this.t * 1.9); this.yaw += wrap(S.tuzak[this.i].a + .5 * sin(this.t * 1.1) - this.yaw) * son(2.5, dt); if (this.t > (this.i === 4 ? 5 : 6)) { this.hal = 'cik'; this.t = 0; S.kacirdi(this) } }
     else if (this.hal === 'cik') { if (this.yuru(dt, this.on, 1.1) < .3) this.devriyeye() }
     else if (this.hal === 'kovala') {
-      if (this.cikis9()) this.yuru(dt, this.on, 1.8); else if (g || this.t < .6) { this.kayip = 0; if ((this.yy = (this.yy || 0) - dt) < 0) { this.yy = .45; this.yol = null } this.git(dt, S.perde20(this.p, m, 0) ? this.sonGor.clone() : V(m.x, 0, m.z), T9.kovala) } else { this.kayip += dt; if (this.git(dt, this.sonGor, T9.kovala * .8)) { this.dur(dt); this.bas = .8 * sin(this.t * 2.4) } if (this.kayip > 4.2) { this.sup = .1; this.devriyeye(); S.alarmBit(this) } }
+      if (this.cikis9()) this.yuru(dt, this.on, 1.8); else if ((g || this.t < .6) && mes(this.p, S.tuzak[this.i].p) < 24) { this.kayip = 0; if ((this.yy = (this.yy || 0) - dt) < 0) { this.yy = .45; this.yol = null } this.git(dt, S.perde20(this.p, m, 0) ? this.sonGor.clone() : V(m.x, 0, m.z), T9.kovala) } else { this.kayip += dt; if (this.git(dt, this.sonGor, T9.kovala * .8)) { this.dur(dt); this.bas = .8 * sin(this.t * 2.4) } if (this.kayip > 4.2) { this.sup = .1; this.devriyeye(); S.alarmBit(this) } }
       if (this.t > .8 && mes(this.p, m) < 1.15 && S.avda && !S.perde20(this.p, m, 0)) S.yakalandi(this)
     }
     // Yol arkadaşına ve oyuncuya çarpmaz.

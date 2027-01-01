@@ -142,7 +142,7 @@ class Operasyon extends Ada {
     for (const a of this.agac) this.izgara.daire(a.x, a.z, .5 * a.k + .5)
     for (const [p, r] of this.duvar) this.izgara.daire(p.x, p.z, r + .34)
     for (let j = -60; j <= 60; j++) for (let i = -60; i <= 60; i++) this.izgara.ucuz(this.merkez.x + i * .6, this.merkez.z + j * .6, this.izAra(this.merkez.x + i * .6, this.merkez.z + j * .6) < 1.5)
-    this.kor = KIM.map((n, i) => new Devriye(this, this.tayfa[n], i, n, i === 4 ? 1.22 : 1))
+    this.kor = KIM.map((n, i) => new Devriye(this, this.tayfa[n], i, n, i === 4 ? 1.1 : 1))
     for (const c of this.kor) if (c.i < this.tutulan) { this.kapan(c.i, 1); c.tut(true) }
     const yer = k > 76 && k < 81 ? this.yer20(k - 77, ...KOL) : k === 81 ? this.yer20(4, ...KOL) : k === 82 ? this.nok(-4.1, D - 2.6) : this.nok(3.2, 88)
     const p = kayit?.v === 1 && kayit.k === k ? kayit.oyuncu : k === 76 && once?.bitti ? once.oyuncu : null
@@ -358,7 +358,7 @@ class Operasyon extends Ada {
   get avda() { return this.op && !this.tutar && this.B.k < 81 && this.durum === 'oyna' }
   alarm(c) { this.alarmli = c; snd.play('o_can', .35, 1.5); this.o.hint(this.o.touch ? 'Seni gördü! Kaç, ağaçların ve kayaların ardına saklan' : 'Seni gördü! Kaç, ağaçların ve kayaların ardına saklan (C: eğil)', 3) }
   alarmBit(c) { if (this.alarmli === c) { this.alarmli = null; this.o.hint('İzini kaybetti, devriyesine dönüyor', 2.4); if (c.i === this.B.k - 76) this.kacirdi(c, true) } }
-  yakalandi(c) { if (this.durum !== 'oyna') return; this.alarmli = null; snd.play('o_kir', .6, .7); this.git('yakala', true); this.yakYon = yon(this.o.me, c.p) }
+  yakalandi(c) { if (this.durum !== 'oyna') return; c.dik = max(.72, c.dik * .9); /* her yakalanışta biraz daha dalgın */ this.alarmli = null; snd.play('o_kir', .6, .7); this.git('yakala', true); this.yakYon = yon(this.o.me, c.p) }
   // Tuzaktan çıktı ya da oyuncuyu kovaladı: dikkat çekme adımı yeniden yapılır.
   kacirdi(c, sessiz) {
     if (c.i !== this.B.k - 76 || this.durum !== 'oyna') return
@@ -562,7 +562,7 @@ class Operasyon extends Ada {
     else if (h === 'kavus') this.kavus20(dt, t)
     else if (h === 'harita') this.haritaFilm(dt, t)
     else if (h === 'son') this.final20(dt, t)
-    else if (k < 81) this.oyna20(dt); else if (k === 81) this.kurtar20(dt); else this.harita20(dt)
+    else if (k < 81) { this.oyna20(dt); if (!this.alarmli && this.kor.some(c => c.hal === 'kuskulu' && c.sup > .1)) this.metin = this.o.touch ? 'Seni fark ediyor! Eğil ve ışığından çık' : 'Seni fark ediyor! C ile eğil, ışığından çık' } else if (k === 81) this.kurtar20(dt); else this.harita20(dt)
     if (this.acT && !this.tutar) { this.gozKapak.style.opacity = us(.5, 0, this.t - this.acT); if (this.t - this.acT > .5) this.acT = 0 }
     /* korsanlar: film sırasında devriye sürer ama kimse oyuncuyu aramaz */
     if (h === 'acilis') for (const c of this.kor) { if (!c.cikti) { const q = this.nok(...kampN(c.i, 2.6)); c.p.set(q.x, 0, q.z); c.cikti = 1; c.yaw = yon(q, this.merkez) } if (t > 3.2 + .7 * c.i) c.git(dt, c.rota[0], 1.3); else c.dur(dt); c.sira = 0; c.yer(); c.bas = 0 }
