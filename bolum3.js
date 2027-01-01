@@ -26,7 +26,8 @@ export const GOREV = [null, ['Sisli Orman', 'Doğru yolu bul ve ormanı geç.'],
   /* 15. bölüm (bolum15.js) */ ['İnce Buz', 'Beyaz buzdan yürü, koyu buzda durma.'], ['Buz Kütleleri', 'Buzdan buza zıpla, yavruyu kurtar.'], ['Sisteki Kadın', 'Karşıya yürü.'], ['Veda', 'Ateş yak, ananın izlerini izle.'],
   /* 16. bölüm (bolum16.js) */ ['Issız İstasyon', 'Köpeğin güvenini kazan.'], ['Çığ Yolu', 'Karabaş’ın burnuna güven.'], ['Ayaz Gecesi', 'Ateş yak, donma.'], ['Kaçan Tren', 'Kazana su doldur, makası çevir, trene yetiş.'], ['Vagonların Üstü', 'Çatılardan öne geç, tünelde eğil.'], ['Kilitli Kapı', 'Anahtarı Karabaş alacak.'], ['Uçurum', 'Makiniste ulaş, treni durdur.'],
   /* 17. bölüm (bolum17.js, bolum17b.js) */ ['Batan Vagon', 'Vagon su alıyor, bir çıkış bul.'], ['Ağdaki Yavru', 'Karabaş’ı ara, dalıp ağlayan sesi bul.'], ['Batık Gemiler', 'Ana fokun sırtında batıkları geç.'], ['Köpekbalıkları', 'Foka tutun, saldırılardan kaç.'], ['Karabaş', 'Havlamaya doğru yüz.'],
-  /* 18. bölüm */ ['Az Kaldı', 'Tahtayı fenere doğru it.'], ['Fenerin Işığı', 'El fenerini yak, merdivenleri çık.'], ['Yıkılan Merdiven', 'Karabaş’ı izle.'], ['Sessiz Kürekler', 'Sessizce kürek çek.'], ['Dişli Kayalar', 'Kayalıkları geç.'], ['Kıyıda Ateş', ''], ['Kopmuş İpler', ''], ['Gözcü Ağacı', ''], ['Beş Tuzak', ''], ['Gece Nöbeti', '']];
+  /* 18. bölüm */ ['Az Kaldı', 'Tahtayı fenere doğru it.'], ['Fenerin Işığı', 'El fenerini yak, merdivenleri çık.'], ['Yıkılan Merdiven', 'Karabaş’ı izle.'], ['Sessiz Kürekler', 'Sessizce kürek çek.'], ['Dişli Kayalar', 'Kayalıkları geç.'], ['Kıyıda Ateş', ''], ['Kopmuş İpler', ''], ['Gözcü Ağacı', ''], ['Beş Tuzak', ''], ['Gece Nöbeti', ''],
+  /* 20. bölüm (bolum20.js) */ ['Balıkçı Ağı', ''], ['Ahşap Kafes', ''], ['Çamurlu Geçit', ''], ['Boş Ağaç Gövdesi', ''], ['Korsan Kaptanı', ''], ['Karabaş’ı Kurtar', ''], ['Yerleşimin Işıkları', '']];
 
 /* ---------- yol ağı: noktalar ve aralarındaki patikalar ---------- */
 export class Yollar {

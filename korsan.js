@@ -40,7 +40,7 @@ function etekKur(p,doku){
 }
 export function korsan(i,M){
   const g=new T.Group(),ad=adlar[i],model=modeller.get(ad);
-  const adam=new Adam(g,isik,model,ad,{konusur:i<=1,boy:[1.055,.98,1.086,.99,1.025][i]});
+  const adam=new Adam(g,isik,model,ad,{konusur:i<=4,boy:[1.055,.98,1.086,.99,1.025][i]});
   adam.goster(true);adam.fz=1.3*i;adam.ph=i*.18;
   const kol=[0,1].map(()=>({rotation:new T.Euler(),pazu:{rotation:new T.Euler()}}));
   const pirinc=M(0xc08c46,{metalness:.48,roughness:.54,emissive:0x301604});
