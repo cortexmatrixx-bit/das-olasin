@@ -39,7 +39,7 @@ const isaretKur = () => isaretDoku ||= ['?', '!'].map(h => DOKU(128, 128, x => {
 function isikGeo() {
   if (yelpaze) return yelpaze
   const n = 22, m = 6, p = [], a = [], ix = []
-  for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const u = i / n * 2 - 1, r = .35 + j / m * .65; p.push(r * sin(u * ACI), 0, r * cos(u * ACI)); a.push(1, 1, 1, us(1, .35, abs(u)) * us(1.02, .3, r) * .62); if (i < n && j < m) { const k = i * (m + 1) + j; ix.push(k, k + 1, k + m + 1, k + m + 1, k + 1, k + m + 2) } }
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const u = i / n * 2 - 1, r = .35 + j / m * .65; p.push(r * sin(u * ACI), 0, r * cos(u * ACI)); a.push(1, 1, 1, us(1, .1, abs(u)) * us(1.02, .4, r) * us(.35, .5, r) * .4); if (i < n && j < m) { const k = i * (m + 1) + j; ix.push(k, k + 1, k + m + 1, k + m + 1, k + 1, k + m + 2) } }
   const g = yelpaze = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(a, 4)); g.setIndex(ix); g.kalici = 1; return g
 }
 const ACI = .66, UZAK = 11
