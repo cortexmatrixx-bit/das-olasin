@@ -199,6 +199,7 @@ class Operasyon extends Ada {
       const ic = ek(f, new T.Mesh(new T.IcosahedronGeometry(.07, 1), this.sicak), 0, .19, 0); ic.scale.y = 1.5
       const hale = ek(f, new T.Sprite(gecici(new T.SpriteMaterial({map: t, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .6, fog: false}))), 0, .2, 0); hale.scale.setScalar(1.5)
       const leke = ek(d, new T.Mesh(new T.PlaneGeometry(6.4, 6.4).rotateX(-PI / 2), this.lekeMat), -.4, .06, 0); leke.renderOrder = 2
+      if (HAFIF) d.traverse(e => e.castShadow = false)
       this.direkler.push({p, d, f, leke}); this.duvar.push([p, .16, 2])
     }
   }
@@ -207,6 +208,8 @@ class Operasyon extends Ada {
     this.tuzak.forEach((q, i) => {
       q.tetik = q.kazik.children.at(-4); q.kap = 0; q.kapY = -1
       if (i === 0) this.agKur(q)
+      // Çamurun kenar tümsekleri tek parça çizilir: aynı dokulu malzemeler ortaklaşır.
+      if (i === 2) { const ilk = new Map(), kok = q.g.children.find(e => q.ortu && e.children.includes(q.ortu)); if (kok) { kok.traverse(e => { const d = e.material; if (!e.isMesh || !d?.map || d.transparent) return; const a = [d.map.uuid, d.side, d.color.getHex()].join(); if (ilk.has(a)) e.material = ilk.get(a); else ilk.set(a, d) }); birlestir(kok, e => e === q.ortu) } }
       if (q.kapi) q.acik = {r: q.kapi.rotation.clone(), p: q.kapi.position.clone()}
     })
     // Çıngırak: kafesin arkasında asılı kova ve ona giden ip.
@@ -571,6 +574,8 @@ class Operasyon extends Ada {
     if (this.salN) this.asiliF.rotation.z = .3 * sin((this.t - this.salN) * 5) * Math.exp(-(this.t - this.salN) * .5)
     if (this.ficiB && this.ficiT < 1) { this.ficiT = min(1, (this.t - this.ficiB) / 1.7); const u = 1 - (1 - this.ficiT) ** 2; this.ficiG.position.x = mix(-4.45, -2.25, u); this.ficiIc.rotation.y = -2.2 * u / this.ficiR; this.ficiE[0].copy(this.yer20(4, this.ficiG.position.x, .5)) }
     this.kafes20.visible = this.kamp.visible; this.kasa.visible = false; this.kasaKapi.rotation.y = 1.95 * (this.kafesAc || 0); this.uzakKiyi.visible = h === 'son' || k === 82 && m.y > 10.5; this.evIsik.material.opacity = .85 + .12 * sin(this.t * 2.1)
+    // Kıyıdaki kayık ve sal ormandan görünmez.
+    this.kayik.visible = this.sal.visible = false; if (HAFIF) for (const q of this.direkler) q.d.visible = min(mes(m, q.p), mes(filmYeri, q.p)) < 30
     /* Karabaş */
     if (k < 82 && h !== 'kavus') { const kalk = k === 81 && mes(m, this.kopYer) < 9 || h === 'acilis' && t > 8.2; K.x = this.kopYer.x; K.z = this.kopYer.z; K.yaw = KASA_YON + PI; K.v = 0; K.kilit = false; K.hedef = h === 'acilis' ? V(K.x - 1.6, this.kopYer.y + .2, K.z + 1.1) : null; K.otur(kalk ? 'dur' : 'yat', .6); K.h.goster(true); if (k === 81 && kalk && !this.sevT) { this.sevT = this.t + 5; this.ses('kp_ince', K, .8, 1) } if (this.sevT < this.t) this.sevT = 0; if (k < 81) K.nesH = 0 }
     else if (k === 82 && !this.tutar) { K.hedef = null; K.takip(dt) }
