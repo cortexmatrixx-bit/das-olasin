@@ -251,6 +251,7 @@ class Operasyon extends Ada {
   // Tuzağın kapanışı: 0 kurulu, 1 kapalı.
   kapan(i, u, cir = 0) {
     const q = this.tuzak[i]; q.kap = u
+    if (u >= 1 && !i) q.engel[1] = 1.1
     if (i === 0) { const k = us(0, 1, u); if (k !== q.kapY || cir) this.agCiz(q, k, cir); q.kapY = k; q.ag.visible = u <= 0; q.dusen.visible = u > 0 }
     else if (i === 2) { const o = q.ortu; o.visible = u < .98; o.position.x = 2.6 * us(0, 1, u); o.position.y = .12 * sin(PI * u) }
     else if (q.kapi) {
@@ -473,7 +474,7 @@ class Operasyon extends Ada {
     const bit = (this.sozS || 9) + (i === 2 && this.soz20 < 2 ? 9 : .5), yuz = i === 4 ? 2.1 : 0; this.yuzT = t > bit && yuz ? t - bit : 0
     this.gozKapak.style.opacity = us(bit + yuz - .05, bit + yuz + .3, t)
     if (t > bit + yuz + .4) {
-      this.ipS = 0; this.adim20 = 0; this.iler = 0; this.tasN = 0; this.asama(77 + i); this.eyl = null
+      this.tuzakYol(i); this.ipS = 0; this.adim20 = 0; this.iler = 0; this.tasN = 0; this.asama(77 + i); this.eyl = null
       const y = yon(m, i < 4 ? this.tuzak[i + 1].p : this.kopYer); this.git('oyna', false, y); this.o.bak(y); this.o.snap(); this.guvenli = V(m.x, m.y, m.z); this.isaretle20(); this.gorevAc(); this.acT = this.t
     }
   }
@@ -657,6 +658,8 @@ class Operasyon extends Ada {
   cekim20(n) { if (this.cekN !== n) { this.cekN = n; this.kamA = null; this.o.snap() } }
   // Hedefi açık gören ilk açı. Kaya, ağaç ya da çadırın içine düşen açı elenir.
   aciBul(b, yaw, r, y, acilar) { return this.kamA ||= (() => { let ilk; for (const o of [1, .78, 1.3]) for (const a of acilar) { const p = V(b.x + r * o * sin(yaw + a), b.y + y, b.z + r * o * cos(yaw + a)); p.y = max(p.y, this.kumY(p.x, p.z) + .5); ilk ||= p; if (!this.dolu(p.x, p.y, p.z) && !this.perde20({x: p.x, y: p.y - 1.6, z: p.z}, {x: b.x, y: b.y - 1.5, z: b.z})) return p } return ilk })() }
+  /* kapalı tuzağın çemberleri: r verilirse geçici olarak küçülür */
+  tuzakYol(i, r) { const q = this.tuzak[i]; q.engel[1] = r ?? [1.1, 1.32, 1.5, 1.3, 1.55][i]; if (i === 3) for (const z of [-.9, 1.5]) { const o = this.yer20(3, 0, z), d = this.duvar.find(d => mes(d[0], o) < .05 && d !== q.engel); if (d) d[1] = r ?? 1.25 } }
   kam(a, b, dik) {
     if (!this.op || !this.tutar) return super.kam(a, b, dik)
     this.filmOdak = null; this.yakinKamera = false
@@ -673,7 +676,8 @@ class Operasyon extends Ada {
       if (t < .92) { this.cekim20(1); const q = bas.clone(); q.y -= .7; a.copy(this.aciBul(q, A + PI, 1.9, .55, [1, -1, 1.5, -1.5, .6, -.6, 2])); b.copy(q); return [46 + g, 5] }
       if (t < 2.75) { this.cekim20(2); a.copy(this.aciBul(o, A + PI, 4.3, .75, [.5, -.5, .8, -.8, .2, 1.2, -1.2])); b.copy(o); return [52 + g, 5] }
       this.cekim20(3); const e = c.q.g.localToWorld(c.q.f.adam.goz()); e.y -= .1
-      if (i > 2) { a.copy(i === 3 ? this.T20(3, .22, 1.3, .85) : this.T20(4, .82, 1.78, -.66)); b.copy(e); return [(i === 3 ? 54 : 46) + g, 5] }
+      // Kapalı tuzağın içinden çekilir: bu çekimde tuzağın dış çemberi kamerayı itmez.
+      if (i > 2) { this.tuzakYol(i, .01); a.copy(i === 3 ? this.T20(3, .22, 1.3, .85) : this.T20(4, .82, 1.78, -.66)); b.copy(e); return [(i === 3 ? 54 : 46) + g, 5] }
       (this.yzB ||= V()).lerp(e, this.kamA ? .12 : 1); a.copy(this.aciBul(e, c.yaw, [1.7, 1.75, 1.9][i], i === 1 ? -.36 : .06, i === 1 ? [.03, -.03, .4, -.4] : [.3, -.3, .5, -.5, .1, .8, -.8])); b.copy(this.yzB); return [40 + g, 5]
     }
     if (h === 'yakala') { b.copy(bas); a.copy(this.kamA ||= this.aciBul(bas, m.yaw + PI, 3.4, .8, yan)); return [56 + g, 5] }
