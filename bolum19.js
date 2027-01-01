@@ -934,6 +934,11 @@ class Ada extends Fener{
   }
   gece(dt,t){
     this.aydin=Math.max(0,this.aydin-dt*.06)
+    // Doğrudan geceyi açınca ses henüz çözümlenmemiş olabilir.
+    if(!this.soz19&&!snd.kayitBoyu('f19_dayan')&&(this.sesBekle19=(this.sesBekle19||0)+dt)<3){
+      this.sure=0
+      return
+    }
     if(!this.soz19){this.soz19=true;this.uyandir('evlat','Dayan Karabaş. Seni burada bırakmayacağım.','f19_dayan',4.2)}
     if(t>1.4)for(const [i,q] of this.tayfa.entries()){
       const rota=this.tuzak[i].rota
