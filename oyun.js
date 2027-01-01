@@ -841,7 +841,7 @@ function stepMe(dt) {
   if (dur9 > 0) { dur9 = sev === 9 ? dur9 - dt : 0; ix = iy = l = jumpQ = 0 }
   if (sev === 3 && s3.faz === 'kizak') { s3.kay(dt, ix, iy); if (mode !== 'oyun' || petr) return; can = Math.min(1, can + dt * .03); view.idle += dt; view.yaw += wrap(Math.atan2(me.vx, me.vz) - view.yaw) * (1 - Math.exp(-dt * 4)); hafif = Math.max(0, hafif - dt / 5); stone += s3.hiz() * dt; if (stone >= 1) petrify('Buz kalbine ulaştı.'); return }
   if (orm && s9.k === 68 && !s9.tutar && jumpQ > 0 && s9.s?.atlamaYeri()) { s9.s.sicra68 = true; jumpQ = 0 }
-  if (orm && s9.tutar) { /* sahne oyuncuyu tutuyor: merdiven, asansör, çıkrık */ me.tumble = 0; me.crouch = 0; me.air = 0; hafif = Math.max(0, hafif - dt / 5); can = Math.min(1, can + dt * .1); s9.tutAdim(dt, ix, iy, jumpQ > 0, keys.KeyE); if (jumpQ > 0) jumpQ = 0; if (mode !== 'oyun') return; if (s9.k >= 66 && s9.k <= 70) { stone += s9.hiz(0) * dt; if (stone >= 1) petrify("Taş kalbine ulaştı.") } else stone = Math.min(.97, stone + s9.hiz(0) * dt); me.reach += ((s9.elde ? 1 : 0) - me.reach) * (1 - Math.exp(-dt * 10)); return }
+  if (orm && s9.tutar) { /* sahne oyuncuyu tutuyor: merdiven, asansör, çıkrık */ me.tumble = 0; me.crouch = 0; me.air = 0; hafif = Math.max(0, hafif - dt / 5); can = Math.min(1, can + dt * .1); s9.tutAdim(dt, ix, iy, jumpQ > 0, keys.KeyE); if (jumpQ > 0) jumpQ = 0; if (mode !== 'oyun') return; if (s9.k >= 66 && s9.k <= 75) { stone += s9.hiz(0) * dt; if (stone >= 1) petrify("Taş kalbine ulaştı.") } else stone = Math.min(.97, stone + s9.hiz(0) * dt); me.reach += ((s9.elde ? 1 : 0) - me.reach) * (1 - Math.exp(-dt * 10)); return }
   if (sev === 4 && s4.dev.tutuyor) { /* canavarın elinde: kendi yürüyemez */ me.tumble = 0; me.v = 0; me.crouch = 0; me.fly = true; me.air = Math.min(1, me.air + dt * 6); me.t = clock * 2.6; s4.dev.adim(dt); view.yaw += wrap(s4.dev.F - view.yaw) * (1 - Math.exp(-dt * 5)); return }
   const s = Math.sin(view.yaw), c = Math.cos(view.yaw), wx = s * iy - c * ix, wz = c * iy + s * ix, cr = keys.KeyC || keys.ControlLeft; me.crouch += ((me.fly || me.mantle ? 0 : cr ? 1 : orm && s9.s?.sinsi ? .45 : 0) - me.crouch) * (1 - Math.exp(-dt * 10));
   /* taşlaşma */
@@ -1171,7 +1171,7 @@ addEventListener('keyup', e => { keys[e.code] = false }); function girdiyiBirak(
   jumpQ = stick.x = stick.y = 0; drag = stick.id = null; $('cubuk').firstElementChild.style.transform = ''
 }
 addEventListener('blur', girdiyiBirak);
-document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && mode === 'oyun' && !paused && !touch && locked) openSet(); locked = !!document.pointerLockElement }); let locked = false;
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && mode === 'oyun' && !paused && !touch && locked && !(orm && s9.s?.kurulum)) openSet(); locked = !!document.pointerLockElement }); let locked = false;
 const look = (dx, dy) => { if (mode !== 'oyun' || paused) return; const yatay = -dx * .0026 * cfg.sens, dikey = dy * .0022 * cfg.sens;
   if (orm && (dx || dy)) s9.s?.serbestBak?.(yatay, dikey);
   view.yaw = wrap(view.yaw + yatay); view.pitch = clamp(view.pitch + dikey, -.75, 1.15); view.idle = 0 };

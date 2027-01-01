@@ -202,4 +202,6 @@ dialog{background:#101c27;color:inherit;border:0;border-radius:6px;padding:24px;
 @media(max-width:640px){#oKar{grid-area:auto;order:0}}
 
 /* Sadece uyanışta kadrajı aç, duraklatma ve konuşma erişilebilir kalsın. */
+body.adaYapim :is(#cubuk,#tuslar,#env,#olcu,#ipucu,#tusB,#can,#isaret,#etiket){visibility:hidden}
+#yapim.y19{cursor:pointer}#yapim.y19 .yb{left:auto;right:max(20px,env(safe-area-inset-right));justify-items:end;text-align:right;max-width:min(330px,46vw)}#yapim.y19 .yb i{width:min(215px,40vw)}#yapim .parmak{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:3px solid #ffe2a0;background:#ffd27a3d;box-shadow:0 0 18px #ffc85a99;pointer-events:none}#yapim .parmak[hidden]{display:none}
 body.adaUyanis :is(#cubuk,#tuslar,#env,#olcu,#ipucu,#beden,#tusB,#can,#isaret,#etiket){visibility:hidden}
