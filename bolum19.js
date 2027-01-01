@@ -1,4 +1,4 @@
-// Issız Ada • Kıyıdan ayrılana kadar bütün aşamalar aynı dünyada kalır.
+// Karabaş’ın Peşinde • Gece nöbetine kadar bütün aşamalar aynı dünyada kalır.
 import * as T from 'three'
 import {Fener, KUM, ESIK18} from './bolum18.js'
 import {sahneEkle} from './bolum3.js'
@@ -8,11 +8,10 @@ import {clamp} from './dunya.js'
 import {SU, dalga} from './yuzme.js'
 import {alevMat} from './kar.js'
 import {cadir} from './eskiya.js'
-import {tutus, uzan, egil, on, kavra} from './insan.js'
+import {tutus, uzan, egil, on, kavra, elCevir} from './insan.js'
 import {birlestir,HAFIF} from './telefon.js'
 import {hazir} from './hazir.js'
 import * as snd from './ses.js'
-
 const {cos,sin,hypot,atan2,abs}=Math
 const X=ESIK18.kayik[0], Z=KUM, D=112
 const mes=(p,q)=>hypot(p.x-q.x,p.z-q.z), yon=(p,q)=>atan2(q.x-p.x,q.z-p.z)
@@ -33,14 +32,14 @@ function simit(g,r,b,m,x,y,z){
   e.rotation.x=PI/2;return e
 }
 function kutu(g,x,y,z,w,h,d,m){return ciz(g,new T.BoxGeometry(w,h,d),m,x,y,z)}
-const ASAMA=['Kıyıda Ateş','Kopmuş İpler','Gözcü Ağacı','Beş Tuzak','Eve Dönüş']
+const ASAMA=['Kıyıda Ateş','Kopmuş İpler','Gözcü Ağacı','Beş Tuzak','Gece Nöbeti']
 const IZ=[[0,17],[-5,28],[-12,38],[-10,48],[1,58],[9,67],[6,76],[0,84]]
-const YAKALA=[
-  ['Balık ağı','Ağı dala bağla','Çekme ipini ger','Ağı bırak'],
-  ['Bambu kafes','Kafesi kaldır','Mandalı tak','Mandalı çek'],
-  ['Ayak kementi','İlmeği ser','Karşı ağırlığı as','Kementi çek'],
-  ['Yaprak çukuru','Çukuru aç','Üstünü dallarla ört','Dalları çek'],
-  ['Çit kapanı','Kanatları aç','Sürgüyü bağla','Kapıyı kapat']
+const HAZIRLIK=[
+ ['Balıkçı ağı','Eski ağı topla','Ağı hazırla'],
+ ['Ahşap kafes','Tahta mandalı al','Kafesi hazırla'],
+ ['Çamurlu alan','Kamış topla','Geçidi işaretle'],
+ ['Boş ağaç gövdesi','Kuru dalları topla','Gövdeyi temizle'],
+ ['Erzak kulübesi','Sürgüyü bul','Kapıyı hazırla']
 ]
 function yolX(d){
   for(let i=1;i<IZ.length;i++){
@@ -59,26 +58,31 @@ export function adaSifirla(){
   try{localStorage.removeItem(ISARET)}catch{}
 }
 class Ada extends Fener{
-  isaretle(){
-    const a=this.kurNo,b=this.nobet,c=this.durum==='mandal'
-    try{localStorage.setItem(ISARET,JSON.stringify([a,b,c]))}catch{}
+  // Fener ve ilk korsan görünürken yeni shader başlatma. Yalnız o sahnede
+  // sıradaki eylemde gösterilecek malzemeleri önceden hazırla.
+  onHazirlik(ekle){
+    if(this.B.k!==71)return
+    this.B.gf.g.traverse(ekle)
+    this.eld.traverse(ekle)
+    this.sahilAtesi.traverse(ekle)
+    for(const q of this.tayfa)q.g.traverse(ekle)
+  }
+  isaretle(bitti=false){
+    const {x,y,z,yaw}=this.o.me
+    const kayit={v:2,bitti,oyuncu:{x,y,z,yaw},aydin:this.aydin,kasada:true,kasa:this.kopYer,
+      hazir:this.tuzak.map(q=>q.hazir),devriye:this.tayfa.map((q,i)=>({p:q.p,yaw:q.g.rotation.y,rota:this.tuzak[i].rota,adim:q.adim||0,fener:bitti}))}
+    try{localStorage.setItem(ISARET,JSON.stringify(kayit))}catch{}
   }
   kaldigiYer(){
-    let kayit
-    try{kayit=JSON.parse(localStorage.getItem(ISARET))}catch{}
-    if(!Array.isArray(kayit))return
-    const [a,b,c]=kayit
-    if(!Number.isInteger(a)||a<0||a>5||!Number.isInteger(b)||b<0||b>4||a<5&&b>0||typeof c!=='boolean'||a===5&&c)return
-    this.kurNo=a;this.nobet=b
-    for(let i=0;i<b;i++){
-      const q=this.tayfa[i],k=this.tuzak[i]
-      q.bag=true;q.p.copy(k.dus);q.g.rotation.y=k.a;k.an=2
-    }
-    const tu=this.tuzak[a===5?b:a]
-    const m=this.o.me
-    Object.assign(m,tu.sakla)
-    this.git(a===5?'goster':c?'mandal':'kur')
-    m.yaw=yon(m,a===5?tu.yem:c?tu.mandal:tu.kur);this.o.bak(m.yaw);this.o.snap()
+    let k
+    try{k=JSON.parse(localStorage.getItem(ISARET))}catch{}
+    if(k?.v!==2||!Array.isArray(k.hazir)||k.hazir.length!==5||!k.hazir.every(v=>[0,1,2].includes(v)))return
+    const m=this.o.me,p=k.oyuncu
+    if(!p||![p.x,p.y,p.z,p.yaw].every(Number.isFinite)||mes(p,this.merkez)>90)return
+    Object.assign(m,p);this.aydin=clamp(k.aydin||0);this.guvenli=V(m.x,m.y,m.z)
+    this.tuzak.forEach((q,i)=>q.hazir=k.hazir[i])
+    this.kurNo=k.hazir.filter(v=>v===2).length
+    this.o.bak(m.yaw);this.o.snap()
   }
   adaBoy(x,d,y){
     // Kıyının 18 ile ortak kısmından patikaya, sonra ortadaki düzlüğe geç.
@@ -86,7 +90,9 @@ class Ada extends Fener{
     const a=us(13,30,d)
     const temel=6.1+1.32*sin(.118*d)+.7*cos(.095*x)+us(4,19,abs(x-yolX(d)))*(2.5+1.62*sin(.18*x+.15*d)+.86*cos(.41*d))
     const orman=mix(6.45,temel,us(33,48,r))
-    const taban=mix(y,orman,a)
+    // Dere yatağı ve düz kıyı. Kütüğün üstü ayrı yürüme yüzeyi.
+    const dere=us(44,49,d)*us(62,57,d)*us(26,19,abs(x+4))
+    const taban=mix(mix(y,orman,a),6.38-.83*us(4,2,abs(d-53)),dere)
     return mix(taban,-2.5,us(.88,1.03,kenar)*us(15,39,d)+us(28,49,abs(x))*(1-us(15,39,d)))
   }
   nok(x,d){return V(X+x,this.kumY(X+x,Z-d),Z-d)}
@@ -124,6 +130,14 @@ class Ada extends Fener{
     const d=clamp(Z-m.z,.28,189)
     const w=mix(26,79*Math.sqrt(Math.max(.01,1-((d-102)/94)**2)),us(20,46,d))
     m.x=clamp(m.x,X-w,X+w);m.z=Z-d
+    if(this.durum==='iz'){
+      // Karşı kıyıya ancak kütükten veya sığ taşlı kesimden geçilir.
+      if(d>49.4&&d<56.6){
+        const orta=X-4.5+1.1*(d-53)
+        if(abs(m.x-orta)>1.22&&abs(m.x-X-5)>1.28)m.z=Z-(d<53?49.4:56.6)
+      }
+      if(d>34&&!this.tirmandi)m.z=Z-34
+    }
     for(const [p,r] of this.duvar||[]){
       const l=mes(p,m)
       if(l<r&&l>.0001){m.x=p.x+(m.x-p.x)*r/l;m.z=p.z+(m.z-p.z)*r/l}
@@ -146,6 +160,12 @@ class Ada extends Fener{
     this.dalK=SU.uGu.value=.12
     for(const [e,d] of this.kumeler)e.visible=d>666
     this.gemi.visible=false
+    // Kule, enkaz ve salın ışıkları bu kıyıya ulaşmıyor. Sıfır şiddette bile
+    // Three.js her biri için bütün aydınlatma kodunu genişletiyor.
+    if(HAFIF){
+      this.g.traverse(e=>{if(e.isPointLight)e.layers.disableAll()})
+      this.isikCiftleri.length=0
+    }
     const b=this.kayik
     b.position.set(X+c.x,ESIK18.kayik[1],Z+710-c.d-4)
     b.rotation.set(-.105,c.don,0,'YXZ')
@@ -154,17 +174,19 @@ class Ada extends Fener{
     this.tekne70(0,false,false)
     this.konu='ada';this.salda=true;this.nefesiz=true
     this.duvar=[];this.sirtlar=[]
-    this.anahtar19=0;this.dalNo=0;this.izNo=0;this.nobet=0;this.kurNo=0
+    this.anahtar19=0;this.dalNo=0;this.izNo=0;this.kurNo=0
     this.durum='giris';this.sure=0;this.iler=0;this.uyari=0;this.gorulme=0
     this.aydin=0;this.alevPay=0;this.atesVar=false;this.bagli=false
     this.dallar=[this.nok(2,11),this.nok(-2,13),this.nok(-4.2,9)]
     this.ocak=this.nok(0,9);this.yatak=this.nok(1.63,9.45)
-    this.disYer=this.nok(3.35,6.95);this.kopYer=this.nok(-2.16,D+.35)
+    this.kopYer=this.nok(-1.85,D-1.15)
     this.kx=X+1.85;this.kz=Z-6
     this.malzeme()
+    this.ormanGecidi()
     this.sahilKur()
     this.kampKur()
     this.dolgu=ek(this.g,new T.HemisphereLight(0xdceaff,0x83644c,.64))
+    if(HAFIF)this.dolgu.visible=false
     this.tayfa=this.korsan.tayfa.slice(0,5).map((f,i)=>{
       const {g,luz}=f
       this.deniz70.add(g);if(i){
@@ -186,12 +208,23 @@ class Ada extends Fener{
             }
             on(J,[5],new T.Quaternion().setFromAxisAngle(V(1,0,0),-.77*yuz))
           }
+          if(this.fener19?.visible&&!i){
+            uzan(J,11,V(-.4,1.14,.38),V(-1,-.6,-.45),1,true)
+            this.fener19.position.copy(tutus(J,11).p.applyMatrix4(f.adam.kok))
+            this.fener19.position.y-=.43
+          }
+          if(f.adam.yer&&this.B.k>=72&&!this.tasiniyor){
+            const gul=this.durum==='plan'&&this.planNo===2
+            const anlat=i===1&&this.durum==='plan'&&this.planNo<2
+            const el=gul?.24*sin(t*11+i):anlat?.18*sin(t*4):0
+            uzan(J,11,V(-.29,.48+el,.4),V(-1,-.4,0),1,true)
+            if(gul||anlat)on(J,[5],new T.Quaternion().setFromAxisAngle(V(1,0,0),el-.1))
+          }
           const hedef=this.eller?.[i]
           if(!hedef)return
           const lokal=hedef.clone().sub(g.position).applyAxisAngle(YA,-g.rotation.y).divideScalar(f.adam.boy)
           for(const [j,a] of [[7,1],[11,-1]]){
-            const sar=i===3&&a>0,ac=this.sargi*PI*7
-            const el=sar?V(.145*cos(ac),.102*sin(ac),.03-.1*this.sargi):V(.105*a,.012*sin(t*8+a),0)
+            const el=V(.105*a,.012*sin(t*8+a),0)
             uzan(J,j,lokal.clone().add(el),V(a,-.66,-.28),1,true)
             k[a>0?0:1]=.94
           }
@@ -199,9 +232,12 @@ class Ada extends Fener{
       }
       const [x,z]=ESIK18.yuzenler[i]
       g.position.set(x,dalga(x,z)-1.32*g.scale.y,z);g.rotation.set(0,PI,0)
-      const yuva=this.nok(...kampN(i,7.2))
+      const yuva=this.nok(...kampN(i,3.2))
       return {f,g,p:g.position,bas:g.position.clone(),yan:[-5.08,2.58,4.54,-3.82,-2.51][i],yuva,hiz:0,iz:0,bag:false}
     })
+    const kaptan=this.tayfa[0]
+    this.fener19=this.tayfa[1].f.luz.parent.clone()
+    kaptan.g.add(this.fener19);this.fener19.visible=false
     this.koyPerde()
     this.ot70.kur((x,z)=>{
       const d=Z-z,r=hypot(x-X,d-D)
@@ -216,16 +252,15 @@ class Ada extends Fener{
       this.kx=this.kopYer.x;this.kz=this.kopYer.z
       if(k===72){
         this.aydin=1
-        Object.assign(m,this.yatak);m.yaw=-PI/2;this.bagli=true;this.git('ip',true)
+        Object.assign(m,this.yatak);m.yaw=-PI/2;this.bagli=true;this.git('kalk',true)
       }else{
-        this.disAldim=true
-        Object.assign(m,k===73?this.patika[7]:k===74?this.nok(0,88):this.nok(-3,D-3))
+        Object.assign(m,k===73?this.patika[7]:this.nok(0,84))
         if(k===73)this.git('agac')
         if(k===74)this.git('kur')
         if(k===75){
-          this.kurNo=this.nobet=5
-          for(const [i,q] of this.tayfa.entries()){q.bag=true;q.p.copy(this.tuzak[i].p);this.tuzak[i].an=2}
-          this.git('coz')
+          this.kurNo=5
+          for(const q of this.tuzak)q.hazir=2
+          this.git('gece',true)
         }
         this.o.bak(PI);m.yaw=PI;this.o.snap()
         if(k===74)this.kaldigiYer()
@@ -240,7 +275,6 @@ class Ada extends Fener{
     this.bambu=M(0xb18049)
     this.bez=M(0xc8985f,{roughness:1,side:T.DoubleSide})
     this.maden=M(0x61616a,{metalness:.55})
-    this.yaprak=M(0x477a39,{side:T.DoubleSide})
     this.izMat=M(0xffbf56,{emissive:0xd97019})
     this.sicak=M(0xffad47,{emissive:0xff6c14})
   }
@@ -252,7 +286,7 @@ class Ada extends Fener{
     this.plan.style.cssText='position:fixed;bottom:11%;left:50%;transform:translateX(-50%);text-align:center;color:#fff6d7;padding:.7em 1.3em;max-width:65vw;background:#101b25ed;border:1px solid #c7a068;border-radius:9px;font:600 clamp(12px,1.4vw,20px)/1.45 system-ui;pointer-events:none;z-index:4'
     this.plan.hidden=true;document.getElementById('hud').append(this.plan)
   }
-  kapat(){this.plan?.remove();super.kapat()}
+  kapat(){if(this.K)this.K.kilit=false;document.body.classList.remove('adaUyanis');this.plan?.remove();super.kapat()}
   alevKur(p,boy){
     const g=grup(this.g,...p.toArray()),tas=grup(g)
     for(let i=0;i<12;i++){
@@ -260,6 +294,7 @@ class Ada extends Fener{
       ciz(tas,new T.DodecahedronGeometry(.16+(i%3)*.02),this.tsM,.66*cos(a),.095,.66*sin(a))
     }
     birlestir(tas)
+    if(p===this.ocak)this.sahilAtesi=g
     const odun=grup(g)
     for(let i=0;i<5;i++){
       const a=i*PI*.4
@@ -270,13 +305,60 @@ class Ada extends Fener{
       const e=ciz(g,new T.PlaneGeometry(1,1),gecici(alevMat(this.o.U)),[0,.21,-.18][i],.08,.12*sin(3*i))
       e.castShadow=false;e.renderOrder=6;return e
     })
-    const isik=ek(this.g,new T.PointLight(0xff9d47,0,13*boy),p.x,p.y+1,p.z)
+    // Ateşler birbirinden yüz metre uzakta. İkisinin etki alanı kesişmiyor.
+    const isik=this.atesIsigi ||= ek(this.g,new T.PointLight(0xff9d47,0,13*boy),p.x,p.y+1,p.z)
     g.scale.setScalar(boy)
     return (w,t)=>{
       odun.visible=w>.01
       alev.forEach((e,i)=>{e.visible=w>.02;e.scale.set((1.1+.12*sin(i+t*6))*w,(1.5+.24*sin(8*t+2*i))*w,1)})
-      isik.intensity=boy*(9+1.2*sin(12*t)+.8*cos(8*t))*w
+      if(w>0){
+        isik.position.set(p.x,p.y+1,p.z)
+        isik.distance=13*boy
+        isik.intensity=boy*(9+1.2*sin(12*t)+.8*cos(8*t))*w
+      }
     }
+  }
+  ormanGecidi(){
+    const g=grup(this.g),taban=this.kumY
+    const su=this.M(0x456d71,{roughness:.28})
+    kutu(g,X-4,6.03,Z-53,38,.08,6.8,su)
+    const a=V(X-8.9,6.03,Z-49),b=V(X-.1,6.03,Z-57)
+    dal(g,a,b,.54,this.od)
+    for(const t of [.18,.57,.84]){
+      const p=a.clone().lerp(b,t)
+      dal(g,p,p.clone().add(V(.74,.48,.49)),.1,this.bambu)
+    }
+    this.kumY=(x,z)=>{
+      const d=Z-z,h=taban(x,z)
+      if(abs(d-53)>4.4)return h
+      const yan=abs(x-X+4.5-1.1*(d-53))*.673
+      return Math.max(h,6.03+Math.sqrt(Math.max(0,.26-yan*yan))-.55*us(.47,.83,yan))
+    }
+    for(const [x,d,w,h] of [[-15,36,2.4,2.8],[-9,36,2.1,2.3],[-6,42,2.7,3],[-14,43,2,1.9],[6,65,1.4,2.1],[11,72,1.5,1.8]]){
+      const p=this.nok(x,d),e=hazir(d%2?'rock_07':'rock_09')
+      const box=new T.Box3().setFromObject(e),size=box.getSize(V())
+      e.scale.set(2*w/size.x,h/size.y,2*w/size.z)
+      e.position.copy(p).sub(box.getCenter(V()).multiply(e.scale));e.position.y+=h*.29
+      g.add(e);this.duvar.push([p,w,h])
+    }
+    const ot=this.ot70.e,R=rasgele(1968)
+    const cali=new T.InstancedMesh(ot.geometry,ot.material,36)
+    const yaprak=new T.Object3D()
+    this.g.add(cali)
+    let no=0
+    for(const s of [-1,1])for(let j=0;j<6;j++){
+      const p=this.nok(8+s*(2.8+j*.75),68+s*2+R(-.52,.52))
+      for(let k=0;k<3;k++){
+        const x=p.x+R(-.46,.46),z=p.z+R(-.52,.52)
+        yaprak.position.set(x,this.kumY(x,z),z)
+        yaprak.rotation.y=R(6.28);yaprak.scale.setScalar(R(1.18,2.12))
+        yaprak.updateMatrix();cali.setMatrixAt(no,yaprak.matrix)
+        cali.setColorAt(no++,new T.Color().setScalar(R(.54,.91)))
+      }
+      this.duvar.push([p,1.17,1.35])
+    }
+    cali.receiveShadow=true
+    birlestir(g)
   }
   sahilKur(){
     this.kiyiAlev=this.alevKur(this.ocak,1)
@@ -286,49 +368,40 @@ class Ada extends Fener{
       dal(g,V(.07,.12,0),V(.44,.18,.27),.04,this.bambu)
       g.rotation.y=.3+i;return g
     })
-    const dis=new T.CatmullRomCurve3([V(-.5,0,0),V(.12,.01,0),V(.49,.26,0),V(.58,.48,0)])
-    const geo=new T.TubeGeometry(dis,14,.12,8),a=geo.attributes.position
-    for(let i=0;i<a.count;i++){
-      const u=Math.floor(i/9)/14,v=V().fromBufferAttribute(a,i).lerp(dis.getPointAt(u),u**2*.97)
-      a.setXYZ(i,v.x,v.y,v.z)
-    }
-    geo.computeVertexNormals()
-    this.yem=ciz(this.g,geo,this.M(0xfff0c7,{emissive:0x493b20}),this.disYer.x,this.disYer.y+.13,this.disYer.z)
     this.bag=grup(this.g)
-    this.sargi=1
-    // Bilek ekseninde tek parça halat. Sarım, korsanın elini takip eder.
-    const ip=[]
-    for(let j=0;j<=88;j++){
-      const a=j/88,b=a*7*PI
-      ip.push(V(.135*cos(b),.091*sin(b),.064-.135*a))
-    }
-    const halat=new T.TubeGeometry(new T.CatmullRomCurve3(ip),88,.018,5)
-    this.sargim=ciz(this.bag,halat,this.lif)
-    this.dugum=grup(this.bag,0,.094,-.019)
-    for(const a of [-1,1]){
-      const il=simit(this.dugum,.031,.014,this.lif,.02*a,0,0)
-      il.rotation.x=.63;il.rotation.z=.38*a
-      dal(this.dugum,V(),V(.071*a,-.028,-.104),.012,this.lif)
-    }
-    this.torba=grup(this.g)
-    this.kayaUc=ciz(this.g,new T.DodecahedronGeometry(.33),this.tsM,X+1.02,this.yatak.y+.25,Z-9.45)
-    this.kayaUc.scale.set(.55,1.4,.84)
-    this.kayaUc.rotation.set(.4,.2,.5)
-    // File iki ucundan taşınır. Orta kısmın ağırlığı aşağıda kalır.
-    this.eller={}
-    const ag=this.torba
-    for(const yon of [-1,1])for(let i=0;i<9;i++){
-      const yol=[]
-      for(let j=0;j<=22;j++){
-        const u=j/22,d=u*2-1,a=i*PI*2/9+yon*u*2.65
-        const r=.433*Math.sqrt(Math.max(0,1-d**4))
-        yol.push(V(r*cos(a),.302+.265*d*d+r*.89*sin(a),d*.89))
+    // Üç kenevir lifi bileklerin etrafında birlikte burulur.
+    const lifler=[0x966438,0xc5975f,0xb17c48].map(c=>this.M(c,{roughness:1}))
+    this.sarim=lifler.map((mat,i)=>{
+      const ip=[]
+      for(let j=0;j<=440;j++){
+        const u=j/440,b=u*7*PI,h=2*PI*(u*65+i/3),r=.0044*cos(h)
+        ip.push(V((.116+r)*cos(b),(.056+r)*sin(b),.033-.066*u+.0044*sin(h)))
       }
-      ciz(ag,new T.TubeGeometry(new T.CatmullRomCurve3(yol),HAFIF?16:24,.011,4),this.lif)
+      return ciz(this.bag,new T.TubeGeometry(new T.CatmullRomCurve3(ip),440,.0049,4),mat)
+    })
+    this.dugum=grup(this.bag,0,.056,-.008)
+    for(const a of [-1,1]){
+      const il=simit(this.dugum,.017,.007,lifler[1],.011*a,0,0)
+      il.rotation.x=.63;il.rotation.z=.38*a
+      dal(this.dugum,V(),V(.046*a,-.016,-.065),.006,lifler[0])
     }
-    for(const z of [-1,1])dal(ag,V(-.23,.567,z*.89),V(.23,.567,z*.89),.028,this.bambu)
+    this.kasa=grup(this.g)
+    this.kayaUc=this.nok(-7,12)
+    const kay=ciz(this.g,new T.DodecahedronGeometry(1,1),this.tsM,...this.kayaUc.toArray())
+    kay.scale.set(.88,1.38,.84);this.duvar.push([this.kayaUc,1.08,1.38])
+    this.eller={}
+    const ag=this.kasa
+    for(const y of [.04,.99]){
+      for(const x of [-.45,.45])kutu(ag,x,y,0,.07,.085,1.8,this.od)
+      for(let j=-4;j<=4;j++)kutu(ag,0,y,j*.19,.91,.055,y<.1?.19:.09,this.bambu)
+    }
+    for(const s of [-1,1]){
+      for(let j=-4;j<=4;j++)kutu(ag,s*.45,.51,j*.21,.05,.98,.048,this.bambu)
+      for(let j=-2;j<=2;j++)kutu(ag,j*.18,.51,s*.84,.045,.98,.05,this.od)
+      dal(ag,V(-.44,.57,s*.9),V(.44,.57,s*.9),.035,this.od)
+    }
     birlestir(ag)
-    this.torba.visible=this.bag.visible=false
+    this.kasa.visible=this.bag.visible=false
     this.izler=[]
     const R=rasgele(1941),g=grup(this.g)
     for(let i=0;i<IZ.length-1;i++){
@@ -341,9 +414,8 @@ class Ada extends Fener{
       }
       const p=b.clone();p.x+=i%2?2.7:-2.7;p.y=this.kumY(p.x,p.z)
       const h=grup(this.g,...p.toArray())
-      dal(h,V(0,-.22,0),V(.14,1.18,0),.065,this.od)
-      for(let j=0;j<3;j++)simit(h,.084,.025,this.izMat,.115,.88+j*.06,0)
-      const bay=kutu(h,.29,1.12,0,.45,.19,.045,this.bez);bay.rotation.z=-.21
+      dal(h,V(-.51,.07,0),V(.58,.09,.2),.065,this.od)
+      dal(h,V(),V(.29,.26,-.17),.045,this.od)
       birlestir(h);this.izler.push(h)
       for(let j=0;j<2;j++){
         const q=b.clone();q.x+=(j?1:-1)*R(4,5.4);q.y=this.kumY(q.x,q.z)
@@ -373,7 +445,6 @@ class Ada extends Fener{
         dal(baglar,V(s*.9,1.28,z),V(s*2.09,0,z+.28),.018,this.lif)
         dal(baglar,V(s*2.09,-.05,z+.28),V(s*2.09,.29,z+.28),.06,this.od)
       }
-
       const b=hazir(i%2?'wooden_crate_01':'Barrel_01'),bb=new T.Box3().setFromObject(b)
       const k=.82/bb.getSize(V()).y;b.scale.setScalar(k)
       ek(d,b,1.05,.01-bb.min.y*k,2.1)
@@ -381,10 +452,7 @@ class Ada extends Fener{
       dal(baglar,V(0,2.5,2.12),V(-.35,1.22,2.28),.012,this.lif)
       birlestir(baglar)
     }
-    const direk=grup(this.g,...this.kopYer.toArray())
-    dal(direk,V(-.8,0,-.86),V(-.8,1.38,-.86),.105,this.od)
-    this.halat=dal(direk,V(-.8,.75,-.86),V(0,.59,.26),.033,this.lif)
-    this.boyun=simit(direk,.175,.026,this.lif,0,.67,.29)
+    this.duvar.push([this.kopYer,1,1])
     this.kule19=grup(this.g,...this.agacDip.toArray())
     for(let i=0;i<17;i++){
       const y=.43+i*.41
@@ -395,7 +463,7 @@ class Ada extends Fener{
     for(let i=0;i<7;i++)kutu(this.kule19,1.31,6.88,i*.34-.36,1.72,.14,.31,this.od)
     dal(this.kule19,V(.34,4.5,.68),V(1.95,6.87,.68),.145,this.od)
     birlestir(this.kule19)
-    this.tuzak=YAKALA.map((_,i)=>this.duzenek(i))
+    this.tuzak=HAZIRLIK.map((_,i)=>this.duzenek(i))
   }
   duzenek(i){
     // Her kapanın yerel -Z ekseni kampa açılır. Nöbetçi kendi devriye kolundan gelir.
@@ -403,10 +471,9 @@ class Ada extends Fener{
     const g=grup(this.g,...p.toArray());g.rotation.y=a
     const sabit=grup(g),gov=grup(g),kilit=grup(g),od=this.od,ip=this.lif,b=this.bambu
     const yer=(x,z)=>this.nok(...kampN(i,29+z,x))
-    const q={p,g,a,i,gov,kilit,an:0,hazir:0,kur:yer(1.72,.69),mandal:yer(-1.64,1.05),
-      yem:yer(-4.8,-15.6),gecit:yer(-5.6,-8.5),sakla:yer(-3.72,2.8),dus:yer(0,.1),siper:yer(-3.18,2.27)}
-    // Kapanla ateş arasında kaya sırtı. Yem, sırtın yanındaki patikadan gösterilir.
-    if(i===4)this.duvar.push([p,1.64,1.63])
+    const q={p,g,a,i,gov,kilit,hazir:0,kur:yer(-4,3),mandal:yer(-2,0),
+      rota:[yer(0,-17),yer(-5.8,-14),yer(-5.8,-6),yer(0,-2.8)]}
+    this.duvar.push([p,i===4?1.87:1.39,2.6])
     const sirt=grup(this.g)
     for(let j=-2;j<=2;j++){
       const v=yer(j*1.41,-10.4+.32*cos(j)),h=2.63+.62*cos(j)
@@ -446,84 +513,59 @@ class Ada extends Fener{
       for(let x=-3;x<=3;x++)kutu(gov,x*.28,2.26,0,.11,.09,2,b)
       dal(kilit,V(-1.44,.21,0),V(-1.31,3.14,0),.048,ip)
     }else if(i===2){
-      cerceve(4.76,1.43)
-      for(let s of [-1,1])dal(gov,V(s*.62,0,0),V(0,3.6,0),.024,ip)
-      for(let j=0;j<3;j++)simit(gov,.64,.038,ip,0,j*.066,0)
-      dal(kilit,V(1.28,4.77,0),V(1.33,2.21,0),.026,ip)
-      ciz(kilit,new T.DodecahedronGeometry(.38),this.tsM,1.32,2,0)
+      const mud=ciz(sabit,new T.CircleGeometry(1.7,18).rotateX(-PI/2),this.M(0x493227),0,.045,0)
+      mud.scale.x=1.35
+      for(const x of [-1,1])for(let z=-1;z<=1;z++)dal(kilit,V(1.6*x,0,z),V(1.61*x,.58,z),.039,b)
     }else if(i===3){
-      ciz(sabit,new T.CircleGeometry(1.16,24).rotateX(-PI/2),this.M(0x160d0a),0,.045,0)
-      for(let j=-5;j<=5;j++){
-        const w=Math.sqrt(1.42-(j*.214)**2)
-        dal(gov,V(-w,.099,j*.214),V(w,.099,j*.214),.091,b)
-        const yap=ciz(kilit,new T.CircleGeometry(.58,7).rotateX(-PI/2),this.yaprak,0,.209,j*.213)
-        yap.scale.set(w*1.75,1,.56)
-      }
-      for(let j=0;j<12;j++){
-        const a=j*PI/6
-        ciz(sabit,new T.DodecahedronGeometry(.19),this.tsM,1.27*cos(a),.045,1.27*sin(a))
-      }
+      const kabuk=ciz(sabit,new T.CylinderGeometry(1.19,1.28,3.8,14,1,true),this.M(0x583827,{side:T.DoubleSide,map:this.B.T.tahta}),0,1,0)
+      kabuk.rotation.x=PI/2
+      for(const z of [-1.9,1.9])simit(sabit,1.15,.102,b,0,1,z).rotation.x=0
+      for(let j=-2;j<=2;j++)dal(gov,V(j*.42,0,-1.95),V(-j*.37,1.56,-1.9),.06,od)
     }else{
-      for(let s of [-1,1]){
-        for(let k=-3;k<=3;k++)dal(sabit,V(s,0,.33*k),V(s,1.46+.1*sin(k),.33*k),.12,od)
-        for(let y of [.38,1.26])kutu(sabit,s,y,0,.19,.12,2.3,b)
+      for(const x of [-1.48,1.48]){
+        kutu(sabit,x,1.2,0,.12,2.4,3,od)
+        const toit=kutu(sabit,x*.5,2.65,0,1.84,.16,3.54,b);toit.rotation.z=-Math.sign(x)*.4
       }
-      for(let j=-3;j<=3;j++){
-        dal(sabit,V(.33*j,0,1.02),V(.33*j,1.55,1.02),.12,od)
-        dal(gov,V(.33*j,0,0),V(.33*j,1.58,0),.1,b)
-      }
-      for(let y of [.32,1.34])kutu(gov,0,y,0,2.2,.12,.23,od)
-      kutu(kilit,0,.85,-1.09,2.36,.2,.14,b)
+      kutu(sabit,0,1.2,1.5,3,2.4,.13,od)
+      kutu(gov,0,1.18,-1.5,2.94,2.36,.11,b)
+      kutu(kilit,0,1,-1.62,1,.14,.12,od)
     }
-    const giz=grup(g,-3.72,0,2.8)
-    for(let j=0;j<12;j++){
-      const a=j*2.4
-      const e=ciz(giz,new T.IcosahedronGeometry(.54,0),this.yaprak,.92*sin(a),.46+.18*cos(j*4),.88*cos(a))
-      e.scale.set(.85,1.36,.86)
+    q.malzeme=grup(this.g,...q.kur.toArray())
+    for(let j=-2;j<=2;j++){
+      if(!i)simit(q.malzeme,.39,.035,ip,0,.08+.068*j+.16,0)
+      else kutu(q.malzeme,0,.09+.04*abs(j),j*.11,.86,.1,.09,i===2?b:od).rotation.y=j*.09
     }
-    const f=grup(g,1.76,0,.8)
-    dal(f,V(0,0,0),V(0,1.4,0),.053,od)
-    kutu(f,.29,1.2,0,.58,.33,.04,this.bez)
-    for(let j=0;j<=i;j++)kutu(f,.1+j*.096,1.2,.03,.032,.22,.04,od)
-    for(const h of [sabit,gov,kilit,giz,f])birlestir(h)
+    for(const e of [sabit,gov,kilit,q.malzeme])birlestir(e)
     return q
   }
   kapanCiz(q){
-    const {gov:g,kilit:k,i}=q,u=us(0,.56,q.an),w=us(.02,.6,q.an)
-    g.visible=q.hazir>0;k.visible=q.hazir>1
-    if(i<2){
-      g.position.y=(i?2.58:2.05)*(1-u)
-      if(i===0)g.scale.y=.73+.42*u
-      k.visible=k.visible&&!q.an
-    }else if(i===2){
-      g.position.y=.05+1.06*w;g.scale.set(1-.43*w,1,1-.43*w)
-      k.position.y=-1.43*w
-    }else if(i===3){
-      g.position.y=k.position.y=-.39*u
-    }else{
-      g.position.z=-1.07;g.rotation.x=-PI/2*(1-u)
-      k.position.y=-.6*(1-u)
-    }
+    const hazir=q.hazir===2
+    q.malzeme.visible=!q.hazir
+    q.kilit.visible=hazir
+    if(q.i===0)q.gov.position.y=hazir?1.68:0
+    if(q.i===1)q.gov.position.y=hazir?1.97:0
+    if(q.i===3)q.gov.visible=!hazir
+    if(q.i===4)q.gov.position.x=hazir?1.54:0
   }
-  // Serbest yürüyüşte hedef oku bakışla döner. Kamerayı yalnız sahne dönüşünde hizala.
   hiz(){return this.B.k===71&&this.durum!=='sev'&&!this.atesVar?1/105:0}
   filmde(){return this.tutar}
   hud(){
     const m=this.o.me,p=this.hedef,l=p?mes(m,p):0,h=this.durum
     let ok=''
-    if(l>1.7&&!this.tutar){
+    if(l>1.7&&!this.tutar&&this.B.k!==74){
       const t=wrap(this.o.bakis()-yon(m,p))
       ok='  '+'↑↗→↘↓↙←↖'[(Math.round(t*4/PI)+8)%8]+' '+Math.ceil(l)+' m'
     }
-    const a=this.B.k===74?YAKALA[Math.min(4,this.kurNo<5?this.kurNo:this.nobet)][0]:ASAMA[this.B.k-71]
-    const c=this.gorulme>.025?'Fark edildin · %'+Math.round(100*this.gorulme):this.B.k===74?(this.kurNo<5?'Hazır '+this.kurNo:'Yakalanan '+(this.nobet+(h==='kapandi'?1:0)))+'/5':''
+    const a=ASAMA[this.B.k-71]
+    const c=this.B.k===74?'Hazırlanan tuzaklar: '+this.kurNo+'/5':''
     return {a:a+ok,b:this.metin||'',c}
   }
   gorev(){return this.metin||ASAMA[this.B.k-71]}
   hedef70(){const p=this.hedef;return p?[[p.x,p.z,p.y+.09,.97]]:null}
   asama(k){if(this.B.k!==k)this.o.asama(k)}
   git(d,tut=false,yaw){
-    this.durum=d;this.sinsi=d==='cek';this.sure=0;this.iler=0;this.metin='';this.hedef=null
+    document.body.classList.toggle('adaUyanis',d==='gotur'||d==='uyku')
+    this.durum=d;this.sinsi=d==='kur';this.sure=0;this.iler=0;this.metin='';this.hedef=null
     if(tut){
       this.tutar=true;this.o.yurudu(0,0)
       Object.assign(this.o.me,{v:0,vx:0,vz:0,vy:0,air:0,fly:false})
@@ -577,29 +619,36 @@ class Ada extends Fener{
   gotur(dt,t){
     const k=this.tayfa[1]
     for(const [i,q] of this.tayfa.entries()){
-      if(i===4&&this.torba.visible)continue
+      if(i===4&&this.kasa.visible)continue
       if(t<i*.25){q.hiz=0;continue}
       const p=this.patika[q.iz]
       if(p){
         const m=p.clone();m.x+=(i-2)*1.06;m.z+=.53*(i%2)
         if(this.adam(q,dt,m,2.52)<.28)q.iz++
-      }else this.adam(q,dt,q.yuva,2.5)
+      }else{
+        const yol=i===1?[this.nok(1.21,99),this.nok(-2.7,103),this.nok(-1.95,107),this.kopYer.clone().add(V(1.21,0,0))]:
+          [this.nok(i<2?-5:5,103),this.nok(i<2?-3:3,108),q.yuva]
+        const hedef=yol[q.iz-this.patika.length]
+        if(hedef&&this.adam(q,dt,hedef,2.5)<.09)q.iz++
+      }
     }
-    if(this.torba.visible){
+    if(this.kasa.visible){
       const a=this.tayfa[4]
       const x=k.p.x-2.42,z=k.p.z
       a.p.x=mix(a.p.x,x,son(6,dt));a.p.z=mix(a.p.z,z,son(6,dt))
       a.p.y=this.kumY(a.p.x,a.p.z);a.g.rotation.y+=wrap(PI-.73-a.g.rotation.y)*son(7,dt);a.hiz=k.hiz
       k.g.rotation.y+=wrap(PI+.73-k.g.rotation.y)*son(12,dt)
-      this.file(k,a,1,1)
+      if(k.iz===this.patika.length+4)this.indir=(this.indir||0)+dt
+      this.kasaTut(k,a,1,1-us(0,1.3,this.indir||0))
+      if(this.indir>=1.3){this.tasiniyor=false;this.eller={};this.yerles=true}
     }
   }
-  file(q,a,v,r){
-    const g=this.torba,p=g.position
-    const kos=this.durum==='baskin'?0:us(0,1.4,this.sure+ (this.durum==='gotur'?0:10))
+  kasaTut(q,a,v,r){
+    const g=this.kasa,p=g.position
+    const kos=r*(this.durum==='gotur'?us(2.6,4,this.sure):1)
     const faz=this.t*6.3
     p.lerpVectors(q.p,a.p,.5)
-    p.y+=.083+(.54+.045*cos(faz)*kos)*r
+    p.y+= (.623+.045*cos(faz)*kos)*r
     p.z-=kos*(.19+.064*sin(faz))
     g.rotation.set(-Math.atan2(q.p.y-a.p.y,2.42)+.035*kos*sin(faz),yon(a.p,q.p),kos*.075*sin(faz*.5),'YXZ')
     g.scale.set(1-.05*r,.055+.945*v+.038*kos*sin(faz-.48),1)
@@ -607,60 +656,9 @@ class Ada extends Fener{
       const n=this.tayfa[i]
       this.eller[i]=V(0,.567*g.scale.y,z).applyQuaternion(g.quaternion).add(p)
       n.f.adam.yer=1-r
-      if(this.durum==='baskin')n.g.rotation.y=yon(n.p,p)
+      if(this.durum==='gotur'&&this.sure<2.6)n.g.rotation.y=yon(n.p,p)+wrap(PI-yon(n.p,p))*.36
     }
-    this.kopek(p.x,p.z,g.rotation.y,'yat',p.y+.03)
-  }
-  devriye(dt){
-    const m=this.o.me
-    let goz=0
-    for(const [i,q] of this.tayfa.entries()){
-      const tu=this.tuzak[i]
-      if(q.bag){
-        tu.an+=dt;q.hiz=0
-        const u=us(0,.63,tu.an)
-        q.f.adam.yer=i===0||i===4?u:0
-        q.p.lerp(tu.dus,us(0,.33,tu.an));q.p.y=tu.dus.y+(i===3?-.91*u:i===2?.95*u:0)
-        q.g.rotation.z=i===2?sin(this.t*2.8)*.085:0
-        continue
-      }
-      if(q.av){
-        // Parıltıyı görüp yönelmesi ile peşine düşmesi ayrı hareketler.
-        if(this.t-q.dikkat<1.3){
-          q.hiz=0
-          q.g.rotation.y+=wrap(yon(q.p,tu.yem)-q.g.rotation.y)*son(5,dt)
-          continue
-        }
-        const rota=[tu.yem,tu.gecit,tu.dus]
-        if(this.adam(q,dt,rota[q.adimNo],2.37,tu.a)<.37){
-          if(q.adimNo<2)q.adimNo++;else q.bekle+=dt
-        }
-      }else{
-        const a=this.t*.45+1.7*i
-        const p=this.nok(...kampN(i,7+.68*cos(a),1.15*sin(a)))
-        this.adam(q,dt,p,1.55,tu.a+.65*sin(a*.67))
-      }
-      if(this.B.k!==74||this.tutar||this.uyari>0)continue
-      const l=mes(m,q.p),ac=abs(wrap(yon(q.p,m)-q.g.rotation.y))
-      const giz=this.durum==='cek'||this.tuzak.some(h=>mes(m,h.sakla)<1.72)
-      const yaricap=q.av?5.25:4.8
-      if(q.av&&this.t-q.dikkat<2.7)continue
-      if(l>yaricap||giz||l>2.6&&ac>1.14||m.crouch>.5&&l>3.6)continue
-      // Oyuncuyu duvarların ve kaya sırtlarının arkasından görmesinler.
-      const dx=m.x-q.p.x,dz=m.z-q.p.z
-      const engel=this.duvar.some(([p,r,h])=>{
-        const u=clamp(((p.x-q.p.x)*dx+(p.z-q.p.z)*dz)/Math.max(.001,l*l))
-        return p.y+h>mix(q.p.y+1.55,m.y+1.18,u)&&hypot(p.x-q.p.x-dx*u,p.z-q.p.z-dz*u)<r-.23
-      })
-      if(!engel)goz=Math.max(goz,l<2?1.22:q.av?.65:.77)
-    }
-    this.gorulme=clamp(this.gorulme+dt*(goz||-.52))
-    if(this.gorulme>=1){
-      this.gorulme=0;this.uyari=3
-      for(const q of this.tayfa)q.av=false
-      this.git('alarm',true);snd.play('d_cek',.6)
-      this.uyandir('korsan','Kim var orada?',null,1.6)
-    }
+    this.kopek(p.x,p.z,g.rotation.y,'yat',p.y+.105)
   }
   kopek(x,z,yaw,poz='dur',y=this.kumY(x,z)){
     const k=this.K;k.koy(x,z,yaw);this.kY=y
@@ -676,21 +674,15 @@ class Ada extends Fener{
     this.hedef=null;this.metin='';this.uyari=Math.max(0,this.uyari-dt)
     if(this.sus19&&this.t>this.sus19){this.o.konus(null);this.sus19=0}
     const m=this.o.me,t=this.sure+=dt,h=this.durum
-    this.gozKapak.style.opacity=0
+    this.gozKapak.style.opacity=0;this.gozKapak.style.background="#060914"
     const uzak=mes(m,this.merkez)
-    this.kamp.visible=uzak<51
+    this.kamp.visible=this.B.k>=73&&uzak<58
     this.kule19.visible=mes(m,this.agacDip)<(HAFIF?32:42)
     this.ayakIz.visible=this.B.k>71
     for(const e of this.izler)e.visible=this.B.k>71&&mes(m,e.position)<33
-    this.yem.visible=!this.disAldim
-    if(h==='saklan'||h==='cek'){
-      const q=this.tuzak[this.nobet]
-      this.yem.visible=true
-      this.yem.position.copy(q.p).y+=.2
-      this.yem.rotation.set(0,q.a,0)
-    }
-    this.bag.visible=this.bagli
-    this.kampAlev(uzak<49?1:0,this.t)
+    this.yavas=this.bagli?.41:this.B.k===74?.64:this.B.k===72?.73:1;this.bag.visible=this.bagli
+    this.atesIsigi.intensity=0
+    this.kampAlev(this.kamp.visible&&uzak<49?1:0,this.t)
     this.kiyiAlev(mes(m,this.ocak)<40?this.alevPay:0,this.t)
     this.ot70.ciz(V(m.x,0,m.z),this.otArazi)
     if(this.atesVar)this.o.ferahla(dt*.2)
@@ -698,32 +690,50 @@ class Ada extends Fener{
     this.B.ag.uz=h==='plan'?66:HAFIF?34:43
     this.o.env.kilit=this.tutar?1:0
     for(const q of this.tayfa)q.hiz=0
+    if(this.tasiniyor)this.gotur(dt,t+7.4)
+    if(this.yerles){
+      let kalan=false
+      for(const q of this.tayfa)if(this.adam(q,dt,q.yuva,1.65)>.1)kalan=true
+      this.yerles=kalan
+    }
     if(this.B.k===71)this.kiyi(dt,t,h)
     else if(this.B.k===72)this.izSur19(dt,t,h)
     else if(this.B.k===73)this.gozcu(dt,t,h,iy)
-    else if(this.B.k===74)this.av(dt,t,h)
-    else this.donus(dt,t,h,ix,iy)
-    if(this.B.k>=73)this.devriye(dt)
+    else if(h==='saklan'){
+      this.metin='Korsanlar ses duydu. Saklan!'
+      this.gozKapak.style.opacity=us(.4,1.4,t)*us(3,2,t)
+      if(t>1.5&&this.gorulme){
+        this.gorulme=0
+        Object.assign(m,this.guvenli||this.patika[7]);this.o.snap()
+      }
+      if(t>3)this.git('kur')
+    }else if(this.B.k===74)this.hazirla(dt)
+    else this.gece(dt,t)
     for(const [i,q] of this.tayfa.entries()){
       const uzaklik=mes(m,q.p)
-      q.g.visible=uzaklik<44&&(this.B.k!==71||h==='uyku'&&t>3.2||h==='baskin'||h==='gotur')
+      q.g.visible=uzaklik<44&&(this.B.k!==71||h==='uyku'&&t>3.2||h==='gotur')
       if(!q.g.visible)continue
-      if(i)q.f.luz.parent.visible=!q.su&&!q.bag&&!this.eller[i]
+      const kampta=this.B.k>=72&&!this.tasiniyor
+      q.f.adam.yer=kampta&&!this.yerles&&(h!=='gece'||t<.32)?1:0
+      q.f.adam.konus=h==='plan'&&(this.planNo===2||i===1&&this.planNo<2)
+      if(kampta&&!this.yerles&&h!=='gece')q.g.rotation.y=yon(q.p,this.merkez)
+      const fener=i?q.f.luz.parent:this.fener19
+      fener.visible=h==='gece'&&t>1
       // Yalnız uzaktaki devriyenin iskelet hesabını seyrekleştir. Yol her karede ilerler.
       if(HAFIF){
         q.f.adam.e.castShadow=uzaklik<16
-        if(uzaklik>19&&!this.tutar&&!q.av&&this.t-q.sonPoz<.076)continue
+        if(uzaklik>19&&!this.tutar&&this.t-q.sonPoz<.076)continue
         q.sonPoz=this.t
       }
       q.f.adim(this.t,0,0,q.su,q.hiz)
     }
-    if(!this.torba.visible&&(this.B.k>=72&&this.durum!=='iz'&&this.B.k<75||h==='coz')){
-      this.kopek(this.kopYer.x,this.kopYer.z,0,'otur')
+    if(this.B.k>=72&&!this.tasiniyor){
+      this.K.kilit=true;this.kasa.visible=this.B.k>=73;this.kasa.position.copy(this.kopYer);this.kasa.scale.setScalar(1);this.kasa.rotation.set(0,PI/2,0)
+      this.kopek(this.kopYer.x,this.kopYer.z,PI/2,'yat',this.kopYer.y+.09)
     }
-    this.halat.visible=this.boyun.visible=this.B.k>=72&&!this.kurtuldu
     for(const [i,q] of this.tuzak.entries()){
-      q.g.visible=mes(q.p,m)<44
-      q.hazir=i<this.kurNo?2:i===this.kurNo&&this.durum==='mandal'?1:0
+      q.g.visible=this.B.k>=74&&mes(q.p,m)<44
+      q.malzeme.visible=q.g.visible&&!q.hazir
       if(q.g.visible)this.kapanCiz(q)
     }
     this.gumus=1-this.aydin;this.p=1-this.aydin*.96
@@ -775,85 +785,83 @@ class Ada extends Fener{
         this.plan.textContent='Şafaktan hemen önce'
         this.plan.hidden=t<3.8||t>6.4
       }
-      if(t>9.22&&!this.saldiri){
-        this.saldiri=true;k.kis=0;k.havla(.95);this.o.sars(.18)
-        this.uyandir('kaptan','Ateşin başındalar. Sarın etraflarını.','f18_k7',2.8)
+      if(t>=9)this.gozKapak.style.opacity=1
+      if(t>12.6){
+        // Zaman atlaması karanlıkta. Uyandığımızda korsanlar çoktan yolda.
+        Object.assign(m,this.yatak);m.yaw=PI
+        this.yatis=0;this.bagli=true;this.aydin=1
+        const noktalar=[[-2,16],[2.9,12.7],[4.7,14.3],[-2,12.6],[.48,12.7]]
+        this.tayfa.forEach((q,i)=>{
+          q.p.copy(this.nok(...noktalar[i]));q.g.rotation.set(0,PI,0)
+          q.su=false;q.kulac=0;q.iz=0
+        })
+        this.kasa.visible=true
+        this.kasaTut(this.tayfa[1],this.tayfa[4],1,1)
+        // Kasada havlarken yatış pozunu koru.
+        k.kis=0;k.kilit=true;k.havla(1)
+        this.git('gotur',true);this.o.snap()
       }
-      if(t>10.7){this.kopek(this.kx,this.kz,0,'dur')}
-      if(t>12.6){this.sargi=0;this.git('baskin',true);this.kopBas=V(this.kx,this.kY,this.kz)}
-    }else if(h==='baskin'){
-      const q=this.tayfa[1],a=this.tayfa[4],p=this.nok(1.84,8.02)
-      this.adam(q,dt,this.nok(3.05,8.02),1.64,yon(q.p,p))
-      this.adam(a,dt,this.nok(.63,8.02),1.56,yon(a.p,p))
-      const u=us(0,1.25,t)
-      this.kopek(mix(this.kopBas.x,p.x,u),mix(this.kopBas.z,p.z,u),1.4,'yat')
-      const el=this.tayfa[3],l=us(.92,1.7,t)
-      this.adam(el,dt,this.nok(.68,9.77),2.26,yon(el.p,m))
-      el.f.adam.yer=l*us(5.04,3.85,t)
-      this.sargi=us(1.55,3.79,t)
-      this.bagli=this.sargi>0
-      if(t>1.12&&t<4.18){
-        this.eller[3]=this.bilek19||V(m.x-.44,m.y+.65,m.z)
-        el.g.rotation.y=yon(el.p,this.eller[3])
-      }else delete this.eller[3]
-      if(t>1.25){
-        if(!this.torba.visible){snd.play('f18_ag',.9);k.havla(.6)}
-        this.torba.visible=true
-        const r=us(2.12,3.7,t),v=us(1.25,2.2,t)
-        this.file(q,a,v,r)
-      }
-      if(t>2&&!this.cuvalSes){
-        this.cuvalSes=true;this.uyandir('kaptan','Köpeği yakaladım! Artık benim!','f18_k8',2.15)
-      }
-      if(t>5.67){this.uyandir('evlat','Bırakın onu! Karabaş! Karabaaaş!','f18_m6',4);this.git('gotur',true)}
     }else if(h==='gotur'){
-      this.gotur(dt,t)
+      // Göz kapağı açılır, ışığa alışırken bir kez kırpılır.
+      const ac=us(.10,1.07,t)*(1-.85*us(1.37,1.52,t)*us(1.92,1.54,t))
+      const g=this.gozKapak.style
+      g.opacity=1
+      g.background='radial-gradient(ellipse 83% '+(.01+88*ac)+'% at 50% 50%, transparent 49%, rgba(12,6,5,.55) 63%, #030304 79%)'
+      if(t>2.5)g.opacity=1-us(2.5,3.1,t)
+      if(t>1.9&&!this.cuvalSes){this.cuvalSes=true;k.havla(.88)}
+      if(t<2.6)this.kasaTut(this.tayfa[1],this.tayfa[4],1,1)
+      else this.gotur(dt,t-2.6)
+      if(t>2.9&&!this.saldiri){this.saldiri=true;this.uyandir('evlat','Sizi hain korsanlar! Bırakın Karabaş’ımı!',null,4)}
+      m.yaw=PI+PI*.5*us(8.2,10,t)
       if(t>10){
-        this.asama(72);this.git('ip',true);this.o.snap();this.aydin=1
+        this.tasiniyor=true;this.asama(72);this.git('kalk',true);this.o.snap();this.aydin=1
       }
     }
   }
   izSur19(dt,t,h){
-    const m=this.o.me
-    if(this.torba.visible){
-      this.gotur(dt,t+10)
-      if(mes(this.tayfa[1].p,this.merkez)<10){this.torba.visible=false;this.eller={};this.kopek(this.kopYer.x,this.kopYer.z,0,'otur')}
-    }
-    if(h==='ip'){
-      this.metin=(this.o.touch?'El düğmesine':'E’ye')+' art arda bas · İpi gevşet '+this.anahtar19+'/6'
-      if(this.bas19){
-        this.anahtar19++;this.ger19=this.t;snd.play('o_gicirti',.49,1+.04*this.anahtar19)
-        if(this.anahtar19===6)this.git('kes',true)
+    const m=this.o.me,d=Z-m.z
+
+    if(h==='kalk'){
+      if(t>1.3)this.git('ip',false,yon(m,this.kayaUc))
+    }else if(h==='ip'){
+      this.metin='Ellerindeki ipten kurtul.'
+      if(mes(m,this.kayaUc)<1.67){
+        this.metin=this.el('İpi kayaya sürt',true)
+        if(this.el19)this.git('kes',true)
       }
     }else if(h==='kes'){
-      this.iler=clamp(this.iler+dt*(this.el19?.32:-.11))
-      this.metin=this.el('İpi taşa sürt',true)+' · %'+Math.floor(this.iler*100)
+      if(!this.el19||mes(m,this.kayaUc)>1.7){this.git('ip');return}
+      m.yaw+=wrap(yon(this.kayaUc,m)-m.yaw)*son(9,dt)
+      this.iler=clamp(t/3.3)
+      this.metin=this.el('İpi kayaya sürt',true)+' · %'+Math.floor(this.iler*100)
+      if(Math.floor(this.iler*7)!==this.surtme){
+        this.surtme=Math.floor(this.iler*7);snd.play('o_gicirti',.34)
+      }
       if(this.iler>=1){
-        this.bagli=false;snd.play('o_kir',.64);this.git('dis',false,yon(m,this.disYer))
+        this.bagli=false;snd.play('o_kir',.64);this.git('iz',false,yon(m,this.patika[0]))
       }
-    }else if(h==='dis'){
-      if(this.is(this.disYer,'Fil dişini al',.55)){
-        this.disAldim=true;snd.play('o_canta',.72)
-        this.uyandir('evlat','Bu izler ormana gidiyor. Hava kararınca peşlerine düşerim.',null,3.8)
-        this.git('aksam',true)
+    }else if(h==='kayalik'){
+      this.tirman=clamp(this.tirman+(this.el19?dt*.34:0))
+      this.metin=this.el('Kayalığa tırman',true)+' · %'+Math.floor(this.tirman*100)
+      const p=this.basamak19,u=this.tirman
+      m.x=mix(p.x,X-12,u);m.z=mix(p.z,Z-38,u)
+      m.y=this.kumY(m.x,m.z)+.48*sin(PI*u);m.yaw=PI
+      if(u===1){this.tirmandi=true;this.git('iz',false,PI)}
+    }else{
+      this.aydin=Math.min(this.aydin,1-.76*us(14,84,d))
+      this.metin='Kırık dalları ve ayak izlerini takip et'
+      if(!this.tirmandi&&d>28){
+        this.metin='Kayaların arasındaki geçidi bul'
+        if(abs(m.x-X+11)<2.6&&d>31){
+          this.metin=this.el('Kayalığa tırman',true)
+          if(this.el19){this.basamak19=V(m.x,m.y,m.z);this.tirman=0;this.git('kayalik',true);return}
+        }
+      }else if(d>43&&d<56.6)this.metin='Devrilmiş gövdeden veya sığlıktan geç'
+      else if(d>61&&d<73)this.metin='Çalılıkların arasından ilerle'
+      if(d>=(this.patika[this.izNo]?Z-this.patika[this.izNo].z:Infinity)-1){
+        if(++this.izNo%3===0)this.K.havla(.3)
       }
-    }else if(h==='aksam'){
-      this.gozKapak.style.opacity=.75*us(.8,2.2,t)*us(6.3,5.1,t)
-      this.aydin=us(4.9,2.2,t)
-      this.plan.textContent='Hava karardığında';this.plan.hidden=t<2.5||t>4.9
-      if(t>6.4){
-        this.torba.visible=false;this.eller={};this.kopek(this.kopYer.x,this.kopYer.z,0,'otur')
-        // Geçen saatlerde adanın içindeki kampa varırlar.
-        for(const q of this.tayfa){q.p.copy(q.yuva);q.g.rotation.y=yon(q.p,this.merkez)}
-        this.git('iz',false,yon(m,this.patika[0]))
-      }
-    }else if(h==='iz'){
-      const p=this.hedef=this.patika[this.izNo]
-      this.metin='Ayak izlerini takip et · '+(this.izNo+1)+'/8'
-      if(mes(m,p)<2.35||m.z<p.z-2&&abs(m.x-p.x)<7){
-        this.izNo++
-        if(this.izNo===8){this.asama(73);this.git('agac')}
-      }
+      if(mes(m,this.patika[7])<3){this.asama(73);this.git('agac')}
     }
   }
   gozcu(dt,t,h,iy){
@@ -875,186 +883,82 @@ class Ada extends Fener{
       m.z=mix(this.ilk19.z,p.z+1.56-.47*s,us(0,.55,t))
       m.y=mix(this.ilk19.y,p.y+6.96*a,us(0,.55,t));m.yaw=PI
       if(yukari&&a>=1){this.planNo=0;this.git('plan',true);this.o.snap()}
-      if(!yukari&&a<=0){adaSifirla();this.asama(74);this.git('kur',false,yon(m,this.tuzak[0].kur))}
+      if(!yukari&&a<=0){adaSifirla();this.asama(74);this.git('kur',false,yon(m,this.tuzak[0].kur));this.isaretle()}
     }else if(h==='plan'){
-      const kart=[
-        'Karabaş ateşin solunda bağlı. Beş nöbetçi var.',
-        'Önce beş kapanı da kuracağım. Sonra fil dişini tek tek göstereceğim.',
-        'Her seferinde çalıya gizlenip nöbetçi tam halkanın içindeyken ipi çekeceğim.'
-      ]
-      this.plan.textContent=kart[this.planNo]
-      this.metin=this.el(['Kampı incele','Planı hazırla','Ağaçtan in'][this.planNo])
-      if(this.bas19&&t>1){
-        if(++this.planNo===3){this.git('in',true);this.ilk19=V(m.x,m.y,m.z)}
-        else{this.o.snap();this.sure=0}
-      }
+      const adim=t<6?0:t<10?1:t<13?2:3
+      this.plan.textContent=[
+        'Ha işte, Temel de demuş ki… Ula İdris, üç senedur hazine arayruz, ne bulduk?',
+        'İdris de demuş ki… Bit, pire, bi de köpek!',
+        'Ha ha ha!',
+        'Beş kişiler… Hepsiyle aynı anda baş edemem. Bir plan yapmalıyım.'
+      ][adim]
+      if(adim!==this.planNo){this.planNo=adim;if(adim===2)this.K.havla(1);this.o.snap()}
+      if(t>18)this.git('in',true)
     }
   }
-  av(dt,t,h){
-    const m=this.o.me,i=Math.min(4,this.kurNo<5?this.kurNo:this.nobet),q=this.tuzak[i],n=this.tayfa[i],bilgi=YAKALA[i]
-    if(h==='alarm'){
-      this.metin='Görüldün · Ormana çekil'
-      this.gozKapak.style.opacity=us(.6,1.36,t)*us(2.48,1.91,t)
-      if(t>1.39&&t<1.84){
-        Object.assign(m,q.sakla);m.yaw=yon(m,q.p)
-        for(const a of this.tayfa)if(!a.bag)a.p.copy(a.yuva)
-      }
-      if(t>2.51)this.git(this.kurNo<5?'kur':'goster',false,yon(m,q.p))
+  hazirla(dt){
+    const m=this.o.me
+    this.aydin=Math.max(.08,this.aydin-dt*.003)
+    // Ateşe doğrudan yaklaşınca ikaz et. Siper veya mesafe görüşü keser.
+    const uzak=mes(m,this.merkez)
+    const siperde=this.duvar.some(([p,r,h])=>{
+      if(h<1.2||mes(m,p)>r+2.8)return false
+      const u=clamp(((p.x-m.x)*(this.merkez.x-m.x)+(p.z-m.z)*(this.merkez.z-m.z))/(uzak*uzak||1))
+      return hypot(p.x-mix(m.x,this.merkez.x,u),p.z-mix(m.z,this.merkez.z,u))<r
+    })
+    this.gorulme=clamp(this.gorulme+dt*(uzak<15&&!siperde?.46:-1))
+    this.sinsi=siperde||uzak<19
+    if(this.gorulme>.1){
+      this.metin='Fark ediliyorsun · Siper al · %'+Math.round(100*this.gorulme)
+      this.iler=0
+      if(this.gorulme===1)this.git('saklan',true)
       return
     }
-    if(h==='kur'){
-      if(this.is(q.kur,bilgi[1],1.65)){
-        snd.play('o_makara',.67);this.git('mandal',false,yon(m,q.mandal));this.isaretle()
+    if(this.kurNo===5){
+      if(this.is(this.patika[7],'Gözetleme yerine dön',0,3)){
+        this.asama(75);this.git('gece',true);this.isaretle()
       }
-    }else if(h==='mandal'){
-      if(this.is(q.mandal,bilgi[2],1.37)){
-        snd.play('o_gicirti',.74);this.kurNo++
-        if(this.kurNo<5)this.git('kur',false,yon(m,this.tuzak[this.kurNo].kur))
-        else{
-          this.uyandir('evlat','Hepsi hazır. Şimdi birer birer…',null,2.4)
-          this.git('goster',false,yon(m,this.tuzak[0].yem))
-        }
-        this.isaretle()
-      }
-    }else if(h==='goster'){
-      if(this.is(q.yem,'Fil dişini göster',1.25,1.39)){
-        n.av=true;n.adimNo=0;n.bekle=0;n.dikkat=this.t;this.gorulme=0;this.git('dolan',false,yon(m,q.gecit))
-        snd.play('d_kolye',.46)
-      }
-    }else if(h==='dolan'){
-      this.hedef=q.gecit;this.metin='Kayaların arkasına geç'
-      if(mes(m,q.gecit)<2.3)this.git('saklan',false,yon(m,q.sakla))
-    }else if(h==='saklan'){
-      this.hedef=q.sakla
-      this.metin='İşaretli çalıya gizlen'
-      if(mes(m,q.sakla)<1.46){
-        this.git('cek',false,yon(m,q.p))
-      }
-    }else if(h==='cek'){
-      if(mes(m,q.sakla)>1.64){this.git('saklan');return}
-      const vur=mes(n.p,q.p)<1.12
-      this.hedef=q.p
-      this.metin=vur?this.el(bilgi[3]):'Halkaya girmesini bekle'
-      if(this.bas19){
-        if(vur){
-          n.bag=true;n.av=false;n.hiz=0;q.an=.001;this.gorulme=0
-          this.git('kapandi',true);this.o.sars(.082)
-          snd.play(['f18_ag','o_agac','o_makara','d_yaprak','o_gicirti'][i],.75)
-        }else{
-          n.av=false;this.git('erken');snd.play('o_gicirti',.37)
-        }
-      }
-    }else if(h==='erken'){
-      this.metin='Nöbetçi döndü · Yeniden dene'
-      if(t>2.4)this.git('goster',false,yon(m,q.yem))
-    }else if(h==='kapandi'){
-      this.metin='Kapan kapandı'
-      if(t>2.35){
-        this.nobet++
-        if(this.nobet===5){this.asama(75);adaSifirla();this.K.havla();this.git('coz',false,yon(m,this.kopYer))}
-        else{this.git('goster',false,yon(m,this.tuzak[this.nobet].yem));this.isaretle()}
-      }
+      return
     }
-    if(n.av&&n.bekle>5.4){n.av=false;this.git('erken')}
-  }
-  donus(dt,t,h,ix,iy){
-    const m=this.o.me,k=this.K,b=this.kayik,c=this.c70
-    if(h==='coz'){
-      if(this.is(this.kopYer,'Karabaş’ın ipini çöz',2.5,2.03)){
-        this.kurtuldu=true;k.havla();k.nesH=1
-        this.izNo=7;this.git('geri',false,yon(m,this.patika[7]))
-      }
-    }else if(h==='geri'||h==='kayik'){
-      const d=hypot(m.x-this.kx,m.z-this.kz)
-      const v=Math.min(1,dt*5.4/Math.max(.1,d)),a=atan2(m.x-this.kx,m.z-this.kz)
-      if(d>1.34)this.kopek(mix(this.kx,m.x,v),mix(this.kz,m.z,v),a,'kos')
-      else this.kopek(this.kx,this.kz,a)
-      if(h==='geri'){
-        const p=this.patika[this.izNo]
-        if(this.izNo===7&&m.z<this.agacDip.z+.8)this.hedef=this.nok(-3.4,82)
-        else this.hedef=p
-        this.metin='Karabaş’la kıyıya dön'
-        if(mes(m,p)<2.68||m.z>p.z+1.7){
-          if(--this.izNo<0)this.git('kayik',false,yon(m,b.position))
-        }
-      }else{
-        const p=b.position.clone();p.x+=1.84;p.y=this.kumY(p.x,p.z)
-        if(this.is(p,'Kayığı denize it',1.46)){
-          this.kayikBas=b.position.clone();this.binBas=V(m.x,m.y,m.z)
-          this.itBas=V(this.kx,this.kY,this.kz);this.git('bin',true)
-          snd.play('o_gicirti',.76)
-        }
-      }
-    }else if(h==='bin'||h==='acil'){
-      const u=h==='bin'?us(.72,4.45,t):1
-      if(h==='bin'){
-        b.position.z=mix(this.kayikBas.z,Z+3.7,u)
-        b.rotation.y=mix(c.don,PI,us(3.12,5.4,t))
-        if(t>5.6){this.git('acil',true);this.kurekMes=0}
-      }else{
-        const guc=Math.max(0,iy,this.el19?1:0)
-        const v=4.3*guc
-        this.kurekMes+=v*dt;b.rotation.y+=ix*dt*.45
-        b.rotation.y=clamp(b.rotation.y,PI-.48,PI+.48)
-        b.position.x-=sin(b.rotation.y)*v*dt;b.position.z-=cos(b.rotation.y)*v*dt
-        this.faz+=dt*(guc?5.3:0)
-        if(this.faz>this.vurus&&guc){
-          this.vurus=this.faz+2*PI;this.kurekSesi(.81)
-          for(const s of [-1,1]){const p=this.tekneYer(3.2*s,0,.84);this.suSic(p.x,p.z,.76)}
-        }
-        this.metin=(this.o.touch?'İleri it':'W’ye bas')+' · Denize açıl · '+Math.ceil(Math.max(0,33-this.kurekMes))+' m'
-        if(this.kurekMes>=33)this.B.sonraki()
-      }
-      b.position.y=mix(this.kayikBas.y,dalga(b.position.x,b.position.z)+.05,u)
-      b.rotation.x=mix(-.105,.025*sin(2*this.t),u)
-      b.rotation.z=.027*cos(this.t*2.6)*u
-      const v=h==='bin'?us(2.28,3.28,t):1,w=h==='bin'?us(.38,1.73,t):1
-      const yan=this.tekneYer(1.31,0,-.63)
-      yan.y=this.kumY(yan.x,yan.z)
-      const p=this.binBas.clone().lerp(yan,us(0,.8,t)).lerp(this.tekneYer(0,-.09,.51),v)
-      p.y+=.87*sin(v*PI)
-      Object.assign(m,p);m.yaw=b.rotation.y-PI/2+v*PI/2
-      if(h==='bin')this.o.yurudu(dt,t<2.3?1.65:0)
-      const k=this.itBas.clone().lerp(this.tekneYer(.18,.35,-1.62),w)
-      this.kopek(k.x,k.z,m.yaw,'yat',k.y+.96*sin(w*PI))
-      this.yuz.e.material.uniforms.kayik69.value.set(b.position.x,b.position.z,sin(b.rotation.y),cos(b.rotation.y))
-      const ac=h==='bin'?us(4,5.5,t):1
-      this.kurekler.forEach((e,i)=>{
-        const s=i?1:-1
-        e.rotation.set(0,s*mix(1.69,-.41*sin(this.faz),ac),-s*(.14+.22*cos(this.faz))*ac,'YZX')
-        e.position.set(s*(.57+.49*ac),.59,-.18+.97*ac)
-      })
+    const hedef=q=>q.hazir?q.mandal:q.kur
+    const q=this.tuzak.filter(q=>q.hazir<2).sort((a,b)=>b.hazir-a.hazir||mes(m,hedef(a))-mes(m,hedef(b)))[0]
+    const bilgi=HAZIRLIK[q.i]
+    if(this.is(hedef(q),bilgi[0]+' · '+bilgi[1+q.hazir],q.hazir?2.2:1.25,1.85)){
+      q.hazir++;this.iler=0
+      if(q.hazir===2)this.kurNo++
+      this.guvenli=V(m.x,m.y,m.z);snd.play('o_canta',.55);this.isaretle()
     }
   }
-  ipYaz(){
-    if(!this.c70||this.durum==='acil')return
-    if(this.durum!=='bin')super.ipYaz()
-    if(this.durum==='cek'||this.durum==='saklan'){
-      const q=this.tuzak[this.nobet]
-      this.ip.sark(q.mandal.clone().add(V(0,.18,0)),q.sakla.clone().add(V(0,.4,0)),.022,.21,6)
+  gece(dt,t){
+    this.aydin=Math.max(0,this.aydin-dt*.06)
+    if(!this.soz19){this.soz19=true;this.uyandir('evlat','Dayan Karabaş. Seni burada bırakmayacağım.',null,4.2)}
+    if(t>1.4)for(const [i,q] of this.tayfa.entries()){
+      const rota=this.tuzak[i].rota
+      q.adim??=0
+      if(rota[q.adim]&&this.adam(q,dt,rota[q.adim],1.7)<.14)q.adim++
     }
+    this.gozKapak.style.opacity=us(10,12,t)
+    if(t>12&&!this.bitti){this.isaretle(true);this.B.sonraki()}
   }
+  ipYaz(){if(this.c70)super.ipYaz()}
   kumPoz(J){
     const h=this.durum,t=this.sure
-    if(h==='acil'||h==='bin'&&t>3.24){this.kurekPoz(J);return}
-    if(h==='bin'){
-      const w=us(.22,.8,t)*us(2.72,2.18,t)
-      this.dizCok(J,w*.47,.29);egil(J,.58*w,0,.3)
-      for(const [j,s] of [[7,1],[11,-1]])uzan(J,j,V(.26*s,.65,.56),V(.42*s,.18,.28),w,true)
-      return
-    }
     if(h==='uyku'&&this.yatis){
       for(const [j,s] of [[7,1],[11,-1]])uzan(J,j,V(.15*s,1,.2),V(s,-.7,-.28),this.yatis)
       on(J,[5],new T.Quaternion().setFromAxisAngle(YA,-.38*this.yatis))
       return
     }
-    if(this.bagli||h==='baskin'){
-      const w=h==='baskin'?us(0,.78,t):1
-      this.dizCok(J,w,.39)
-      const f=h==='kes'?.061*sin(18*t):.12*us(.34,0,this.t-(this.ger19??-10))
-      for(const [j,s] of [[7,1],[11,-1]])uzan(J,j,V(.076*s,(h==='kes'?.53:.655)+f,h==='kes'?.56:.47),V(s,-.4,-.17),w,true)
-      this.yum9=[.7,.7]
-    }else if(h==='tirman'||h==='in'){
+    if(this.bagli){
+      const w=h==='gotur'?1:h==='kalk'?1-us(0,1.3,t):0
+      if(w)this.dizCok(J,w,.39)
+      const f=h==='kes'?.064*sin(14*t)*Number(this.el19):.04*sin(this.t*3)
+      for(const [j,s] of [[7,1],[11,-1]]){
+        const surt=h==='kes'
+        uzan(J,j,V(.068*s,.93-.26*w+f,surt?-.4:-.29),V(s,-.48,-.55),1,true)
+        elCevir(J,j,V(.055*s,.34,1),V(-s,-.25,.06))
+      }
+      this.yum9=[.41,.43]
+    }else if(h==='tirman'||h==='in'||h==='kayalik'){
       const f=17*PI*this.tirman
       for(const s of [-1,1]){
         uzan(J,s>0?14:18,V(.22*s,.28+s*.25*cos(f),.425),V(.4*s,.5,.45))
@@ -1064,8 +968,6 @@ class Ada extends Fener{
     }else if(h==='sev'||h==='uyu'){
       this.dizCok(J,1,.4)
       uzan(J,11,V(-.31,.64+.074*sin(6*t),.51),V(-.62,-.4,.2))
-    }else if(h==='goster'&&this.el19){
-      uzan(J,11,V(-.35,1.53,.4),V(-.9,-.3,.25),1,true)
     }else if(this.iler>0&&this.el19&&!this.tutar){
       this.dizCok(J,us(0,.24,this.iler),.32);egil(J,.28,0,.27)
       uzan(J,11,V(-.14,.42+.06*sin(15*t),.58),V(-.8,-.3,.1))
@@ -1076,35 +978,38 @@ class Ada extends Fener{
     if(!this.c70)return
     if(this.goz)this.ayHale.lookAt(this.goz)
     if(J&&root){
-      if(this.bagli||this.durum==='baskin'){
+      if(this.bagli){
         const p=J.P[9],q=J.P[13]
         this.bilek19=this.bag.position.lerpVectors(p,q,.5).applyMatrix4(root)
-        this.bag.rotation.set(0,this.o.me.yaw,0,'YXZ')
+        const yonum=this.o.me.yaw
+        this.bag.rotation.set(.16,yonum,0,'YXZ')
+        this.bag.position.x-=.036*sin(yonum)
+        this.bag.position.z-=.036*cos(yonum)
+        this.bag.position.y+=.006
         this.bag.scale.x=Math.max(.8,(p.distanceTo(q)+.1)/.27)
-        this.sargim.geometry.setDrawRange(0,30*Math.round(this.sargi*88))
-        this.dugum.visible=this.sargi>.95
-      }
-      if(this.durum==='goster'&&this.el19&&this.iler>0){
-        this.yem.visible=true;this.yem.position.copy(tutus(J,11).p.applyMatrix4(root))
-        this.yem.scale.setScalar(.7);this.yem.rotation.y=this.o.me.yaw
+        const pay=this.durum==='kes'?1-.62*us(.84,1,this.iler):1
+        for(const e of this.sarim)e.geometry.setDrawRange(0,24*Math.round(440*pay))
+        this.dugum.visible=pay>.64
       }
     }
-    this.muz=this.durum==='baskin'||this.durum==='gotur'?null:this.B.k===74?'mz_gizli':this.B.k===75?'mz_vefa':'mz_sakin'
+    this.muz=this.durum==='gotur'?null:this.B.k===74?'mz_gizli':this.B.k===75?'mz_vefa':'mz_sakin'
     this.mG=.26
+  }
+  get gozKamerasi(){
+    return this.bagli && this.durum==='gotur'
+  }
+  kamera(...args){
+    // Kıyıda kullanılan dış kamera, başa yaklaşınca ters açıya sıçrıyor.
+    if(!this.gozKamerasi)super.kamera(...args)
   }
   kam(a,b,dik){
     const h=this.durum,t=this.sure,m=this.o.me
     this.filmOdak=null
     if(!this.tutar){
       const lens=super.kam(a,b,dik)
-      // Çitin iki yanındaki işaretlere geçerken ahşap kanat oyuncuyu örtmesin.
+      // Deponun yanında çatı oyuncuyu örtmesin.
       const cit=this.tuzak[4].p,yakin=us(6,2,mes(m,cit))
       if(yakin>0)a.y+=yakin*2.7
-      if(h==='cek'){
-        // Omuz üstünden ipi ve nöbetçinin ayaklarını aynı karede tut.
-        const y=this.o.bakis()
-        a.x+=1.13*cos(y);a.z-=1.13*sin(y);a.y+=.85
-      }
       return lens
     }
     this.yakinKamera=false
@@ -1114,10 +1019,10 @@ class Ada extends Fener{
     a.set(m.x+3.9,m.y+2.52,m.z-3.6)
     if(h==='sev'||h==='uyu'){
       b.lerp(this.ocak,.41);a.set(X+3.27,3.15,Z-6.46);f=51
-    }else if(h==='uyku'||h==='baskin'){
-      const v=h==='baskin'?1:us(4,10,t)
+    }else if(h==='uyku'){
+      const v=us(4,10,t)
       b.set(X+1.66,1.55,Z-9.65);a.set(X+3.65,3.53+v*.69,Z-13.04);f=56+v*7
-      if(h==='uyku'&&t>3.2&&t<9.28){
+      if(t>3.2&&t<9.28){
         const su=this.tayfa[0].p
         if(this.cekim19===1){
           a.set(su.x+1.55,1.12,su.z-4.42)
@@ -1127,37 +1032,37 @@ class Ada extends Fener{
           b.set(X-.78,.73,Z-1.25);f=63
         }
         this.filmOdak=(this.suOdak??=V()).copy(b)
-      }else if(h==='baskin'||t>=9.28){
-        a.set(X-1.14,3.35,Z-5.56);b.set(X+1.85,1.86,Z-8.93);f=58
-        if(h==='baskin'){
-          const w=us(.18,1.22,t)*us(4.63,3.57,t)
-          a.lerp(V(X+2.52,2.45,Z-11.19),w)
-          b.lerp(V(X+1.38,1.87,Z-9.12),w);f-=11*w
-        }
       }
     }else if(h==='gotur'){
-      const q=this.tayfa[1].p,u=us(1,5,t)
-      b.copy(q).y+=1.28
-      a.set(q.x+4.7-u*2.84,q.y+2.77,q.z+5.1)
-    }else if(h==='ip'||h==='kes'){
-      b.set(m.x-.25,m.y+.88,m.z);a.set(m.x-2.1,m.y+1.75,m.z-1.7)
+      // Kasaya odaklan, ardından ormana doğru
+      // taşıyanları takip et. Bakış yönlerini aynı uzunlukta karıştır.
+      const uyan=h==='gotur'
+      const bak=.13*us(7.93,9.75,t)
+      const v=V(sin(m.yaw),0,cos(m.yaw))
+      a.copy(m).addScaledVector(v,.193)
+      a.y+=1.087+.008*sin(this.t*3)-(uyan?.115*(1-us(.1,1.55,t)):0)
+      const bilek=v.clone().multiplyScalar(.32)
+      bilek.y=h==='kes'?-.54:-.406
+      bilek.normalize()
+      if(uyan){
+        const hedef=this.kasa.position.clone().add(V(0,.30,0)).sub(a).normalize()
+        b.copy(hedef).lerp(bilek,bak).normalize().add(a)
+      }else b.copy(bilek).add(a)
+      f=uyan?49+21*bak+5*us(0,1.7,t)*us(3.55,2.5,t):70
     }else if(h==='tirman'||h==='in'){
       b.set(m.x,m.y+1,m.z-.17);a.set(m.x+3.2,m.y+2.44,m.z+3.32)
     }else if(h==='plan'){
-      const p=this.merkez
-      a.set(X+1.25,this.agacDip.y+8.6,Z-91.6)
-      b.set(p.x,p.y+.76,p.z)
-      f=this.planNo===1?27:this.planNo===2?72:44
-      if(this.planNo===1){a.x=X-4.5;a.y+=1.65;b.x-=1.6;f=22}
-      if(this.planNo===2){a.y+=4.5;a.z=Z-91.6}
-    }else if(h==='kapandi'){
-      const q=this.tuzak[this.nobet]
-      a.copy(q.p).add(V(-3.82,2.81,-3.7).applyAxisAngle(YA,q.a))
-      b.copy(q.p).y+=1.18;f=49
-    }else if(h==='bin'||h==='acil'){
-      const q=this.kayik.position
-      b.copy(q).y+=.88
-      a.set(q.x+(h==='bin'?6:2.45),4.38,q.z-7.55)
+      const q=this.tayfa[1].p
+      if(t<10){
+        b.copy(q).y+=.75
+        a.copy(this.merkez).lerp(q,.19).add(V(0,1.21,0))
+        a.lerp(V(m.x,m.y+2,m.z-1),1-us(0,3,t))
+      }else if(t<13){
+        b.copy(this.kopYer).y+=.48;a.copy(b).add(V(1,1,2.4))
+      }else{b.set(m.x,m.y+1.4,m.z);a.copy(b).add(V(2,.45,-2))}
+    }else if(h==='gece'){
+      if(t<4){b.set(m.x,m.y+1.39,m.z);a.copy(b).add(V(2,.4,-2.3))}
+      else{b.copy(this.merkez);a.copy(b).add(V(4,14+t,12))}
     }
     return [f+(dik?18:0),9]
   }

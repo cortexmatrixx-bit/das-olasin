@@ -76,6 +76,13 @@ export class Fener extends Deniz {
     // Perde arkasında derlenen ışık sayısını koru. Kaynaklar hareketli
     // gövdede kalır, sahnedeki eşleri grup saklanınca yalnızca söner.
     this.isikCiftleri=[];
+    // Sabit ışık sayısı. Telefonda görünmeyen fenerler için ayrı bir
+    // aydınlatma hesabı yapma. En güçlü üç kaynağı her karede güncelle.
+    if(HAFIF && this.B.k<71){
+      this.yakinIsik=Array.from({length:3},()=>{
+        const l=new THREE.PointLight(0xffffff,0);this.g.add(l);return l
+      })
+    }
     document.getElementById('hud').classList.add('fenerHud');
 
     this.dil18=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),M(0xe88083,{roughness:.36}));
@@ -83,7 +90,7 @@ export class Fener extends Deniz {
     this.detay.traverse(k=>{
       if(!k.isPointLight)return;
       const l=k.clone();l.intensity=0;
-      k.layers.disableAll();this.g.add(l);
+      k.layers.disableAll();if(!HAFIF)this.g.add(l);
       this.isikCiftleri.push({k,l})
     });
     this.tutar=true; this.nefesiz=true; this.muzS='mz_dost'; this.duy='mz_dost';
@@ -582,6 +589,21 @@ export class Fener extends Deniz {
       if(!l.intensity)continue;
       l.color.copy(k.color);
       this.g.worldToLocal(k.getWorldPosition(l.position))
+    }
+    if(this.yakinIsik){
+      const m=this.o.me
+      for(const q of this.isikCiftleri){
+        const l=q.l,p=l.position
+        q.guc=l.intensity/(1+(p.x-m.x)**2+(p.y-m.y-1)**2+(p.z-m.z)**2)
+      }
+      this.isikCiftleri.sort((a,b)=>b.guc-a.guc)
+      this.yakinIsik.forEach((l,i)=>{
+        const ornek=this.isikCiftleri[i]?.l
+        l.intensity=ornek?.intensity||0
+        if(!l.intensity)return
+        l.color.copy(ornek.color);l.position.copy(ornek.position)
+        l.distance=ornek.distance;l.decay=ornek.decay
+      })
     }
   }
   isikGuncel(dt){
