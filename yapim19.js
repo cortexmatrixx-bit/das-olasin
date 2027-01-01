@@ -119,9 +119,9 @@ export function yapi(S,q){
   }else if(q.i===2){
     const N=[[0,0],[.82,.1],[.34,.78],[-.5,.66],[-.84,-.1],[-.3,-.8],[.56,-.68]]
     Y.oyuk=u=>q.kaz?.(u)
-    Y.tumsek=N.map(([x,z],i)=>{const a=i*.9+.35,g=new T.Group();for(let j=0;j<5;j++){const e=new T.Mesh(new T.DodecahedronGeometry(R(.15,.27),0),S.toprak19);e.position.set((1.78+R(-.1,.1))*sin(a+j*.17),R(0,.05),(1.78+R(-.12,.12))*cos(a+j*.17));e.rotation.set(R(3),R(3),0);e.scale.y=.5;e.castShadow=e.receiveShadow=true;g.add(e)}birlestir(g);kok.add(g);return g})
+    Y.tumsek=N.map(([x,z],i)=>{const a=i*.9+.35,g=new T.Group();for(let j=0;j<5;j++){const e=new T.Mesh(new T.DodecahedronGeometry(R(.15,.27),0),S.M(0xb08a60,{map:S.B.T.camur,roughness:1}));e.position.set((1.78+R(-.1,.1))*sin(a+j*.17),R(0,.05),(1.78+R(-.12,.12))*cos(a+j*.17));e.rotation.set(R(3),R(3),0);e.scale.y=.5;e.castShadow=e.receiveShadow=true;g.add(e)}birlestir(g);kok.add(g);return g})
     N.forEach(([x,z],i)=>leke(1,x,.06,z,u=>{const g=Y.tumsek[i];g.visible=u>.02;g.scale.setScalar(.4+.6*u);g.position.y=-.2*(1-u)}))
-    const su=Y.camur=new T.Mesh(new T.CircleGeometry(1.34,HAFIF?18:32).rotateX(-PI/2),S.M(0x8a5c34,{map:S.B.T.camur,roughness:.93}));su.receiveShadow=true;kok.add(su)
+    const su=Y.camur=new T.Mesh(new T.CircleGeometry(1.34,HAFIF?18:32).rotateX(-PI/2),S.M(0xb58250,{map:S.B.T.camur,roughness:.93}));su.receiveShadow=true;kok.add(su)
     Y.suU=u=>{su.visible=u>.01;su.position.y=-.5+.36*u;su.scale.setScalar(.72+.28*u)}
     for(const [x,z] of [[-.5,.3],[.5,.35],[0,-.5]])leke(2,x,-.1,z,()=>Y.suU(Y.leke.filter(d=>d.as===2).reduce((a,d)=>a+d.u,0)/3))
     for(let j=0;j<5;j++)ek(3,'dal','Uzun dal',[0,.1,j*.5-1],Q(0,R(-.1,.1),0),2.9,g=>sirik(g,2.9-.16*abs(j-2),.038))

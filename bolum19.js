@@ -60,6 +60,10 @@ export class Ada extends Fener{
   // Fener ve ilk korsan görünürken yeni shader başlatma. Yalnız o sahnede
   // sıradaki eylemde gösterilecek malzemeleri önceden hazırla.
   onHazirlik(ekle){
+    // Ada tek dünya: kampın, tuzakların ve yapım işaretlerinin gölgelendiricileri de perde arkasında hazırlanır.
+    this.isinma??=[{depthWrite:false},{depthTest:false,side:T.DoubleSide}].map(a=>new T.Mesh(new T.PlaneGeometry(.1,.1),new T.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.3,...a})))
+    this.isinma.forEach(ekle)
+    this.g.traverse(ekle)
     if(this.B.k!==71)return
     this.B.gf.g.traverse(ekle)
     this.eld.traverse(ekle)
