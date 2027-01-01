@@ -155,6 +155,7 @@ class Ada extends Fener{
   }
   basla(){
     super.basla()
+    snd.paket(['f19_ofke','f19_plan','f19_dayan','f19_fikra','f19_alay','f19_gul'])
     const c=this.c70,m=this.o.me,k=this.B.k
     Object.assign(c,{d:710,x:0,t:40,sonX:X+2,sonZ:Z-8,don:0,...ESIK18.son,bat:22,oh:30,in:14,cek:1,son:9,v:0,topla:1,diren:1})
     this.dalK=SU.uGu.value=.12
@@ -561,7 +562,7 @@ class Ada extends Fener{
     return {a:a+ok,b:this.metin||'',c}
   }
   gorev(){return this.metin||ASAMA[this.B.k-71]}
-  hedef70(){const p=this.hedef;return p?[[p.x,p.z,p.y+.09,.97]]:null}
+  hedef70(){const p=this.hedef;return p?[[p.x,p.z,p.y+.09,p===this.kayaUc?1.52:.97]]:null}
   asama(k){if(this.B.k!==k)this.o.asama(k)}
   git(d,tut=false,yaw){
     document.body.classList.toggle('adaUyanis',d==='gotur'||d==='uyku')
@@ -811,7 +812,8 @@ class Ada extends Fener{
       if(t>1.9&&!this.cuvalSes){this.cuvalSes=true;k.havla(.88)}
       if(t<2.6)this.kasaTut(this.tayfa[1],this.tayfa[4],1,1)
       else this.gotur(dt,t-2.6)
-      if(t>2.9&&!this.saldiri){this.saldiri=true;this.uyandir('evlat','Sizi hain korsanlar! Bırakın Karabaş’ımı!',null,4)}
+      if(t>2.9&&!this.saldiri){this.saldiri=true;this.uyandir('evlat','Sizi hain korsanlar! Bırakın Karabaş’ımı!','f19_ofke',3.1)}
+      if(t>6.1&&!this.alay19){this.alay19=true;snd.anlat('f19_alay')}
       m.yaw=PI+PI*.5*us(8.2,10,t)
       if(t>10){
         this.tasiniyor=true;this.asama(72);this.git('kalk',true);this.o.snap();this.aydin=1
@@ -824,16 +826,17 @@ class Ada extends Fener{
     if(h==='kalk'){
       if(t>1.3)this.git('ip',false,yon(m,this.kayaUc))
     }else if(h==='ip'){
-      this.metin='Ellerindeki ipten kurtul.'
+      this.hedef=this.kayaUc
+      this.metin='İpi kesmek için işaretli kayaya yaklaş'
       if(mes(m,this.kayaUc)<1.67){
-        this.metin=this.el('İpi kayaya sürt',true)
+        this.metin=this.el('İpi kayaya sürt ve kes',true)
         if(this.el19)this.git('kes',true)
       }
     }else if(h==='kes'){
       if(!this.el19||mes(m,this.kayaUc)>1.7){this.git('ip');return}
       m.yaw+=wrap(yon(this.kayaUc,m)-m.yaw)*son(9,dt)
       this.iler=clamp(t/3.3)
-      this.metin=this.el('İpi kayaya sürt',true)+' · %'+Math.floor(this.iler*100)
+      this.metin=this.el('İpi kayaya sürt ve kes',true)+' · %'+Math.floor(this.iler*100)
       if(Math.floor(this.iler*7)!==this.surtme){
         this.surtme=Math.floor(this.iler*7);snd.play('o_gicirti',.34)
       }
@@ -882,18 +885,18 @@ class Ada extends Fener{
       m.x=mix(this.ilk19.x,p.x+1.33*s,us(0,.55,t))
       m.z=mix(this.ilk19.z,p.z+1.56-.47*s,us(0,.55,t))
       m.y=mix(this.ilk19.y,p.y+6.96*a,us(0,.55,t));m.yaw=PI
-      if(yukari&&a>=1){this.planNo=0;this.git('plan',true);this.o.snap()}
+      if(yukari&&a>=1){this.planNo=0;this.git('plan',true);snd.anlat('f19_fikra');this.o.snap()}
       if(!yukari&&a<=0){adaSifirla();this.asama(74);this.git('kur',false,yon(m,this.tuzak[0].kur));this.isaretle()}
     }else if(h==='plan'){
-      const adim=t<6?0:t<10?1:t<13?2:3
+      const adim=t<7.45?0:t<12?1:t<17.65?2:3
       this.plan.textContent=[
-        'Ha işte, Temel de demuş ki… Ula İdris, üç senedur hazine arayruz, ne bulduk?',
-        'İdris de demuş ki… Bit, pire, bi de köpek!',
+        'Ha uşağım, Temel de demiş ki… Ula İdrus, üç senedir hazine arıyoruz. Ne bulduk ha?',
+        'İdris de demiş ki… Bit, pire, bi de köpek!',
         'Ha ha ha!',
         'Beş kişiler… Hepsiyle aynı anda baş edemem. Bir plan yapmalıyım.'
       ][adim]
-      if(adim!==this.planNo){this.planNo=adim;if(adim===2)this.K.havla(1);this.o.snap()}
-      if(t>18)this.git('in',true)
+      if(adim!==this.planNo){this.planNo=adim;if(adim===2){this.K.havla(1);snd.anlat('f19_gul')}if(adim===3)snd.anlat('f19_plan');this.o.snap()}
+      if(t>23.95)this.git('in',true)
     }
   }
   hazirla(dt){
@@ -931,7 +934,7 @@ class Ada extends Fener{
   }
   gece(dt,t){
     this.aydin=Math.max(0,this.aydin-dt*.06)
-    if(!this.soz19){this.soz19=true;this.uyandir('evlat','Dayan Karabaş. Seni burada bırakmayacağım.',null,4.2)}
+    if(!this.soz19){this.soz19=true;this.uyandir('evlat','Dayan Karabaş. Seni burada bırakmayacağım.','f19_dayan',4.2)}
     if(t>1.4)for(const [i,q] of this.tayfa.entries()){
       const rota=this.tuzak[i].rota
       q.adim??=0
@@ -1053,11 +1056,11 @@ class Ada extends Fener{
       b.set(m.x,m.y+1,m.z-.17);a.set(m.x+3.2,m.y+2.44,m.z+3.32)
     }else if(h==='plan'){
       const q=this.tayfa[1].p
-      if(t<10){
+      if(t<12||t>=14.2&&t<17.65){
         b.copy(q).y+=.75
         a.copy(this.merkez).lerp(q,.19).add(V(0,1.21,0))
         a.lerp(V(m.x,m.y+2,m.z-1),1-us(0,3,t))
-      }else if(t<13){
+      }else if(t<14.2){
         b.copy(this.kopYer).y+=.48;a.copy(b).add(V(1,1,2.4))
       }else{b.set(m.x,m.y+1.4,m.z);a.copy(b).add(V(2,.45,-2))}
     }else if(h==='gece'){
