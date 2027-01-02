@@ -41,7 +41,7 @@ const SOL = a => `if(uSy.w>.5){vec3 sa=uSy.xyz-cameraPosition,sb=sP9-cameraPosit
 export function aradaSaydam(m, uni = SAY) {
   if (m.userData.arada) return m; m.userData.arada = 1; m.onBeforeCompile = s => {
     Object.assign(s.uniforms, uni); s.vertexShader = degis(s.vertexShader, '#include <common>', '#include <common>\nvarying vec3 sP9;', '#include <project_vertex>', '#include <project_vertex>\n{vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nsP9=(modelMatrix*wq).xyz;}')
-    s.fragmentShader = degis(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec3 sP9;uniform vec4 uSy;', '#include <map_fragment>', '#include <map_fragment>\n' + SOL('.10'))
+    s.fragmentShader = degis(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec3 sP9;uniform vec4 uSy;', '#include <map_fragment>', '#include <map_fragment>\n' + /* bacakları örten de silinir, ayağın altındaki zemin silinmez */ SOL('.06').replace('if(uSy.w>.5)', 'if(uSy.w>.5&&sP9.y>uSy.y-1.)').replace('distance(sb,sa*clamp(st,0.,1.))', 'length((sb-sa*clamp(st,0.,1.))*vec3(1.,sb.y<sa.y*st?.42:1.,1.))'))
   }; m.needsUpdate = true; return m
 }
 /* ağaç kabuğu: dipte yosun, duvarda ıslak koyuluk */
