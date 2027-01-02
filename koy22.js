@@ -100,7 +100,7 @@ export const DUNYA22 = {
   /* ---------- kabaran dere ve iki geçit ---------- */
   dereKur22() {
     const p = [], ix = [], n = 100; for (let i = 0; i <= n; i++) { const x = -110 + i * 2.2, z = dereZ(x); for (const s of [-1, 1]) p.push(x, 0, z + s * 8.5); if (i < n) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix)
-    const e = ek(this.g, new T.Mesh(g, this.su(suM({renk: 0x5a5a48, ak: [-2.3, 0], kop: .55, al: .9, olcek: .8}))), 0, SU22, 0); e.renderOrder = 1; e.frustumCulled = false; e.userData.ince = 1; this.dereE = e
+    const e = ek(this.g, new T.Mesh(g, this.su(suM({renk: 0x5a5a48, ak: [-1.5, 0], kop: .16, al: .9, olcek: .8}))), 0, SU22, 0); e.renderOrder = 1; e.frustumCulled = false; e.userData.ince = 1; this.dereE = e
     /* sığın üstünde taşların kırdığı köpük */ const kp = DOKU(128, 128, (x, R) => { x.clearRect(0, 0, 128, 128); for (let i = 0; i < 90; i++) { const a = R() * 2 * PI, r = R() ** .6 * 52; x.fillStyle = `rgba(232,240,240,${.5 * (1 - r / 56)})`; x.beginPath(); x.ellipse(64 + r * cos(a), 64 + r * .6 * sin(a), 3 + R() * 6, 1 + R() * 2, 0, 0, 7); x.fill() } }); const km = gecici(new T.MeshBasicMaterial({map: kp, transparent: true, depthWrite: false, color: 0xbfc8c8}))
     const R = rasgele(90); this.kopL = []; for (let i = 0; i < 9; i++) { const x = SIG + R(-3.4, 2.8), z = dereZ(x) + R(-2.6, 2.6); if (hypot(x - SIG, 0) > 1.7) this.kayaKoy(x, z, R(.35, .6), R(.5, .7), R(.3, .5), 7, R(6), .1); const q = ek(this.g, new T.Mesh(new T.PlaneGeometry(1.7, 1).rotateX(-PI / 2), km), x - .5, SU22 + .03, z); q.renderOrder = 2; q.userData.ince = 1; q.fz = R(6); this.kopL.push(q) }
     /* çukurun başında dikili dal: taşıyıcı bir gün önce koymuş */ for (const [x, z, h] of [[CUKUR[0] - .2, CUKUR[1] + .1, 1.55]]) { const d = grup(this.g); sirik(d, V(x, .8, z), V(x + .12, SU22 + h, z + .05), .035, this.odK); const b = parca(d, new T.PlaneGeometry(.3, .2), this.kirm, x + .28, SU22 + h - .12, z + .05); b.castShadow = false; d.traverse(e => { e.userData.ince = 1 }); this.dalE = d; d.visible = false }
@@ -154,12 +154,12 @@ export const DUNYA22 = {
     /* güneyde balıkçı köyünün denizi */ const s = this.denE = ek(g, new T.Mesh(new T.PlaneGeometry(1000, 1000).rotateX(-PI / 2), this.su(suM({renk: 0x2c4a60, ak: [.3, .6], kop: .1, al: 1, olcek: .15}))), 0, .1, -20); s.userData.ince = 1; s.frustumCulled = false
   },
   agaclar22() {
-    const R = rasgele(2283), l = this.agac = [], ekle = (x, z, k, tip) => l.push({x, z, y: this.kumY(x, z) - .15, tip, k, yaw: R(6.28), ex: R(-.03, .03), ez: R(-.03, .03)}), N = HAFIF ? 130 : 230
+    const R = rasgele(2283), l = this.agac = [], ekle = (x, z, k, tip) => l.push({x, z, y: this.kumY(x, z) - .15, tip, k, yaw: R(6.28), ex: R(-.03, .03), ez: R(-.03, .03)}), N = HAFIF ? 95 : 230
     for (let i = 0; i < 1600 && l.length < N; i++) {
       const x = R(-95, 95), z = R(-95, 95), y = [YOL.A, YOL.B, YOL.Y, YOL.C].map(e => e.yakin(x, z)[0]); if (min(...y) < 5.2 || abs(z - dereZ(x)) < 7.5 || x > -32 && x < 30 && z > 36 && z < 79 || z < -66 && z > -95 && x > 14 && x < 44 || x < -14 && x > -52 && z > -20 && z < -6) continue
       /* damdan alt yola bakan açıklık ve at koşan çayır seyrek */ if (x > 4 && x < 66 && z > -14 && z < 42 && (x > 8 && x < 46 || R() < .55)) continue; if (x < -26 && x > -37 && z < 2 && z > -16) continue; if (l.some(a => hypot(a.x - x, a.z - z) < 2.8)) continue; const q = R(); ekle(x, z, q < .3 ? R(.6, 1) : R(.6, 1.05), q < .3 ? 2 : q < .62 ? 0 : 1)
     }
-    this.B.eg.kur((x, z) => { const y = min(YOL.A.yakin(x, z)[0], YOL.B.yakin(x, z)[0], YOL.Y.yakin(x, z)[0]); return this.kumY(x, z) < 2.5 || x > -30 && x < 28 && z > 38 && z < 77 ? 0 : .42 * us(2.4, 4.6, y) })
+    this.B.eg.kur((x, z) => { const y = min(YOL.A.yakin(x, z)[0], YOL.B.yakin(x, z)[0], YOL.Y.yakin(x, z)[0]); return this.kumY(x, z) < 2.5 || x > -30 && x < 28 && z > 38 && z < 77 ? 0 : (HAFIF ? .26 : .42) * us(2.4, 4.6, y) })
   }
 }
 void aradaSaydam; void YA

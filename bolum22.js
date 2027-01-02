@@ -159,6 +159,7 @@ class KoyYolu extends Kiyi {
   }
   uzakKis(dt) {
     if ((this.ukT = (this.ukT ?? 0) - dt) > 0) return; this.ukT = .4; const g = this.goz || this.o.me, k = this.B.k, film = this.tutar && !this.kolTut
+    if (HAFIF && !this.yer9) { /* telefonda yer döşemeleri gölge düşürmez (yalnız alır) */ this.yer9 = this.o.scene.children.filter(e => e.isMesh && e.castShadow && e.geometry.attributes.position?.count === 2601); for (const e of this.yer9) e.castShadow = false }
     if (!this.gk9) { const ki = new Set([...this.kisi.map(a => a.e), this.K.h?.e, this.arb, this.atK.e, this.atB.e, this.atS.e, this.elA, this.san, this.sanA, ...this.cuval, this.kopG].filter(Boolean)), L = this.gk9 = [], B = new T.Box3(), gez = e => { if (ki.has(e)) return; if (e.isMesh && e.castShadow && !e.isSkinnedMesh) { B.setFromObject(e); if (!B.isEmpty()) L.push([e, B.getCenter(V()), B.getSize(V()).length() / 2]) } for (const q of e.children) gez(q) }; this.g.updateMatrixWorld(true); for (const e of this.g.children) gez(e) }
     const R9 = HAFIF ? 16 : 36; for (const [e, c, r] of this.gk9) e.castShadow = hypot(c.x - g.x, c.z - g.z) < r + R9
     for (const a of this.kisi) { const d = hypot(a.pos.x - g.x, a.pos.z - g.z), v = a === this.hl ? 1 : a === this.kad ? k < 91 : k > 91 || k === 91 && this.adim21 > 5; a.goster(!!v && d < (HAFIF ? 60 : 110)); a.e.traverse(e => { if (e.isMesh) e.castShadow = film || d < (HAFIF ? 12 : 28) }) } this.atB.goster(k > 91 && hypot(this.atB.pos.x - g.x, this.atB.pos.z - g.z) < 90 || this.durum === 'atli'); { const d = mes(this.C.a, g), v = d < 130; this.arb.visible = v; this.atK.goster(v); this.cuval.forEach(e => { e.visible = v || k === 89 }); if (v && k < 92) this.sanA.visible = true }
@@ -216,7 +217,7 @@ class KoyYolu extends Kiyi {
   gorev() { return this.metin || AD22[this.B.k - 89] }
   isYeri() { const p = this.hedef; return p && (!this.tutar || this.durum === 'atli' || this.durum === 'kasa') ? [[p.x, p.z, p.y + .08, this.durum === 'atli' ? 2 : this.durum === 'kasa' ? .3 : .7]] : null }
   kam(a, b, dik) { if (!this.tutar || this.kolTut || this.cik9) return 0; return this['c_' + this.durum]?.(a, b, this.sure, dik ? 16 : 0) || 0 }
-  kapat() { for (const a of [this.atK, this.atB, this.atS]) a?.at(); snd.dongu('at_teker', 0); snd.dongu('e_sel', 0); super.kapat() }
+  kapat() { for (const e of this.yer9 || []) e.castShadow = true; for (const a of [this.atK, this.atB, this.atS]) a?.at(); snd.dongu('at_teker', 0); snd.dongu('e_sel', 0); super.kapat() }
 }
 void gecici; void GazFeneri; void sirik; void YUVA; void sA1
 Object.assign(KoyYolu.prototype, DUNYA22, ARABA22, IS22)
