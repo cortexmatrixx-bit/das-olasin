@@ -84,6 +84,8 @@ class Operasyon extends Ada {
     this.agac.splice(0, this.agac.length, ...kalan.filter(a => !bos.some(p => mes(a, p) < 1.9)))
     for (const [id, l] of this.hucre) this.hucre.set(id, l.filter(a => this.agac.includes(a)))
   }
+  // Yol bulma da gerçek yüzeyleri bilir: kimse çadır köşesine, sandığa yürüyüp takılmaz.
+  engelHazir(N) { const u = V(), G = this.izgara; for (let k = 0; k < G.b.length; k++) { if (G.b[k]) continue; const p = G.yer(k); if (N.govde(p.x, this.kumY(p.x, p.z), p.z, .32, u) > 0) G.b[k] = 1 } }
   yer20(i, x, z) { return this.nok(...kampN(i, 29 + z, x)) }
   // Patikalar: kampın çevresindeki halka, beş tuzak kolu, giriş ve tepe yolu.
   izKur() {

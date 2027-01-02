@@ -181,8 +181,10 @@ export class Ada extends Fener{
     // gerçek yüzeyler iter. İki yüzey arasında sıkışırsa son boş yerde durur.
     const N=this.B.engel,u=this.itV||=V(),s=this.sonBos||=V()
     if(!N)return
-    for(let i=0;i<3&&N.govde(m.x,m.y,m.z,.25,u)>.003;i++){m.x+=u.x;m.z+=u.z}
-    if(N.govde(m.x,m.y,m.z,.25,u)>.02&&mes(s,m)<.4&&abs(s.y-m.y)<.5){m.x=s.x;m.z=s.z}
+    let it=0
+    for(;it<3&&N.govde(m.x,m.y,m.z,.25,u)>.003;it++){m.x+=u.x;m.z+=u.z}
+    // Köşeye yaslanıp yürürken gövde iki yüzey arasında titremesin.
+    if(it&&mes(s,m)<.014||N.govde(m.x,m.y,m.z,.25,u)>.02&&mes(s,m)<.4&&abs(s.y-m.y)<.5){m.x=s.x;m.z=s.z}
     else s.set(m.x,m.y,m.z)
   }
   dolu(x,y,z){
