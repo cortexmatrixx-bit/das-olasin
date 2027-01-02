@@ -230,7 +230,7 @@ class Operasyon extends Ada {
     const ic = ek(g, new T.Mesh(new T.IcosahedronGeometry(.07, 1), this.sicak), 0, .19, 0); ic.scale.y = 1.5
     const h = ek(g, new T.Sprite(gecici(new T.SpriteMaterial({map: this.isikDoku, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .7, fog: false}))), 0, .2, 0); h.scale.setScalar(1.9); return g
   }
-  ip20(g, a, b, r = .014, sark = .16) { const o = a.clone().add(b).multiplyScalar(.5); o.y -= sark; return ciz(g, new T.TubeGeometry(new T.QuadraticBezierCurve3(a, o, b), 14, r, 5), this.lif) }
+  ip20(g, a, b, r = .014, sark = .16) { const o = a.clone().add(b).multiplyScalar(.5); o.y -= sark; const e = ciz(g, new T.TubeGeometry(new T.QuadraticBezierCurve3(a, o, b), 14, r, 5), this.lif); e.userData.ince = 1; return e }
   agKur(q) {
     const t = DOKU(64, 64, x => { x.clearRect(0, 0, 64, 64); x.strokeStyle = '#d9b27a'; x.lineWidth = 7; x.beginPath(); x.moveTo(0, 0); x.lineTo(64, 64); x.moveTo(64, 0); x.lineTo(0, 64); x.stroke(); x.fillStyle = '#b98b50'; for (const [a, b] of [[32, 32], [0, 0], [64, 0], [0, 64], [64, 64]]) { x.beginPath(); x.arc(a, b, 6, 0, 7); x.fill() } })
     t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(19, 19)
