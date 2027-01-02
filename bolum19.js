@@ -34,6 +34,17 @@ function simit(g,r,b,m,x,y,z){
 }
 export function kutu(g,x,y,z,w,h,d,m){return ciz(g,new T.BoxGeometry(w,h,d),m,x,y,z)}
 const Yolcu9=s=>(s>.5?1.25:1)/105
+// Ot dizerken yükseklik formülü yerine çizilen kumun kendi köşeleri okunur (aynı yüzey, çok daha ucuz).
+function ayrinti(kum,yedek){
+  const g=kum.geometry,p=g.attributes.position,{width:w,height:h,widthSegments:nx,heightSegments:nz}=g.parameters,X0=kum.position.x-w/2,Z0=kum.position.z-h/2,dx=w/nx,dz=h/nz
+  const yuk=(x,z)=>{
+    const u=(x-X0)/dx,v=(z-Z0)/dz,i=Math.floor(u),j=Math.floor(v)
+    if(i<0||j<0||i>=nx||j>=nz)return yedek(x,z)
+    const k=j*(nx+1)+i,a=u-i,b=v-j,y=n=>p.getY(n)
+    return (y(k)*(1-a)+y(k+1)*a)*(1-b)+(y(k+nx+1)*(1-a)+y(k+nx+2)*a)*b
+  }
+  return {h:yuk,grad:(x,z)=>[yuk(x+.5,z)-yuk(x-.5,z),yuk(x,z+.5)-yuk(x,z-.5)]}
+}
 const ASAMA=['Kıyıda Ateş','Kopmuş İpler','Gözcü Ağacı','Beş Tuzak','Gece Nöbeti']
 const IZ=[[0,17],[-5,28],[-12,38],[-10,48],[1,58],[9,67],[6,76],[0,84]]
 function yolX(d){
@@ -166,6 +177,13 @@ export class Ada extends Fener{
       const l=mes(p,m)
       if(l<r&&l>.0001){m.x=p.x+(m.x-p.x)*r/l;m.z=p.z+(m.z-p.z)*r/l}
     }
+    // Daireler kabadır. Gövde çadır bezine, sandığa, kirişe de girmesin:
+    // gerçek yüzeyler iter. İki yüzey arasında sıkışırsa son boş yerde durur.
+    const N=this.B.engel,u=this.itV||=V(),s=this.sonBos||=V()
+    if(!N)return
+    for(let i=0;i<3&&N.govde(m.x,m.y,m.z,.25,u)>.003;i++){m.x+=u.x;m.z+=u.z}
+    if(N.govde(m.x,m.y,m.z,.25,u)>.02&&mes(s,m)<.4&&abs(s.y-m.y)<.5){m.x=s.x;m.z=s.z}
+    else s.set(m.x,m.y,m.z)
   }
   dolu(x,y,z){
     if(!this.c70?.in)return super.dolu(x,y,z)
@@ -187,10 +205,8 @@ export class Ada extends Fener{
     this.gemi.visible=false
     // Kule, enkaz ve salın ışıkları bu kıyıya ulaşmıyor. Sıfır şiddette bile
     // Three.js her biri için bütün aydınlatma kodunu genişletiyor.
-    if(HAFIF){
-      this.g.traverse(e=>{if(e.isPointLight)e.layers.disableAll()})
-      this.isikCiftleri.length=0
-    }
+    this.g.traverse(e=>{if(e.isPointLight)e.layers.disableAll()})
+    this.isikCiftleri.length=0
     const b=this.kayik
     b.position.set(X+c.x,ESIK18.kayik[1],Z+710-c.d-4)
     b.rotation.set(-.105,c.don,0,'YXZ')
@@ -273,7 +289,7 @@ export class Ada extends Fener{
       return us(1.75,3.6,hypot(x-X+7,d-12))*us(7,14,d)*us(1.9,5,abs(x-X-yolX(d)))*(.14+.7*us(9,24,r))
     },HAFIF?12:17)
     this.ot70.goster(true)
-    this.otArazi={h:this.kumY,grad:(x,z)=>[this.kumY(x+.5,z)-this.kumY(x-.5,z),this.kumY(x,z+.5)-this.kumY(x,z-.5)]}
+    this.otArazi=this.arazi19=ayrinti(this.zemin19,this.kumY)||{h:this.kumY,grad:(x,z)=>[this.kumY(x+.5,z)-this.kumY(x-.5,z),this.kumY(x,z+.5)-this.kumY(x,z-.5)]}
     if(k>71){
       this.dalNo=3;this.ocakOdun()
       this.alevPay=.1
@@ -616,6 +632,7 @@ export class Ada extends Fener{
     const ip=new T.Mesh(new T.CylinderGeometry(.013,.013,1,5),this.lif);kz.add(ip)
     tel(ip,[V(-1.72,2.9,1.72),V(-.86,2,1),V(-1.5,.15,-1.2),V(1.1,1.5,-1.3),V(2.05,.62,-1.3)][i].add(V(-5.2,0,-2.6)),V(0,.38,0))
     for(let j=0;j<3;j++)simit(kz,.064,.012,this.lif,0,.35+j*.026,0)
+    this.duvar.push(q.kazikD=[yer(5.2,2.6),0,.5])
     kz.visible=false
     // Ormanda dağınık duran malzemeler.
     q.malE=malz.map((m,j)=>{
@@ -631,7 +648,7 @@ export class Ada extends Fener{
       q.engel[1]=[0,1.32,1.5,1.3,1.55][q.i]
       if(q.i===3&&!q.kapDuvar){q.kapDuvar=1;const k=q.g.localToWorld(V(2.02,0,-1.46));this.duvar.push([k,.95,1.9])}
     }
-    q.kazik.visible=q.hazir===2
+    q.kazik.visible=q.hazir===2;q.kazikD[1]=q.kazik.visible?.3:0
   }
   hiz(s=0){
     // Filmler ve ateş başı dışında hep aynı hızda yükselir. Kalpler geri iter.
@@ -1191,9 +1208,25 @@ export class Ada extends Fener{
   get gozKamerasi(){
     return this.bagli && this.durum==='gotur'
   }
-  kamera(...args){
-    // Kıyıda kullanılan dış kamera, başa yaklaşınca ters açıya sıçrıyor.
-    if(!this.gozKamerasi)super.kamera(...args)
+  // Oynarken kamera ortak kolun ucunda durur (kol.js). 18'in denizdeki düzelticileri adada her karede başka yana atıyordu.
+  kamera(...args){if(!this.c70?.in||this.tutar&&!this.gozKamerasi)super.kamera(...args)}
+  kamSinir(p){if(!this.c70?.in)super.kamSinir(p)}
+  // Kol gerçek parçalara bakar: dolu() içindeki geniş çemberler yürüyüş ve yol bulma içindir.
+  get kolGercek(){return !!this.c70?.in}
+  get filmKolu(){return !!this.c70?.in&&!this.gozKamerasi&&!this.yapim}
+  kamYer(x,z){return this.c70?.in?Math.max(this.kumY(x,z),dalga(x,z)+.3):this.o.W.h(x,z)}
+  yakinAgaclar(x,z,r){
+    const l=new Set()
+    for(let i=Math.floor((x-r)/6);i<=Math.floor((x+r)/6);i++)for(let j=Math.floor((z-r)/6);j<=Math.floor((z+r)/6);j++)
+      for(const a of this.hucre?.get(i*1024+j)||[])l.add(a)
+    return [...l]
+  }
+  govdeleri(p,B){
+    for(const q of this.tayfa||[]){
+      if(!q.g.visible||abs(q.p.x-p.x)>7||abs(q.p.z-p.z)>7)continue
+      const y=q.p.y||q.g.position.y
+      B.push([V(q.p.x,y+.3,q.p.z),V(q.p.x,y+1.66,q.p.z),.5])
+    }
   }
   kam(a,b,dik){
     const h=this.durum,t=this.sure,m=this.o.me

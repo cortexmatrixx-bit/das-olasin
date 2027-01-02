@@ -144,7 +144,7 @@ class Operasyon extends Ada {
     for (let j = -60; j <= 60; j++) for (let i = -60; i <= 60; i++) this.izgara.ucuz(this.merkez.x + i * .6, this.merkez.z + j * .6, this.izAra(this.merkez.x + i * .6, this.merkez.z + j * .6) < 1.5)
     this.kor = KIM.map((n, i) => new Devriye(this, this.tayfa[n], i, n, i === 4 ? 1.1 : 1))
     for (const c of this.kor) if (c.i < this.tutulan) { this.kapan(c.i, 1); c.tut(true) }
-    const yer = k > 76 && k < 81 ? this.yer20(k - 77, ...KOL) : k === 81 ? this.yer20(4, ...KOL) : k === 82 ? this.nok(-4.1, D - 2.6) : this.nok(3.2, 88)
+    const yer = k > 76 && k < 81 ? this.yer20(k - 77, KOL[0] + .1, KOL[1] + .52) : k === 81 ? this.yer20(4, KOL[0] + .1, KOL[1] + .52) : k === 82 ? this.nok(-1.9, D - 4.9) : this.nok(3.2, 88)
     const p = kayit?.v === 1 && kayit.k === k ? kayit.oyuncu : k === 76 && once?.bitti ? once.oyuncu : null
     const uygun = p && [p.x, p.z, p.yaw].every(Number.isFinite) && mes(p, this.merkez) < 90 && !this.dolu(p.x, this.kumY(p.x, p.z) + 1, p.z) && mes(p, this.agacDip) > .7
     Object.assign(m, uygun ? {x: p.x, z: p.z, yaw: p.yaw} : {x: yer.x, z: yer.z, yaw: yon(yer, this.merkez)})
@@ -200,7 +200,7 @@ class Operasyon extends Ada {
       const hale = ek(f, new T.Sprite(gecici(new T.SpriteMaterial({map: t, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .6, fog: false}))), 0, .2, 0); hale.scale.setScalar(1.5)
       const leke = ek(d, new T.Mesh(new T.PlaneGeometry(6.4, 6.4).rotateX(-PI / 2), this.lekeMat), -.4, .06, 0); leke.renderOrder = 2
       if (HAFIF) d.traverse(e => e.castShadow = false)
-      this.direkler.push({p, d, f, leke}); this.duvar.push([p, .16, 2])
+      this.direkler.push({p, d, f, leke}); this.duvar.push([p, .3, 2])
     }
   }
   /* ---------- tuzakların çalışan parçaları ---------- */
@@ -213,7 +213,7 @@ class Operasyon extends Ada {
       if (q.kapi) q.acik = {r: q.kapi.rotation.clone(), p: q.kapi.position.clone()}
     })
     // Çıngırak: kafesin arkasında asılı kova ve ona giden ip.
-    { const q = this.tuzak[1], k = this.cin = grup(q.g, -.2, 1.62, 1.02), b = hazir('wooden_bucket_01'), c = new T.Box3().setFromObject(b), s = .3 / c.getSize(V()).y; b.scale.setScalar(s); ek(k, b, 0, -c.max.y * s - .04, 0); this.ip20(q.g, V(-.2, 1.62, 1.02), V(-4.4, .7, 3.9), .012); const z = grup(q.g, -4.4, 0, 3.9); dal(z, V(0, -.1, 0), V(0, .76, 0), .045, this.od) }
+    { const q = this.tuzak[1], k = this.cin = grup(q.g, -.2, 1.62, 1.02), b = hazir('wooden_bucket_01'), c = new T.Box3().setFromObject(b), s = .3 / c.getSize(V()).y; b.scale.setScalar(s); ek(k, b, 0, -c.max.y * s - .04, 0); this.ip20(q.g, V(-.2, 1.62, 1.02), V(-4.4, .7, 3.9), .012); const z = grup(q.g, -4.4, 0, 3.9); dal(z, V(0, -.1, 0), V(0, .76, 0), .045, this.od); this.duvar.push([this.yer20(1, -4.4, 3.9), .28, .8]) }
     // Fener dalı: çamurun ardında çatallı sırık.
     { const q = this.tuzak[2], g = grup(q.g, 0, 0, 5.9); dal(g, V(.5, -.2, 0), V(.34, 2, 0), .055, this.od); dal(g, V(.36, 1.72, 0), V(-.16, 1.86, 0), .035, this.od); this.asiliF = this.fenerYap(); q.g.add(this.asiliF); this.asiliF.position.set(-.1, 1.36, 5.9); this.asiliF.visible = false }
     { this.elFener = this.fenerYap(); this.g.add(this.elFener); this.elFener.visible = false }
