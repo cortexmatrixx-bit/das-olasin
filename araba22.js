@@ -31,7 +31,7 @@ export const ARABA22 = {
   /* dingil atın ardından gelir: köşeyi içten keser */
   arCek() { const {h, a} = this.C, X = h.x - a.x, Z = h.z - a.z, d = hypot(X, Z) || 1, k = (d - ARA) / d, yw = atan2(X, Z); a.x += X * k; a.z += Z * k; this.C.don += (X * k * sin(yw) + Z * k * cos(yw)) / TR },
   /* yolda sürüş */
-  arSur(dt, v) { const C = this.C; C.v += (v - C.v) * son(1.6, dt); if (C.v < .02) C.v = 0; C.s = min(C.yol.L, C.s + C.v * dt); const p = C.yol.at(C.s); C.h.set(p.x, 0, p.z); C.yaw += wrap(p.yaw - C.yaw) * son(7, dt); this.arCek() },
+  arSur(dt, v) { const C = this.C; C.v += (v - C.v) * son(1.6, dt); if (C.v < .02) C.v = 0; C.s = min(C.yol.L, C.s + C.v * dt); const p = C.yol.at(C.s), q = C.sap; if (q) { /* yola yumuşak giriş */ const e = Math.exp(-C.v * dt * .45); q.x *= e; q.z *= e; if (hypot(q.x, q.z) < .01) C.sap = null } C.h.set(p.x + (q?.x || 0), 0, p.z + (q?.z || 0)); C.yaw += wrap(p.yaw - C.yaw) * son(7, dt); this.arCek() },
   arYaz(dt) {
     const C = this.C, {h, a} = C, yw = atan2(h.x - a.x, h.z - a.z), c = cos(yw), s = sin(yw), yL = this.kumY(a.x + c * 1.02, a.z - s * 1.02), yR = max(C.sag ?? this.kumY(a.x - c * 1.02, a.z + s * 1.02), this.B.k === 91 ? yL - .1 : -9) /* çöken kenarda yatıklığı C.ek verir */, yh = this.kumY(h.x, h.z), ya = (yL + yR) / 2, k = C.ilk ? 1 : son(9, dt); C.ilk = 0
     const ro = atan2(yL - yR, 2.04) + C.ek, pi = atan2(yh - ya, ARA); C.rl += (ro - C.rl) * k; C.pt += (pi - C.pt) * k; C.yy = C.yy === undefined || k === 1 ? ya : C.yy + (ya - C.yy) * son(14, dt); const sr = C.v > .2 ? .006 * sin(this.t * 9) * min(1, C.v / 3) : 0
