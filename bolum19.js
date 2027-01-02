@@ -329,7 +329,7 @@ export class Ada extends Fener{
     const e=this.gozKapak=document.createElement('div')
     e.style.cssText='position:fixed;inset:0;background:#060914;pointer-events:none;z-index:2;opacity:0'
     document.body.append(e)
-    this.plan=document.createElement('div')
+    this.plan=document.createElement('div');this.plan.className='planK'
     this.plan.style.cssText='position:fixed;bottom:11%;left:50%;transform:translateX(-50%);text-align:center;color:#fff6d7;padding:.7em 1.3em;max-width:65vw;background:#101b25ed;border:1px solid #c7a068;border-radius:9px;font:600 clamp(12px,1.4vw,20px)/1.45 system-ui;pointer-events:none;z-index:4'
     this.plan.hidden=true;document.getElementById('hud').append(this.plan)
   }
