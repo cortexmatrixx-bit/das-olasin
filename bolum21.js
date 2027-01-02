@@ -185,7 +185,7 @@ class Kiyi extends Deniz {
     const g = new T.PlaneGeometry(74, 2.6, 74, 2).rotateX(-PI / 2); this.kopE = ek(this.g, new T.Mesh(g, this.kopM), 0, .06, CIZGI); this.kopD = g.attributes.position.array.slice(); this.kopE.renderOrder = 3; this.kopE.frustumCulled = false
     // akıntıyı gösteren ince çizgiler
     this.akT = Array.from({length: HAFIF ? 14 : 30}, (_, i) => { const R = this.R9, e = ek(this.g, new T.Mesh(new T.PlaneGeometry(1.5, .09).rotateX(-PI / 2), this.akM ||= gecici(new T.MeshBasicMaterial({color: 0xc4dcec, transparent: true, opacity: .26, depthWrite: false, fog: true}))), R(-14, 14), .07, R(-26, 16)); e.renderOrder = 3; e.hz = R(.9, 1.5); return e })
-    this.gos = document.createElement('div'); this.gos.hidden = true; this.gos.style.cssText = 'position:fixed;left:50%;bottom:24%;width:min(50vw,330px);height:16px;transform:translateX(-50%);border:2px solid #f3dcae;border-radius:9px;background:#0d1a25cc;pointer-events:none;z-index:4;overflow:visible'; this.gosI = document.createElement('i'); this.gosI.style.cssText = 'position:absolute;top:-5px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:#fff6d7'; this.gosY = document.createElement('b'); this.gosY.style.cssText = 'position:absolute;top:0;height:100%;background:#4fae5acc;border-radius:7px'; this.gos.append(this.gosY, this.gosI); document.getElementById('hud').append(this.gos)
+    this.gos = document.createElement('div'); this.gos.id = 'gos21'; this.gos.hidden = true; this.gos.style.cssText = 'position:fixed;left:50%;bottom:24%;width:min(50vw,330px);height:16px;transform:translateX(-50%);border:2px solid #f3dcae;border-radius:9px;background:#0d1a25cc;pointer-events:none;z-index:4;overflow:visible'; this.gosI = document.createElement('i'); this.gosI.style.cssText = 'position:absolute;top:-5px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:#fff6d7'; this.gosY = document.createElement('b'); this.gosY.style.cssText = 'position:absolute;top:0;height:100%;background:#4fae5acc;border-radius:7px'; this.gos.append(this.gosY, this.gosI); document.getElementById('hud').append(this.gos)
   }
   tekneler() {
     this.tek = [[0xd8d2c0, 0x2f5f7a, 0x8a4a34], [0x9fb6b0, 0x7a2f2a, 0x3c4650], [0xcdb98c, 0x3b5a3c, 0x5a3a2a]].map((renk, i) => { const g = kayik(this.g, this.B, {renk, L: 6.2 - .3 * i}); g.no = i; const f = ek(g, new T.Sprite(gecici(new T.SpriteMaterial({map: haleDoku(), color: 0xffa04a, transparent: true, opacity: .7, depthWrite: false, blending: T.AdditiveBlending, fog: false}))), .1, 1.9, 1.1); f.scale.setScalar(.8); g.f = f; return g })
@@ -228,13 +228,13 @@ class Kiyi extends Deniz {
     this.plan = document.createElement('div'); this.plan.id = 'plan21'; document.body.classList.add('kiyi21'); this.plan.style.cssText = 'position:fixed;bottom:16%;left:50%;transform:translateX(-50%);text-align:center;white-space:pre-line;color:#fff6d7;padding:.7em 1.3em;max-width:65vw;background:#101b25ed;border:1px solid #c7a068;border-radius:9px;font:600 clamp(12px,1.4vw,20px)/1.45 system-ui;pointer-events:none;z-index:4'; this.plan.hidden = true; document.getElementById('hud').append(this.plan)
     this.adim21 = p?.adim || 0; this.iler = 0; this.sure = 0; this.sonBos = V(); this.hedef = null; this.metin = ''; this.durum = 'oyna'; this.kBin = 0; this.ruzK = 1; this.olay = 0; K.h.goster(true); this.op = 1
     // her aşamanın başlangıç hâli
-    const son9 = k > 83, kopr = this.S9.kop; this.asili = k === 85 || k === 86 && !(this.adim21 > 0); this.fenS = k > 86 ? (kay?.fener || [0, 0, 0]).slice() : [0, 0, 0]; if (k === 88) this.fenS = [9, 9, 9]
+    const son9 = k > 83, kopr = this.S9.kop; this.asili = k === 84 && this.adim21 > 3 || k === 85 || k === 86 && !(this.adim21 > 0); this.fenS = k > 86 ? (kay?.fener || [0, 0, 0]).slice() : [0, 0, 0]; if (k === 88) this.fenS = [9, 9, 9]
     if (k >= 85) { kopr[0].a = kopr[0].h = 0 } if (k >= 86) this.sz = S1; if (k >= 87 || k === 86 && this.adim21 > 1) kopr[1].a = kopr[1].h = 1; if (k === 84) kopr[0].a = kopr[0].h = this.adim21 > 1 ? 1 : 0
     if (son9) for (const q of this.kucuk) q.v = q.hd = 0; this.F.forEach((f, i) => { f.h = f.v = k === 83 ? 1 : k < 86 ? i === 1 ? 0 : 1 : k === 88 ? 1 : 0; f.kap = f.kapH = f.h && k === 88 ? 0 : 1; f.s = 0 }); if (k >= 87) { this.F.forEach((f, i) => { f.s = this.fenS[i]; if (f.s >= 9) { f.h = f.v = 1; f.kap = f.kapH = 0 } }); this.fitil = this.F[1].s > 0 ? 1 : 0 } if (k === 88 || this.F[1].s > 1) this.olukA = 1
     if (k >= 86) this.koy.P.forEach((q, i) => { q.kap = q.hedef = k === 88 && this.adim21 > 3 ? 0 : k > 86 || this.adim21 > 0 ? 1 : 0; this.koy.yaz(i) })
     if (k >= 87) { this.kad.pos.set(8.6, RY, 24.4); this.kad.yaw = 2.6 } if (k === 88) this.tekU = this.adim21 > 1 ? 1 : 0; if (k === 88 && this.adim21 > 3) this.baglandi = 1
     const yer = {83: [0, -78, 0], 84: [0, -40, 0], 85: [.3, this.sz - .6, 0], 86: [.2, this.sz + .6, 0], 87: [-5.4, 37.6, -2], 88: [10, 26, 1.2]}[k]; let [x, z, yaw] = yer
-    if (p?.oyuncu && ![85].includes(k) && !(k === 86 && !this.adim21) && [p.oyuncu.x, p.oyuncu.z, p.oyuncu.yaw].every(Number.isFinite) && this.olur(p.oyuncu.x, p.oyuncu.z) && hypot(p.oyuncu.x, p.oyuncu.z - this.sz) > 4.2) ({x, z, yaw} = p.oyuncu)
+    if (p?.oyuncu && ![85].includes(k) && !(k === 86 && !this.adim21) && [p.oyuncu.x, p.oyuncu.z, p.oyuncu.yaw].every(Number.isFinite) && this.olur(p.oyuncu.x, p.oyuncu.z) && hypot(p.oyuncu.x, p.oyuncu.z - this.sz) > 4.2 && !(k > 86 && p.oyuncu.z < 0)) ({x, z, yaw} = p.oyuncu)
     this.salYaz(0); Object.assign(m, {x, z, yaw}); m.y = this.zemin(x, z) ?? this.kumY(x, z); this.sonBos.set(x, m.y, z); K.koy(x + 1.02 * cos(yaw) + .1 * sin(yaw), z - 1.02 * sin(yaw) + .1 * cos(yaw), yaw); if (k === 85 || k === 86 && !this.adim21) this.kBin = 1; if (k > 83) K.otur('dur', 0); else K.otur('otur', 0)
     this.isikAn = 1; this.hvH = 1; this.o.bak(yaw); this.git('oyna'); if (k === 83 && !p) this.git('giris', true); this.o.snap(); this.gorevAc(); if (this.adim21 > 3 && k === 88) this.aydin = 1; if (k === 88 && this.adim21 > 3) { this.koca.pos.set(31.2, RY, 24); this.kad.pos.set(30.3, RY, 24.3) }
     this.adimAna(0, false, 0, 0)
@@ -269,7 +269,11 @@ class Kiyi extends Deniz {
   /* salda kamera halat hizasına gelirse güverteye doğru çekilir: kalın halat ekranın önünden geçmez */
   kamSinir(p) { const s = this.sz; if (p.x > .95 && p.x < 2.8 && p.y > 1.9 && p.y < 3.6 && abs(p.z - s) < 9) p.x = p.x < 1.9 || this.saldaMi ? .95 : 2.8 }
   hiz() { return this.tutar || this.B.k > 87 ? 0 : 1 / 720 }
-  kamYer(x, z) { return max(this.kumY(x, z), dalga(x, z) + .3, super.zemin(x, z) ?? -9) }
+  /* oyuncu saldayken kol kalkık tahtanın üstünden aşar, korkuluğun dışında güverteden yüksekte kalır: tahta ve ip gövdeyi kapatmaz */
+  kamYer(x, z) {
+    let y = max(this.kumY(x, z), dalga(x, z) + .3, super.zemin(x, z) ?? -9); const K = this.salK || 0, d = z - this.sz; if (K < .01 || abs(d) > 9) return y; const u = this.S9.ust
+    y = max(y, u - .4 + K * (1.25 * us(1.35, 1.75, max(abs(x), abs(d) - .65)))); for (const q of this.S9.kop) if (q.a < .8) y = max(y, u - .4 + K * 1.8 * (1 - q.a) * us(.95, .62, abs(x)) * us(.55, .3, abs(d * q.s - 2.5))); return y
+  }
   govdeleri(p, B) {
     const s = this.S9; if (abs(p.z - this.sz) < 9) { const n = (x, y, z) => s.nokta(x, y, z); for (const z of [-1.75, 1.75]) B.push([n(1.64, .6, z), n(1.66, 2.9, z), .2]); B.push([n(-1.18, .7, -.35), n(-1.18, 1.25, -.35), .5], [n(-1.5, .3, 0), n(1.5, .3, 0), .4]); for (const q of [-1, 1]) B.push([n(q * 1.66, 1.1, -2.2), n(q * 1.66, 1.1, 2.2), .12]) }
     for (const a of [this.kad, this.koca, ...this.taf]) if (a.e.visible && a.pos.distanceToSquared(p) < 40) B.push([V(a.pos.x, a.pos.y + .3, a.pos.z), V(a.pos.x, a.pos.y + 1.6, a.pos.z), .42])
@@ -303,7 +307,7 @@ class Kiyi extends Deniz {
     if (!this.op) return; this.dt19 = dt; this.bas19 = E && !this.el19; this.el19 = E; this.hedef = null; this.metin = ''; this.bakP = null; this.eyl = null; const k = this.B.k, h = this.durum, t = this.sure += dt
     if (this.sus19 && this.t > this.sus19) { this.o.konus(null); this.sus19 = 0; this.kad.konus = 0 }
     this.gozKapak.style.opacity = 0; this.plan.hidden = !(this.planT > this.t) || this.sus19 > 0 || this.tutar && !this.kolTut; this.o.env.kilit = this.tutar && !this.cik9 || this.asili ? 1 : 0
-    this.salAdim(dt, h === 'dumen' ? ix : 0, h === 'dumen' ? iy : 0)
+    this.salK = (this.salK || 0) + ((this.saldaMi ? 1 : 0) - (this.salK || 0)) * son(4, dt); this.salAdim(dt, h === 'dumen' ? ix : 0, h === 'dumen' ? iy : 0)
     if (h !== 'oyna') this['f_' + h](dt, t, ix, iy); else if (!this.cik9) this['a' + k](dt)
     this.cevre(dt); this.kopAdim(dt); this.kisiAdim(dt)
     if (!this.tutar && k < 88 && (this.bedT = (this.bedT ?? 95) - dt) < 0 && !this.sus19) { this.bedT = 260; this.o.beddua() }
@@ -380,7 +384,7 @@ class Kiyi extends Deniz {
   f_dumen(dt, t, ix, iy) {
     const m = this.o.me, p = this.sal(0, -1.22), yr = this.sz < CIZGI ? 1 : -1, geri = this.B.k > 85; m.x += (p.x - m.x) * son(9, dt); m.z += (p.z - m.z) * son(9, dt); m.y = this.S9.ust; this.sonBos.set(m.x, m.y, m.z); m.yaw += wrap(PI - m.yaw) * son(7, dt); this.o.yurudu(dt, 0); this.eyl = ['dumen']
     const iler = geri && this.don21 ? -1 : 1, yan = yr * iler, kal = abs((iler > 0 ? S1 : S0) - this.sz); this.gosYaz((this.dum + 1) / 2, yan > 0 ? .58 : 0, yan > 0 ? 1 : .42); this.hedef = V(0, 1, iler > 0 ? RIHTIM : ISKELE)
-    const dog = this.dum * yan > .75, sag = this.o.touch ? 'sağa' : 'sağa (D)', sol = this.o.touch ? 'sola' : 'sola (A)'; this.metin = kal < 9 ? abs(this.sv) > 1 ? this.o.touch ? 'Rıhtım yaklaştı: geri çek, frenle' : 'Rıhtım yaklaştı: S ile frenle' : 'Yavaşça yanaş' : this.kilit && !dog ? 'Akıntı döndü! Dümeni ' + (yan > 0 ? sag : sol) + ' kır' : !dog ? 'Dümeni ' + (yan > 0 ? sag : sol) + ' kır, akıntıyı yakala' : abs(this.sz - CIZGI) < 6 && (CIZGI - this.sz) * iler > 0 ? 'Köpük çizgisinde akıntı dönüyor, hazır ol' : 'Akıntı salı götürüyor. ' + this.el('Dümeni bırak')
+    const dog = this.dum * yan > .75, sag = this.o.touch ? 'sağa' : 'sağa (D)', sol = this.o.touch ? 'sola' : 'sola (A)'; this.metin = kal < 9 ? abs(this.sv) > 1 ? this.o.touch ? 'Rıhtım yaklaştı: geri çek, frenle' : 'Rıhtım yaklaştı: S ile frenle' : 'Yavaşça yanaş' : this.kilit && !dog ? 'Akıntı döndü! Dümeni ' + (yan > 0 ? sag : sol) + ' kır' : !dog ? 'Dümeni ' + (yan > 0 ? sag : sol) + ' kır, akıntıyı yakala' : abs(this.sz - CIZGI) < 6 && (CIZGI - this.sz) * iler > 0 ? 'Köpüğe ' + Math.ceil(abs(this.sz - CIZGI)) + ' m, akıntı orada dönüyor' : 'Akıntı salı götürüyor. ' + ((CIZGI - this.sz) * iler > 0 ? 'Köpüğe ' + Math.ceil(abs(this.sz - CIZGI)) + ' m' : this.el('Dümeni bırak'))
     this.bogaz(); if (this.bas19 && t > .4) { this.git('oyna') }
   }
   gosYaz(v, a, b) { this.gosI.style.left = 100 * clamp(v) + '%'; this.gosY.style.left = 100 * a + '%'; this.gosY.style.width = 100 * (b - a) + '%' }
@@ -405,10 +409,17 @@ class Kiyi extends Deniz {
   /* ---------- 87: üç fener ---------- */
   a87() {
     const m = this.o.me; if (this.asili) { this.metin = 'Fenerin salda asılı kaldı'; this.hedef = this.sal(-.55, 1.45); if (this.saldaMi) this.fenerAl(); return }
+    if (this.saldaMi && this.kopIndir()) return
     const kal = this.F.filter(f => f.s < 9); if (!kal.length) { this.git('uc', true); return }
-    let f = null, e = 1e9; for (const q of kal) { const d = hypot(m.x - FEN[q.i][0], m.z - FEN[q.i][1]) - (q.s ? 9 : 0) - (q === this.sonF ? 1.5 : 0); if (d < e) { e = d; f = q } } this.sonF = f; this['fen' + f.i](f, m)
+    let f = null, e = 1e9; for (const q of kal) { const d = hypot(m.x - FEN[q.i][0], m.z - FEN[q.i][1]) - (q.s ? 4 : 0) - (q === this.sonF ? 1.5 : 0); if (d < e) { e = d; f = q } } this.sonF = f; this['fen' + f.i](f, m)
     // sala geri dönmek serbest
-    if (this.saldaMi && e > 9) this.dumenDon()
+    const u = this.ucta; if (this.saldaMi) { if (u < 1 || e > 9) { if (u < 1) { this.hedef = this.sal(0, -1.28); this.metin = 'Fenerler karşıda. Dümene geç' } this.dumenDon() } } else if (m.z < 0) { this.hedef = this.sal(.3, .2); this.metin = 'Fenerler karşıda. Sala dön' }
+  }
+  /* sal hangi uçta duruyor: 0 iskele, 1 rıhtım, -1 boğazda. Yanaşınca o ucun tahtası yeniden indirilir */
+  get ucta() { return abs(this.sv || 0) > .1 ? -1 : abs(this.sz - S1) < .03 ? 1 : abs(this.sz - S0) < .03 ? 0 : -1 }
+  kopIndir() {
+    const i = this.ucta, q = this.S9.kop[i]; if (!q || q.h) return false
+    const y = q.s; this.bakP = this.S9.nokta(.2, 0, y * 3); this.eyl = ['ikiel', this.S9.nokta(.2, 1.5, y * 2.5)]; if (this.is(this.sal(.25, y * 1.6), i ? 'Tahta köprüyü rıhtıma indir' : 'Tahta köprüyü iskeleye indir', .9, 1.1)) { q.h = 1; this.yola = 0; this.iler = 0; snd.play('o_gicirti', .6) } return true
   }
   dumenDon() { const p = this.sal(0, -1.28), m = this.o.me; if (mes(m, p) < 1.1) { this.don21 = this.sz > 0; this.dumenIs() } }
   yak(f) { f.h = 1; snd.play('o_cakmak', .8); }
@@ -455,8 +466,8 @@ class Kiyi extends Deniz {
     const m = this.o.me, p = V(BAGLA[0], RY, BAGLA[1]); m.x += (p.x - m.x) * son(6, dt); m.z += (p.z - m.z) * son(6, dt); m.y = RY; this.sonBos.set(m.x, m.y, m.z); this.o.yurudu(dt, 0); m.yaw += wrap(yon(m, this.tek[0].position) - m.yaw) * son(5, dt); this.tekU = min(1, this.tekU + dt * .13 * (this.tekU < .9 ? 1 : .6)); this.eyl = ['bekle']; this.hedef = null
     if (t < 1.1) this.o.bak(this.o.bakis() + wrap(yon(m, {x: YANAS[0], z: YANAS[1]}) - this.o.bakis()) * son(5, dt)) // ip gelecek yana bakılır, sonra fare serbest
     if (this.tekU < 1) { this.metin = 'Tekne yanaşıyor…'; this.at9 = null; return }
-    const a = this.at9 ||= {t: -.9}; a.t += dt; const u = a.t / 1.3, gen = .12 + .05 * (this.atN || 0); this.metin = u < 0 ? 'İp geliyor, hazır ol' : u < .78 - gen ? 'Bekle…' : u > 1.12 + gen ? 'İp suya düştü, yeniden atıyor…' : this.o.touch ? 'Şimdi! El: yakala' : 'Şimdi! E: yakala'
-    if (this.bas19 && u > .05) { if (u > .78 - gen && u < 1.12 + gen) { this.at9 = null; this.elIp = 1; snd.play('k_kapan', .35, 1.6); this.adim21 = 2; this.git('cek', true); this.cekU = 0; return } this.o.hint('Erken davrandın, ip yaklaşınca yakala', 2) }
+    const a = this.at9 ||= {t: -.9}; a.t += dt; const u = a.t / 1.3, gen = .12 + .05 * (this.atN || 0); if (this.bas19 && u > .05 && u <= .78 - gen) a.erk = a.t; this.metin = u < 0 ? 'İp geliyor, hazır ol' : a.erk && u < .78 - gen ? 'Erken davrandın, ip yaklaşınca yakala' : u < .78 - gen ? 'Bekle…' : u > 1.12 + gen ? 'İp suya düştü, yeniden atıyor…' : this.o.touch ? 'Şimdi! El: yakala' : 'Şimdi! E: yakala'
+    if (this.bas19 && u > .05) { if (u > .78 - gen && u < 1.12 + gen) { this.at9 = null; this.elIp = 1; snd.play('k_kapan', .35, 1.6); this.adim21 = 2; this.git('cek', true); this.cekU = 0; return } }
     if (u > 1.15 + gen && !a.d) { a.d = 1; this.atN++; snd.play('su_kabar', .6); this.o.hint('İp suya düştü. Bir daha atıyor', 2) } if (u > 2.1) this.at9 = null
   }
   f_cek(dt, t) {
