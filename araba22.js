@@ -33,7 +33,7 @@ export const ARABA22 = {
   /* yolda sürüş */
   arSur(dt, v) { const C = this.C; C.v += (v - C.v) * son(1.6, dt); if (C.v < .02) C.v = 0; C.s = min(C.yol.L, C.s + C.v * dt); const p = C.yol.at(C.s); C.h.set(p.x, 0, p.z); C.yaw += wrap(p.yaw - C.yaw) * son(7, dt); this.arCek() },
   arYaz(dt) {
-    const C = this.C, {h, a} = C, yw = atan2(h.x - a.x, h.z - a.z), c = cos(yw), s = sin(yw), yL = this.kumY(a.x + c * 1.02, a.z - s * 1.02), yR = C.sag ?? this.kumY(a.x - c * 1.02, a.z + s * 1.02), yh = this.kumY(h.x, h.z), ya = (yL + yR) / 2, k = C.ilk ? 1 : son(9, dt); C.ilk = 0
+    const C = this.C, {h, a} = C, yw = atan2(h.x - a.x, h.z - a.z), c = cos(yw), s = sin(yw), yL = this.kumY(a.x + c * 1.02, a.z - s * 1.02), yR = max(C.sag ?? this.kumY(a.x - c * 1.02, a.z + s * 1.02), this.B.k === 91 ? yL - .1 : -9) /* çöken kenarda yatıklığı C.ek verir */, yh = this.kumY(h.x, h.z), ya = (yL + yR) / 2, k = C.ilk ? 1 : son(9, dt); C.ilk = 0
     const ro = atan2(yL - yR, 2.04) + C.ek, pi = atan2(yh - ya, ARA); C.rl += (ro - C.rl) * k; C.pt += (pi - C.pt) * k; C.yy = C.yy === undefined || k === 1 ? ya : C.yy + (ya - C.yy) * son(14, dt); const sr = C.v > .2 ? .006 * sin(this.t * 9) * min(1, C.v / 3) : 0
     const eski = this.arY; this.arY = yw; this.arQ.setFromEuler(new T.Euler(-C.pt, yw, C.rl + sr, 'YXZ')); this.arM.compose(V(a.x, C.yy + C.dy, a.z), this.arQ, V(1, 1, 1)); this.arb.position.set(a.x, C.yy + C.dy, a.z); this.arb.quaternion.copy(this.arQ); this.arD = dt ? wrap(yw - eski) : 0
     for (const t of this.arb.tk) t.rotation.x = C.don; const H = this.atK, on = H.a.ad, v = abs(C.v); H.pos.set(h.x, yh, h.z); H.yaw = C.yaw; const f = 1.1, e = atan2(this.kumY(h.x + f * sin(C.yaw), h.z + f * cos(C.yaw)) - this.kumY(h.x - f * sin(C.yaw), h.z - f * cos(C.yaw)), 2 * f); H.egim += (-e - H.egim) * k
@@ -42,7 +42,7 @@ export const ARABA22 = {
     for (const q of [0, 1]) this.yuk[q].forEach((e, i) => { const [z, y] = YUVA(i); const x = e.kx ?? (q ? -.5 : .5), r = PI / 2 + .1 * sin(e.i * 5); if (e.p0) { e.u = min(1, e.u + dt * 2.4); const t = this.arN(x, TAB + y, z); e.position.lerpVectors(e.p0, t, e.u); e.position.y += .5 * sin(PI * e.u); e.quaternion.slerp(new T.Quaternion().copy(this.arQ).multiply(new T.Quaternion().setFromAxisAngle(YA, r)), e.u); if (e.u >= 1) e.p0 = null } else yer(e, x, TAB + y, e.kz ?? z, r) })
     const L = this.sanL; if (this.sanA.visible) yer(this.sanA, L.x, TAB + .01 + L.y, L.z, L.yaw); snd.dongu('at_teker', v > .2 && this.B.k !== 94 ? min(.32, .10 * v) * (this.bin9 ? 1 : us(40, 8, mes(this.o.me, a))) : 0)
     if (v > .5 && (this.nalT = (this.nalT || 0) - dt) < 0) { this.nalT = H.a.ad === 'kos' ? .30 : .52; const g = us(34, 4, mes(this.o.me, h)); if (g > .02) snd.play('adim_tas' + (Math.random() * 4 | 0), .32 * g, .7 + .1 * Math.random()) }
-    this.salQ.copy(this.arQ).multiply(new T.Quaternion().setFromAxisAngle(YA, -yw))
+    if (this.bin9) this.salQ.copy(this.arQ).multiply(new T.Quaternion().setFromAxisAngle(YA, -yw))
   },
   /* denge: sol artı, sağ eksi */
   denge() { const t = l => l.reduce((a, e) => a + e.ag, 0); return [t(this.yuk[0]), t(this.yuk[1])] },
@@ -101,7 +101,7 @@ export const ARABA22 = {
   },
   parcaUzak([a, b, c, d], x, z) { const X = c - a, Z = d - b, t = clamp(((x - a) * X + (z - b) * Z) / (X * X + Z * Z)); return hypot(x - a - t * X, z - b - t * Z) },
   /* oyuncu eyerde */
-  atUst() { const a = this.atB, m = this.o.me, e = a.nokta('eyer'), q = a.e.quaternion; const p = e.add(V(0, -.93, 0).applyQuaternion(q)); m.x = p.x; m.y = p.y; m.z = p.z; m.yaw = a.yaw; this.sonBos.set(p.x, p.y, p.z); this.salQ.copy(q).multiply(new T.Quaternion().setFromAxisAngle(YA, -a.yaw)) },
+  atUst() { const a = this.atB, m = this.o.me; a.yaz(); const e = a.nokta('eyer'), q = a.e.quaternion; const p = e.add(V(0, -.93, 0).applyQuaternion(q)); m.x = p.x; m.y = p.y; m.z = p.z; m.yaw = a.yaw; this.sonBos.set(p.x, p.y, p.z); this.salQ.copy(q).multiply(new T.Quaternion().setFromAxisAngle(YA, -a.yaw)) },
   heybeYaz() { const a = this.atS, h = this.heybe; h.visible = a.e.visible; if (!h.visible) return; h.position.copy(a.nokta('eyer').add(V(0, .03, -.34).applyQuaternion(a.e.quaternion))); h.quaternion.copy(a.e.quaternion) }
 }
 void yon

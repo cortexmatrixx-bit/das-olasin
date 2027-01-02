@@ -60,7 +60,7 @@ const DN = {}; export function dongu(n, g = 0) {
   if (Math.abs(g - d.g) < .012 && !(g === 0 && d.g)) return; if (g === d.g) return; d.g = g; d.G.gain.setTargetAtTime(g, ac.currentTime, g ? .3 : .15); if (g === 0) { d.s.stop(ac.currentTime + 1.2); delete DN[n] }
 }
 /* bölüm müziği: biri biterken öteki yavaşça girer. Döngüler başı sonu birleşik yazıldı */
-/* sahnelerin ortak aksiyon müziği; yapi9.js aksiyon() seçer. Beste özgün, çalgılar VSCO 2 CE (CC0): kaynak-model/v2/bolum12-ses/muzik.py */ export const AKS_MUZ = ['mz_aksiyon', 'mz_gizli', 'mz_sakin']; const MZ_DON = new Set(['mz_savas', 'mz_aksiyon', 'mz_gizli']);
+/* sahnelerin ortak aksiyon müziği; yapi9.js aksiyon() seçer. Beste özgün, çalgılar VSCO 2 CE (CC0): kaynak-model/v2/bolum12-ses/muzik.py */ export const AKS_MUZ = ['mz_aksiyon', 'mz_gizli', 'mz_sakin']; const MZ_DON = new Set(['mz_savas', 'mz_aksiyon', 'mz_gizli', 'f22_dugun']);
 let mz = null; export function muzik(n, g = .35) {
   if (!ac || (mz?.n === n && Math.abs(mz.g - g) < .01) || (!mz && !n)) return; const t = ac.currentTime; if (mz?.n === n) { mz.g = g; mz.G.gain.setTargetAtTime(g, t, .5); return } if (mz) { mz.G.gain.cancelScheduledValues(t); mz.G.gain.setTargetAtTime(0, t, .55); mz.s.stop(t + 3); mz = null } if (!n || !buf[n]) return
   const s = ac.createBufferSource(), G = ac.createGain(); s.buffer = buf[n]; s.loop = MZ_DON.has(n); G.gain.value = 0; G.gain.setTargetAtTime(g, t, n === 'mz_savas' || n === 'mz_aksiyon' ? .35 : 1.2); s.connect(G).connect(mzYol()); s.start(); mz = { n, g, s, G }
