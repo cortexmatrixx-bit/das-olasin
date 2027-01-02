@@ -51,6 +51,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 | `ev.js`, `koyev.js`, `yikik.js`, `cesme.js` | zirvedeki ev; köy evi; yıkık ev; çeşme |
 | `ipler.js`, `kanat.js`, `yapim7.js`, `sihir.js` | kopan ipler; kanat; kanat yapımı; sihirli harita |
 | `yuzme.js`, `fok.js`, `batik.js` | deniz (17'den beri): dalga ve su yüzü (`SU`, `dalga`, `uBd` tek büyük dalga), su altı ışığı (`suAlti`, `kumMat`), yüzen oyuncu (`Yuzucu`, hareketler `model/yuz.json`); fok, yavru, köpekbalığı (`Yuzen`); batık gemi, yosun, balık sürüsü, kaya, kemer. Denizde geçen sahnenin sınıfı `Deniz` (bolum17.js) |
+| `kol.js` | KAMERA KOLU, 3. bölümden beri oynanan her sahnenin ve 19-20 filmlerinin kamerası: `adim` oyuncunun başından istenen yere uzanır, yüzeye, gövdeye, yere değmeden durur; dar yerde açık yön arar; `film` çekim başında açık açı seçer. Kamera hatasında sahneye sayı ekleme, buraya bak. Sahne kancaları: `kolYok = 1` (eski `darKam`), `kolGercek` (daireler yerine gerçek yüzeyler), `filmKolu`, `kamYer(x,z)`, `yakinAgaclar`, `govdeleri(p,B)`. Araya giren yaprak ve gövde noktalanarak saydamlaşır (`SAY.uSy`, `orman.js`). `Engel` (bolum3.js) `basla()`dan SONRA kurulur (`engelKur`), ince ip ve eğrelti sayılmaz (`userData.ince`), `hazirCok` kayaları sayılır; `Engel.govde` 19-20'de oyuncuyu gerçek yüzeylerden dışarıda tutar (`adaSinir`) |
 | `hedef.js` | görev çemberi: sahne `isYeri()` ile sıradaki işin yerini söyler (`[x, z, y?, yarıçap?]` listesi ya da null), `Yolcu.ciz` çizer |
 | `kalp.js`, `fener.js`, `kar.js`, `kart.js` | altın kalp; yol fenerleri; kar, çam, alev, kızak; paylaşım kartı |
 | `oda.js`, `yaris.js`, `sohbet.js`, `yarishava.js` | bağlantı; yarış; sesli konuşma; yarış dağlarının havası |
@@ -97,6 +98,7 @@ Ayrıntı proje notlarındadır (`/channel_private/`, aşağıda "not:" ile gös
 - Yayın: `bash $D/avci/ver.sh "mesaj"`. İki sohbet aynı anda çalışıyorsa `ver8.sh` (önce `pull --rebase`). İçindeki oturum satırını kendininkiyle değiştir.
 - Sözdizimi: dosyayı `.mjs` adıyla kopyalayıp `node --check`.
 - Hata taraması: `SURE=200 bash $D/avci/tara/tara.sh "<bölümler>" "<tohumlar>" 4` botu dürterek oynatır; sıçrama, sıkışma, geri dönüş döngüsü, kamera ve hata yazar (`/tmp/t`). Yeni bölüme `bNbot.cjs` ve `tara.sh` içine sahne numaraları gerekir.
+- Kamera ve iç içe geçme: `avci/kamera/kos2.sh <etiket> <sn>` (serbest gezme ve hızlı fare, `gez.cjs` + bağımsız denetçi `izle.js`), `filmler.sh <etiket> "<sahneler>" <sn>` (her çekimden resim), `acik.cjs <bölüm> <kısım>` (oyuncunun parçaya girebildiği yerler), `kars.cjs` (eski ve yeni görüntü).
 - Bölüm denemesi: `export OYUN=/home/user/das-olasin; node $D/avci/bNbot.cjs <w|m> <sahne>` (`OYUN` verilmezse eski ayna denenir). Telefon yükü: `ucgN.cjs`.
 - `CLAUDE.md` ve `.vercelignore` siteye, aynaya, zip'e ve uygulamaya girmez (`esit.py`, `zipla.py`, `hazirla.py` atlar).
 

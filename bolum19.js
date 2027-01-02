@@ -1120,6 +1120,9 @@ export class Ada extends Fener{
     this.git('kur',false,yon(m,y.bitti?q.kazikY:this.merkez));this.o.snap();this.isaretle()
   }
   gece(dt,t){
+    // Merdivenin dibinden başlarsa gövde ağacın ve basamakların içinde kalmasın.
+    const ag=this.agacDip,me=this.o.me,l=mes(me,ag)
+    if(l<1.75){const k=2.5/(l||1);me.x=ag.x+(me.x-ag.x)*k+1.1;me.z=ag.z+(me.z-ag.z)*k;me.y=this.kumY(me.x,me.z);this.o.snap()}
     this.aydin=Math.max(0,this.aydin-dt*.06)
     // Doğrudan geceyi açınca ses henüz çözümlenmemiş olabilir.
     if(!this.soz19&&!snd.kayitBoyu('f19_dayan')&&(this.sesBekle19=(this.sesBekle19||0)+dt)<3){
