@@ -59,7 +59,7 @@ export const yukle21 = async o => {
 // Kırık çizgiye uzaklık ve oradaki yükseklik
 function izde(l, x, z) { let b = 1e9, y = 0; for (let i = 1; i < l.length; i++) { const [a, c, h = 0] = l[i - 1], [d, e, k = 0] = l[i], X = d - a, Z = e - c, t = clamp(((x - a) * X + (z - c) * Z) / (X * X + Z * Z)), r = hypot(x - a - t * X, z - c - t * Z); if (r < b) { b = r; y = mix(h, k, t) } } return [b, y] }
 
-class Kiyi extends Deniz {
+export class Kiyi extends Deniz {
   get kenar9() { return 1 } get kolGercek() { return true } get filmKolu() { return true }
   /* ---------- yeryüzü ---------- */
   yuk(x, z) {

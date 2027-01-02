@@ -54,7 +54,7 @@ const TEK = { hazir: 1, atil: 1, isir: 1, ulu: 1, kork: 1 };
 
 /* ---------- at arabası: iki tekerlek ayrı döner, oklar atın yanına uzanır. Sıfır noktası dingilin altında yerde, ön +z ---------- */
 const TR = .62, TAB = .975, OTY = .42, KVX = -.36, OYX = .36, OZ = .92, AZ = 1.27; /* sürücü yeri solda: oyuncu oturur (OZ), dövüşürken ayağa kalkar (AZ); kervancı sağında */
-function atArabasi(B, R, demir) {
+export function atArabasi(B, R, demir) {
   const G = new THREE.Group(), S = new THREE.Group(), kr = (g, a, b, e, m = B.tk, y) => { const k = kirisE(a, b, e, m, R, y); g.add(k); return k }, th = (w, h, l, x, y, z, m = B.tm) => { const t = new THREE.Mesh(kalasGeo(w, h, l, R), m); t.position.set(x, y, z); t.castShadow = t.receiveShadow = true; S.add(t); return t };
   for (let i = 0; i < 6; i++) th(.245, .05, 3.06, -.625 + i * .25, TAB - .025, .02); for (const z of [-1.3, -.4, .5, 1.4]) kr(S, V(-.80, TAB - .10, z), V(.80, TAB - .10, z), .09);
   for (const s of [-1, 1]) { kr(S, V(s * .52, TAB - .2, -1.35), V(s * .52, TAB - .2, 1.45), .11); for (const z of [-1.42, -.5, .42, 1.34]) kr(S, V(s * .79, TAB - .12, z), V(s * .87, TAB + .62, z), .065); kr(S, V(s * .815, TAB + .18, -1.5), V(s * .815, TAB + .18, 1.42), .045, B.tm, .17); kr(S, V(s * .85, TAB + .47, -1.5), V(s * .85, TAB + .47, 1.42), .045, B.tm, .13);
