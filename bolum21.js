@@ -266,13 +266,17 @@ class Kiyi extends Deniz {
   kurtCarp(K) { this.koy.carp(K, .3); for (const [p, r] of this.duvar) { const d = hypot(K.x - p.x, K.z - p.z), R = r + .12; if (d < R && d > .01) { K.x = p.x + (K.x - p.x) * R / d; K.z = p.z + (K.z - p.z) * R / d } } }
   yakinAgac(x, z) { return (this.B.ag.l || []).filter(a => abs(a.x - x) < 2 && abs(a.z - z) < 2) }
   dolu() { return false } kisalt() { }
-  /* salda kamera halat hizasına gelirse güverteye doğru çekilir: kalın halat ekranın önünden geçmez */
-  kamSinir(p) { const s = this.sz; if (p.x > .95 && p.x < 2.8 && p.y > 1.9 && p.y < 3.6 && abs(p.z - s) < 9) p.x = p.x < 1.9 || this.saldaMi ? .95 : 2.8 }
+  /* halat kameranın önünden geçmez: kamera sağdayken bakış çizgisi halatın ya altından ya üstünden gider, geçiş yumuşaktır (sıçramaz) */
+  kamSinir(p) {
+    const m = this.o.me, w = us(.9, 1.6, p.x) * us(9.5, 7.5, abs(p.z - this.sz)) * us(1.5, 1.1, m.x), g = m.y + 1.1, yc = p.x > 1.86 ? g + (p.x - m.x) / (1.86 - m.x) * (2.6 - g) : 2.6, B = .5
+    if (w > 0) { if (abs(p.y - yc) > B || !this.kaS) this.kaS = p.y > yc ? 1 : -1; const d = yc + this.kaS * B - p.y; this.kaH = d * this.kaS > 0 ? d * w : 0 } else this.kaH = this.kaS = 0
+    this.kaO = (this.kaO || 0) + (this.kaH - (this.kaO || 0)) * son(10, this.dt19 || .016); p.y = max(p.y + this.kaO, this.kamYer(p.x, p.z) + .2)
+  }
   hiz() { return this.tutar || this.B.k > 87 ? 0 : 1 / 720 }
   /* oyuncu saldayken kol kalkık tahtanın üstünden aşar, korkuluğun dışında güverteden yüksekte kalır: tahta ve ip gövdeyi kapatmaz */
   kamYer(x, z) {
     let y = max(this.kumY(x, z), dalga(x, z) + .3, super.zemin(x, z) ?? -9); const K = this.salK || 0, d = z - this.sz; if (K < .01 || abs(d) > 9) return y; const u = this.S9.ust
-    y = max(y, u - .4 + K * (1.25 * us(1.35, 1.75, max(abs(x), abs(d) - .65)))); for (const q of this.S9.kop) if (q.a < .8) y = max(y, u - .4 + K * 1.8 * (1 - q.a) * us(.95, .62, abs(x)) * us(.55, .3, abs(d * q.s - 2.5))); return y
+    y = max(y, u - .4 + K * (1.25 * us(1.35, 1.75, max(abs(x), abs(d) - .65)))); for (const q of this.S9.kop) if (q.a < .8) y = max(y, u - .4 + K * 1.8 * (1 - q.a) * us(.95, .62, abs(x)) * us(2.08, 2.3, d * q.s) * us(3.4, 2.75, d * q.s)); return y
   }
   govdeleri(p, B) {
     const s = this.S9; if (abs(p.z - this.sz) < 9) { const n = (x, y, z) => s.nokta(x, y, z); for (const z of [-1.75, 1.75]) B.push([n(1.64, .6, z), n(1.66, 2.9, z), .2]); B.push([n(-1.18, .7, -.35), n(-1.18, 1.25, -.35), .5], [n(-1.5, .3, 0), n(1.5, .3, 0), .4]); for (const q of [-1, 1]) B.push([n(q * 1.66, 1.1, -2.2), n(q * 1.66, 1.1, 2.2), .12]) }
