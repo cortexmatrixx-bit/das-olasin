@@ -28,7 +28,8 @@ export const GOREV = [null, ['Sisli Orman', 'Doğru yolu bul ve ormanı geç.'],
   /* 16. bölüm (bolum16.js) */ ['Issız İstasyon', 'Köpeğin güvenini kazan.'], ['Çığ Yolu', 'Karabaş’ın burnuna güven.'], ['Ayaz Gecesi', 'Ateş yak, donma.'], ['Kaçan Tren', 'Kazana su doldur, makası çevir, trene yetiş.'], ['Vagonların Üstü', 'Çatılardan öne geç, tünelde eğil.'], ['Kilitli Kapı', 'Anahtarı Karabaş alacak.'], ['Uçurum', 'Makiniste ulaş, treni durdur.'],
   /* 17. bölüm (bolum17.js, bolum17b.js) */ ['Batan Vagon', 'Vagon su alıyor, bir çıkış bul.'], ['Ağdaki Yavru', 'Karabaş’ı ara, dalıp ağlayan sesi bul.'], ['Batık Gemiler', 'Ana fokun sırtında batıkları geç.'], ['Köpekbalıkları', 'Foka tutun, saldırılardan kaç.'], ['Karabaş', 'Havlamaya doğru yüz.'],
   /* 18. bölüm */ ['Az Kaldı', 'Tahtayı fenere doğru it.'], ['Fenerin Işığı', 'El fenerini yak, merdivenleri çık.'], ['Yıkılan Merdiven', 'Karabaş’ı izle.'], ['Sessiz Kürekler', 'Sessizce kürek çek.'], ['Dişli Kayalar', 'Kayalıkları geç.'], ['Kıyıda Ateş', ''], ['Kopmuş İpler', ''], ['Gözcü Ağacı', ''], ['Beş Tuzak', ''], ['Gece Nöbeti', ''],
-  /* 20. bölüm (bolum20.js) */ ['Balıkçı Ağı', ''], ['Ahşap Kafes', ''], ['Çamurlu Geçit', ''], ['Boş Ağaç Gövdesi', ''], ['Korsan Kaptanı', ''], ['Karabaş’ı Kurtar', ''], ['Yerleşimin Işıkları', '']];
+  /* 20. bölüm (bolum20.js) */ ['Balıkçı Ağı', ''], ['Ahşap Kafes', ''], ['Çamurlu Geçit', ''], ['Boş Ağaç Gövdesi', ''], ['Korsan Kaptanı', ''], ['Karabaş’ı Kurtar', ''], ['Yerleşimin Işıkları', ''],
+  /* 21. bölüm (bolum21.js) */ ['Işıklar Sönüyor', ''], ['Korsanların Salı', ''], ['Boğaz', ''], ['Kapanan Kepenkler', ''], ['Üç Fener', ''], ['Dönenler', '']];
 
 /* ---------- yol ağı: noktalar ve aralarındaki patikalar ---------- */
 export class Yollar {
@@ -204,7 +205,7 @@ export class Yolcu {
   /* Dar yerde kamera. Sahnenin dolu'su varsa çalışır: baştan kameraya giden yol açıksa hiçbir şeye karışmaz. Kapalıysa oyuncuyu tam gösterecek en yakın açıyı arar
      (önce yukarıdan, sonra yandan), oraya yumuşakça döner ve duvarın önünde durur. dönüş: görüş açısına eklenecek derece */
   /* oynarken kamera: kol.js. Kendi kamerasını kuran sahne (kolYok) eski yolda kalır */
-  get kolda() { const s = this.s; return !!s && !s.kolYok && !s.sn && (!s.tutar || !!s.cik9) && !s.kop?.km9 && !s.gozKamerasi }
+  get kolda() { const s = this.s; return !!s && !s.kolYok && !s.sn && (!s.tutar || !!s.cik9 || !!s.kolTut) && !s.kop?.km9 && !s.gozKamerasi }
   kolKam(p, at, dt, es) {
     const S9 = this.s, q = this.dar, { me } = this.o; this.dar = undefined; this.dk = null; this.gz = 0; const d = q?.dolu || (S9.dolu && !S9.kolGercek ? (x, y, z) => S9.dolu(x, y, z) : null);
     this.kolB = this.govdeler(V(me.x, me.y + 1, me.z), dt, true); return this.kol.adim(p, at, dt, es, q?.bas || mix(1.5, .9, me.crouch), S9.kolGercek ? null : d, this.kolB)
