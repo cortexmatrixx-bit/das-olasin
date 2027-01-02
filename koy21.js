@@ -15,6 +15,7 @@ export const grup = (g, x = 0, y = 0, z = 0) => ek(g, new T.Group(), x, y, z)
 export const parca = (g, geo, m, x = 0, y = 0, z = 0) => { const e = ek(g, new T.Mesh(geo, m), x, y, z); e.castShadow = e.receiveShadow = true; return e }
 /* a'dan b'ye yuvarlak çubuk */
 export const sirik = (g, a, b, r, m, n = HAFIF ? 6 : 9, k = .92) => { const e = parca(g, new T.CylinderGeometry(r * k, r, a.distanceTo(b), n), m); e.position.lerpVectors(a, b, .5); e.quaternion.setFromUnitVectors(YA, b.clone().sub(a).normalize()); return e }
+const clampU = v => max(0, min(1, v))
 let HD; export const haleDoku = () => HD ||= (() => { const t = DOKU(128, 128, x => { const g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.35, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128) }); t.kalici = 1; return t })()
 
 /* ---------- köy evleri ---------- */
@@ -84,18 +85,26 @@ export class Koy {
 
 /* ---------- balıkçı kayığı ---------- */
 /* boyuna kaburgalardan örülen gövde: bindirme kaplamalı, baş ve kıç yükselir. Burun +z */
-export function kayik(g, B, {L = 6.2, en = 1.05, renk = [0xd8d2c0, 0x2f5f7a, 0x8a4a34], direk = 1} = {}) {
+export function kayik(g, B, {L = 6.2, en = 1.05, renk = [0xd8d2c0, 0x2f5f7a, 0x8a4a34], direk = 1, kurek = 1} = {}) {
   const K = grup(g), M = (c, o) => gecici(new T.MeshStandardMaterial({roughness: .85, color: c, map: B.T.tahta, ...o})), ns = HAFIF ? 16 : 26, nj = 7, P = [], U = [], C = [], I = [], bo = new T.Color(renk[0]), se = new T.Color(renk[1]), al = new T.Color(renk[2])
-  const gen = t => en * Math.pow(max(0, 1 - Math.pow(abs(t), 2.5)), .72), us9 = t => .62 + .34 * t * t + (t > 0 ? .16 * t * t * t : 0), alt = t => -.34 + .42 * Math.pow(abs(t), 5)
+  const gen = t => en * Math.pow(max(0, 1 - Math.pow(abs(t), 2.5)), .72), us9 = t => .62 + .34 * t * t + (t > 0 ? .16 * t * t * t : 0), alt = t => -.56 + .66 * Math.pow(abs(t), 5)
   for (let i = 0; i <= ns; i++) { const t = i / ns * 2 - 1, b = gen(t), y1 = us9(t), y0 = alt(t); for (const s of [-1, 1]) for (let j = 0; j <= nj; j++) for (const e of [0, 1]) { const u = min(1, (j + e * .999) / (nj + 1)), q = Math.pow(u, .52) * (.97 + (1 - e) * .035); P.push(s * b * q, mix(y0, y1, Math.pow(u, 1.25)), t * L / 2 + .12 * u * Math.sign(t) * t * t); U.push(t * L * .5, u * 2 + j * .31); const c = j === nj ? se : j === nj - 1 ? bo : j < 3 ? al : bo; C.push(c.r, c.g, c.b) } }
   const sat = (nj + 1) * 2, sut = sat * 2; for (let i = 0; i < ns; i++) for (let s = 0; s < 2; s++) for (let j = 0; j < sat - 1; j++) { const a = i * sut + s * sat + j, b = a + sut; s ? I.push(a, a + 1, b, a + 1, b + 1, b) : I.push(a, b, a + 1, a + 1, b, b + 1) }
   const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); G.setAttribute('color', new T.Float32BufferAttribute(C, 3)); G.setIndex(I); G.computeVertexNormals(); const gv = parca(K, G, M(0xffffff, {vertexColors: true, side: T.DoubleSide}))
   const tah = M(0x8a6a48), koyu = M(0x4a3626), sus = grup(K)
   for (const s of [-1, 1]) { const c = new T.CatmullRomCurve3(Array.from({length: 13}, (_, i) => { const t = i / 6 - 1; return V(s * gen(t) * 1.01, us9(t) + .01, t * L / 2 + .12 * Math.sign(t) * t * t) })); parca(sus, new T.TubeGeometry(c, HAFIF ? 16 : 30, .035, 6), koyu) }
   for (const t of [-1, 1]) parca(sus, new T.BoxGeometry(.09, us9(t) - alt(t) + .22, .14), koyu, 0, (us9(t) + alt(t)) / 2 + .1, t * (L / 2 + .09))
-  { /* döşeme ve oturaklar */ for (let i = -4; i <= 4; i++) { const t = i / 5.2; parca(sus, new T.BoxGeometry(gen(t) * 1.5, .035, L / 11), tah, 0, -.02, t * L / 2) } for (const t of [-.5, .05, .55]) parca(sus, new T.BoxGeometry(gen(t) * 1.86, .05, .26), tah, 0, .36, t * L / 2) }
-  if (direk) { sirik(sus, V(0, 0, L * .14), V(0, 3.3, L * .12), .055, koyu); sirik(sus, V(.1, 1.15, L * .12), V(.25, 1.35, -L * .36), .035, koyu); const y = sirik(sus, V(.1, 1.24, L * .09), V(.25, 1.44, -L * .33), .10, M(0xc9bda0, {map: null}), 9); y.scale.x = 1.2 }
-  /* ağ yığını */ { const a = parca(sus, new T.SphereGeometry(.42, 12, 7), M(0x6b6a4c, {map: B.T.kabuk}), .1, .08, -L * .2); a.scale.set(1.1, .5, 1.2) }
+  { /* döşeme: gövdenin içini uçtan uca kapatan tek yüzey, su görünmez; üstünde derz payları */
+    const y = .045, e = t => { const o = (y - alt(t)) / (us9(t) - alt(t)); return gen(t) * Math.pow(clampU(Math.pow(clampU(o), .8)), .52) * .985 }, p = [], u = [], ix = [], n = 30; for (let i = 0; i <= n; i++) { const t = (i / n * 2 - 1) * .985, w = e(t), z = t * L / 2 + .12 * Math.sign(t) * t * t * .3; p.push(-w, y, z, w, y, z); u.push(z * .5, 0, z * .5, w); if (i < n) { const q = i * 2; ix.push(q, q + 2, q + 1, q + 1, q + 2, q + 3) } }
+    const d = new T.BufferGeometry(); d.setAttribute('position', new T.Float32BufferAttribute(p, 3)); d.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); d.setIndex(ix); d.computeVertexNormals(); parca(K, d, M(0x6f5439, {side: T.DoubleSide})).castShadow = false
+    for (const x of [-.42, -.14, .14, .42]) parca(sus, new T.BoxGeometry(.255 * en, .03, L * .66), tah, x * en, y + .015, 0)
+    for (const t of kurek ? [-.5, .05, .55] : [.05, .6]) parca(sus, new T.BoxGeometry(gen(t) * 1.9, .05, .26), tah, 0, .36, t * L / 2)
+    for (let i = -4; i <= 4; i++) { const t = i / 5.1; for (const s of [-1, 1]) sirik(sus, V(s * gen(t) * .80, .05, t * L / 2), V(s * gen(t) * .965, us9(t) - .03, t * L / 2), .022, koyu, 5) } }
+  /* direk ve sarılmış yelken: dik durur, kürekçinin başına değmez */
+  if (direk) { sirik(sus, V(0, 0, L * .2), V(0, 3.1, L * .19), .05, koyu); const y = sirik(sus, V(.09, 1.15, L * .2), V(.06, 2.85, L * .19), .10, M(0x94886f, {map: null}), 9); y.scale.x = 1.2; sirik(sus, V(-.05, 2.9, L * .21), V(.25, 1.0, L * .21), .026, koyu) }
+  /* kürekler: ıskarmozda döner, sapı içeride, palası suda */
+  K.otur9 = .05 * L / 2; K.kurek = []; if (kurek) for (const s of [1, -1]) { const z = K.otur9 - .52, x = s * (gen(z / (L / 2)) + .03), y = us9(z / (L / 2)) + .07; sirik(sus, V(x, y - .14, z - .05), V(x, y + .05, z - .05), .014, koyu, 5); sirik(sus, V(x, y - .14, z + .05), V(x, y + .05, z + .05), .014, koyu, 5); const o = grup(K, x, y, z); parca(o, new T.CylinderGeometry(.021, .027, 2.75, 8).rotateX(PI / 2), tah, 0, 0, .45); parca(o, new T.BoxGeometry(.15, .022, .62), tah, 0, 0, 1.95); K.kurek.push(o) }
+  /* ağ yığını */ { const a = parca(sus, new T.SphereGeometry(.42, 12, 7), M(0x6b6a4c, {map: B.T.kabuk}), .1, .13, -L * .36); a.scale.set(1.1, .5, 1.2) }
   birlestir(sus, () => false); K.userData.ince = 1; K.traverse(e => { e.userData.ince = 1 }); K.boy = L; K.en = en; return K
 }
 
