@@ -29,7 +29,8 @@ export const GOREV = [null, ['Sisli Orman', 'Doğru yolu bul ve ormanı geç.'],
   /* 17. bölüm (bolum17.js, bolum17b.js) */ ['Batan Vagon', 'Vagon su alıyor, bir çıkış bul.'], ['Ağdaki Yavru', 'Karabaş’ı ara, dalıp ağlayan sesi bul.'], ['Batık Gemiler', 'Ana fokun sırtında batıkları geç.'], ['Köpekbalıkları', 'Foka tutun, saldırılardan kaç.'], ['Karabaş', 'Havlamaya doğru yüz.'],
   /* 18. bölüm */ ['Az Kaldı', 'Tahtayı fenere doğru it.'], ['Fenerin Işığı', 'El fenerini yak, merdivenleri çık.'], ['Yıkılan Merdiven', 'Karabaş’ı izle.'], ['Sessiz Kürekler', 'Sessizce kürek çek.'], ['Dişli Kayalar', 'Kayalıkları geç.'], ['Kıyıda Ateş', ''], ['Kopmuş İpler', ''], ['Gözcü Ağacı', ''], ['Beş Tuzak', ''], ['Gece Nöbeti', ''],
   /* 20. bölüm (bolum20.js) */ ['Balıkçı Ağı', ''], ['Ahşap Kafes', ''], ['Çamurlu Geçit', ''], ['Boş Ağaç Gövdesi', ''], ['Korsan Kaptanı', ''], ['Karabaş’ı Kurtar', ''], ['Yerleşimin Işıkları', ''],
-  /* 21. bölüm (bolum21.js) */ ['Işıklar Sönüyor', ''], ['Korsanların Salı', ''], ['Boğaz', ''], ['Kapanan Kepenkler', ''], ['Üç Fener', ''], ['Dönenler', '']];
+  /* 21. bölüm (bolum21.js) */ ['Işıklar Sönüyor', ''], ['Korsanların Salı', ''], ['Boğaz', ''], ['Kapanan Kepenkler', ''], ['Üç Fener', ''], ['Dönenler', ''],
+  /* 22. bölüm (bolum22.js) */ ['Üst Kapı', ''], ['İki Geçit', ''], ['Boşta Teker', ''], ['Düğün Köyü', ''], ['Viraj', ''], ['İlk Oyun', '']];
 
 /* ---------- yol ağı: noktalar ve aralarındaki patikalar ---------- */
 export class Yollar {

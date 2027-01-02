@@ -53,7 +53,7 @@ const DALGA = [{ s: 346, k: 0, y: -1 }, { s: 402, k: 1, kurt: 1 }, { s: 408, k: 
 const TEK = { hazir: 1, atil: 1, isir: 1, ulu: 1, kork: 1 };
 
 /* ---------- at arabası: iki tekerlek ayrı döner, oklar atın yanına uzanır. Sıfır noktası dingilin altında yerde, ön +z ---------- */
-const TR = .62, TAB = .975, OTY = .42, KVX = -.36, OYX = .36, OZ = .92, AZ = 1.27; /* sürücü yeri solda: oyuncu oturur (OZ), dövüşürken ayağa kalkar (AZ); kervancı sağında */
+export const TR = .62, TAB = .975, KVX = -.36; const OTY = .42, OYX = .36, OZ = .92, AZ = 1.27; /* sürücü yeri solda: oyuncu oturur (OZ), dövüşürken ayağa kalkar (AZ); kervancı sağında */
 export function atArabasi(B, R, demir) {
   const G = new THREE.Group(), S = new THREE.Group(), kr = (g, a, b, e, m = B.tk, y) => { const k = kirisE(a, b, e, m, R, y); g.add(k); return k }, th = (w, h, l, x, y, z, m = B.tm) => { const t = new THREE.Mesh(kalasGeo(w, h, l, R), m); t.position.set(x, y, z); t.castShadow = t.receiveShadow = true; S.add(t); return t };
   for (let i = 0; i < 6; i++) th(.245, .05, 3.06, -.625 + i * .25, TAB - .025, .02); for (const z of [-1.3, -.4, .5, 1.4]) kr(S, V(-.80, TAB - .10, z), V(.80, TAB - .10, z), .09);
@@ -295,3 +295,4 @@ class Kacis extends Isik {
   isYeri() { const d = this.dr; if (this.faz !== 42 || this.surus || d.son) return null; const p = d.ip ? this.arN(1.55, 0, 1.0) : this.kzP; return [[p.x, p.z]] }
 }
 for (const k of [42, 43, 44, 45]) sahneEkle(k, Kacis);
+export { ARA };
