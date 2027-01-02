@@ -35,9 +35,16 @@ diffuseColor.rgb=co*mix(1.,.62,uIs*(1.-dkK*.5))*mix(.4,1.,vA);`,
       '#include <normal_fragment_maps>', `{float dv=length(vViewPosition),g=1./(1.+dv*.06);vec3 e=vec3(0.);${HAFIF ? 'if(dv<14.){' : '{'}vec2 a=texture2D(tKn,wP.zy*.21).xy*2.-1.,c=texture2D(tKn,wP.xy*.21).xy*2.-1.,b=mix(texture2D(tCn,wP.xz*.46).xy,texture2D(tKn,wP.xz*.21).xy,dkK)*2.-1.;e=vec3(0.,a.y,a.x)*agK.x+vec3(b.x,0.,-b.y)*agK.y*.8+vec3(c.x,c.y,0.)*agK.z;}normal=normalize(normal+(viewMatrix*vec4(e*g*(.55+.75*dkK),0.)).xyz);}`);
   }; return m;
 }
-/* ağaç kabuğu: dipte yosun, duvarda ıslak koyuluk */
 /* kamera ile oyuncunun arasına giren yaprak ve gövde noktalanarak saydamlaşır (kol.js SAY). a: geride kalan en az iz */
 const SOL = a => `if(uSy.w>.5){vec3 sa=uSy.xyz-cameraPosition,sb=sP9-cameraPosition;float st=dot(sb,sa)/dot(sa,sa);if(st<.92){float sr=distance(sb,sa*clamp(st,0.,1.));if(max(${a},smoothstep(.30,.85,sr))<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}}`;
+/* hazır malzemeyi aynı yolla saydamlaştırır: kamera ile oyuncunun arasına giren direk, tahta ve ip noktalanır */
+export function aradaSaydam(m, uni = SAY) {
+  if (m.userData.arada) return m; m.userData.arada = 1; m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, uni); s.vertexShader = degis(s.vertexShader, '#include <common>', '#include <common>\nvarying vec3 sP9;', '#include <project_vertex>', '#include <project_vertex>\n{vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nsP9=(modelMatrix*wq).xyz;}')
+    s.fragmentShader = degis(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec3 sP9;uniform vec4 uSy;', '#include <map_fragment>', '#include <map_fragment>\n' + SOL('.10'))
+  }; m.needsUpdate = true; return m
+}
+/* ağaç kabuğu: dipte yosun, duvarda ıslak koyuluk */
 export function kabukMat(T, U, UO, { yosun = 1 } = {}) {
   const m = new THREE.MeshStandardMaterial({ map: T.kabuk, roughness: .95, ...(HAFIF ? {} : { bumpMap: T.kabuk, bumpScale: 2.2 }) }); m.onBeforeCompile = s => {
     Object.assign(s.uniforms, UO, SAY); s.vertexShader = degis(s.vertexShader, '#include <common>', '#include <common>\nvarying vec3 sP9;varying vec3 lP;varying vec3 lN;varying float kY8;', '#include <begin_vertex>', '#include <begin_vertex>\nlP=position;lN=normal;', '#include <project_vertex>', '#include <project_vertex>\n{vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nsP9=(modelMatrix*wq).xyz;kY8=sP9.y;}');

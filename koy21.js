@@ -2,7 +2,7 @@
 import * as T from 'three'
 import {Yap} from './ev.js'
 import {fbm} from './dunya.js'
-import {rasgele, us} from './orman.js'
+import {rasgele, us, aradaSaydam} from './orman.js'
 import {alevMat} from './kar.js'
 import {PI, V, YA, mix, gecici} from './yapi9.js'
 import {HAFIF, birlestir} from './telefon.js'
@@ -143,7 +143,7 @@ export class Sal {
     /* tahta köprüler: [0] kalkış (-z), [1] varış (+z). a = 0 kalkık, 1 inik */
     this.kop = [-1, 1].map(s => { const q = grup(G, 0, .62, s * 2.42); for (let i = 0; i < 4; i++) parca(q, new T.BoxGeometry(.265, .05, 1.5), tah, -.405 + i * .27, 0, s * .75); for (const z of [.25, 1.25]) parca(q, new T.BoxGeometry(1.06, .05, .09), koyu, 0, .045, s * z); q.s = s; q.a = 0; return q })
     this.mandal = grup(G, .72, 1.36, -2.3); parca(this.mandal, new T.BoxGeometry(.07, .07, .34), dm, 0, 0, -.1)
-    G.traverse(e => { e.userData.ince = 1 })
+    G.traverse(e => { e.userData.ince = 1; const m = e.material; if (m && (m.userData.birlesik || [koyu, tah, ip, dm].includes(m))) aradaSaydam(m) })
   }
   /* köprünün eğimi: inik ucu kıyının yüksekliğine değer */
   koprü() { }

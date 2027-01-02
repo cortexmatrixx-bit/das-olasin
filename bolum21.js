@@ -5,7 +5,8 @@ import * as T from 'three'
 import {Deniz, HAVA17} from './bolum17.js'
 import {Basamakli, kirikTas, PI, V, YA, son, mix, wrap, gecici} from './yapi9.js'
 import {sahneEkle} from './bolum3.js'
-import {rasgele, us, GazFeneri} from './orman.js'
+import {rasgele, us, GazFeneri, aradaSaydam} from './orman.js'
+import {SAY} from './kol.js'
 import {clamp, fbm} from './dunya.js'
 import {SU, dalga} from './yuzme.js'
 import {tasM} from './batik.js'
@@ -178,6 +179,7 @@ class Kiyi extends Deniz {
   }
   /* ---------- sal ve kablo ---------- */
   salKur() {
+    { /* halat ve ipler: kamerayla oyuncunun arasına girince noktalanır, eldeki ip hiç silinmez */ const e = this.ip.e, M = gecici(e.material.clone()); M.userData = {}; this.ipS = {value: SAY.uSy.value.clone()}; e.material = aradaSaydam(M, {uSy: this.ipS}) }
     const s = this.S9 = new Sal(this.g, this); this.sz = S0; this.sv = 0; this.dum = 0; this.dumH = 0; this.fr = 0
     this.dek = this.ek(-1.5, 1.5, 0, 0, s.ust, {tut: 0, kal: .3, gez: 1}); this.asF = new GazFeneri(this.o.U); s.g.add(this.asF.g); this.asF.g.position.copy(s.kanca).y -= .31; this.asF.yak(1); this.asF.g.visible = false; this.asF.g.traverse(e => { e.userData.ince = 1 }); this.asH = ek(this.asF.g, new T.Sprite(gecici(new T.SpriteMaterial({map: haleDoku(), color: 0xffa85a, transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending, fog: false}))), 0, .14, 0); this.asH.scale.setScalar(1.3)
     // akıntının döndüğü köpük çizgisi
@@ -472,7 +474,7 @@ class Kiyi extends Deniz {
     if (this.tekU < 1) { this.metin = 'Tekne yanaşıyor…'; this.at9 = null; return }
     const a = this.at9 ||= {t: -.9}; a.t += dt; const u = a.t / 1.3, gen = .12 + .05 * (this.atN || 0); if (this.bas19 && u > .05 && u <= .78 - gen) a.erk = a.t; this.metin = u < 0 ? 'İp geliyor, hazır ol' : a.erk && u < .78 - gen ? 'Erken davrandın, ip yaklaşınca yakala' : u < .78 - gen ? 'Bekle…' : u > 1.12 + gen ? 'İp suya düştü, yeniden atıyor…' : this.o.touch ? 'Şimdi! El: yakala' : 'Şimdi! E: yakala'
     if (this.bas19 && u > .05) { if (u > .78 - gen && u < 1.12 + gen) { this.at9 = null; this.elIp = 1; snd.play('k_kapan', .35, 1.6); this.adim21 = 2; this.git('cek', true); this.cekU = 0; return } }
-    if (u > 1.15 + gen && !a.d) { a.d = 1; this.atN++; snd.play('su_kabar', .6); this.o.hint('İp suya düştü. Bir daha atıyor', 2) } if (u > 2.1) this.at9 = null
+    if (u > 1.15 + gen && !a.d) { a.d = 1; this.atN++; snd.play('su_kabar', .6) } if (u > 2.1) this.at9 = null
   }
   f_cek(dt, t) {
     const m = this.o.me; this.elIp = 1; if (t > .3 && !this.k4) { this.k4 = 1; this.soyle21('k4') } this.ger = clamp((this.ger ?? .2) + (this.el19 ? .62 : -.55) * dt); const g = this.ger, iyi = g > .3 && g < .86; if (iyi) this.cekU = min(1, this.cekU + dt / 7.5); if (g >= .995) { this.ger = .25; this.cekU = max(0, this.cekU - .1); snd.play('o_gicirti', .5, 1.4); this.o.hint('İp elinden kaydı! Gerilince biraz gevşet', 2.2) }
@@ -557,7 +559,7 @@ class Kiyi extends Deniz {
     super.isikGuncel(dt); if (this.dolgu) this.dolgu.intensity = mix(.95, .45, s); if (this.ayIsik) this.ayIsik.intensity = mix(1.35, 0, us(0, .5, s)); this.ay.visible = s < .5; for (const m of this.dag || []) m.material.color.copy(m.c0).lerp(new T.Color(.30, .27, .36), s)
   }
   ipYaz() {
-    const I = this.ip, s = this.S9, n = (x, y, z) => s.nokta(x, y, z), k0 = n(1.86, 2.70, -1.75), k1 = n(1.86, 2.70, 1.75); if (!s) return
+    const I = this.ip, s = this.S9, n = (x, y, z) => s.nokta(x, y, z), k0 = n(1.86, 2.70, -1.75), k1 = n(1.86, 2.70, 1.75); if (!s) return; this.ipS.value.copy(SAY.uSy.value); if (this.elIp || this.eyl?.[0] === 'ip') this.ipS.value.w = 0
     I.sark(this.kabA, k0, .022, .02 + .012 * abs(k0.z - this.kabA.z), 10); I.kos(k0, k1, .022); I.sark(k1, this.kabB, .022, .02 + .012 * abs(k1.z - this.kabB.z), 10)
     I.kos(this.camIp[0], this.camIp[1], .009)
     const F = this.F[2], o = F.g.position.clone().add(V(0, .44, 0)), M = V(FEN[2][0], this.ipW.y - .22, FEN[2][1]); I.sark(this.ipW, M, .012, .02, 4); I.sark(M, this.ipE, .012, .02, 4); I.kos(M, o, .009); if (this.eyl?.[0] === 'ip' && this.iler > 0 && this.J7) { const a = this.J7[0].y > this.J7[1].y ? this.J7 : [this.J7[1], this.J7[0]], y = this.o.me.y + .03; I.kos(this.ipE, a[0], .010); I.kos(a[0], a[1], .010); I.sark(a[1], V(a[1].x - .1, y, a[1].z + .12), .010, .05, 5); I.sark(V(a[1].x - .1, y, a[1].z + .12), this.kel, .010, .25 * (1 - this.F[2].in * .7), 6) } else I.kos(this.ipE, this.kel, .010)
