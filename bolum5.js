@@ -128,7 +128,7 @@ class Sir extends Degirmen {
   oturt(i, hemen) { const d = this.dg[i], p = ZN[i]; d.hal = 'yuva'; this.halka[i].visible = false; if (hemen) { d.e.position.set(p.x, p.y, DZ); d.e.rotation.set(0, 0, 0) } }
   /* ---------- yürünür yerler ve çarpma ---------- */
   zemin(x, z, y) {
-    if (x > 3.2 && x < 12.1 && z > 26.5 && z < 33.5) return Y + .05; if (x > 24.05 && x < 32.2 && z > 26.4 && z < 33.6 && y > 7.5) return 9.02;
+    /* duvarın kalınlığı basamak değildir: geçitten başka yerde tutunulup içinden geçilmez */ if (x > 3.2 && x < 12.1 && z > 26.5 && z < 33.5 && (x < 11.1 || z > KG.z0 && z < KG.z1)) return Y + .05; if (x > 24.05 && x < 32.2 && z > 26.4 && z < 33.6 && y > 7.5) return 9.02;
     if (x > 11.9 && x < 24.2 && z > 26 && z < 38) { let e = null; for (const p of PL) { const q = this.pd[p.i]; if (q.dus || uzak(p, x, z) > .13) continue; const h = p.y + q.dy; if (y > h - .55 && (e === null || h > e)) e = h } return e } return super.zemin(x, z, y)
   }
   carp(me) {

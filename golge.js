@@ -14,6 +14,11 @@ export function noiseTex() {
 /* Bir piksel sınırsız parlarsa ya da sayı olmaktan çıkarsa parlama geçişi onu bütün ekrana yayar, ekran kararıp açılır. Her malzemenin çıkışı burada sınırlanır */
 export const SAGLAM = 'vec3 saglam(vec3 c,float u){uvec3 b=floatBitsToUint(c)&uvec3(0x7f800000u);if(b.x==0x7f800000u||b.y==0x7f800000u||b.z==0x7f800000u)return vec3(0.);return clamp(c,vec3(0.),vec3(u));}';
 { const C = THREE.ShaderChunk; C.common += '\n' + SAGLAM; C.opaque_fragment += '\n#ifndef TAVAN\n#define TAVAN 24.\n#endif\ngl_FragColor=vec4(saglam(gl_FragColor.rgb,TAVAN),saglam(vec3(gl_FragColor.a),1.).x);' }
+/* parlama, sahnenin çok örnekli hedefine yeniden yazılmaz; renk geçişinde eklenir. Toplam aynı, iki tam ekran çözümleme eksik */
+export function parlamaEkle(b, cikis) {
+  const m = cikis.material, a = 'gl_FragColor = texture2D( tDiffuse, vUv );'; if (!m.fragmentShader.includes(a)) return; m.fragmentShader = m.fragmentShader.replace(a, a + 'if(uPar>.5){vec4 p=texture2D(tPar,vUv);gl_FragColor.rgb+=p.rgb*p.a;}').replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse,tPar;uniform float uPar;'); cikis.uniforms.tPar = { value: b.renderTargetsHorizontal[0].texture }; cikis.uniforms.uPar = { value: 0 }; m.uniforms = cikis.uniforms;
+  const asil = b.render.bind(b), tam = b.fsQuad.render.bind(b.fsQuad); b.fsQuad.render = r => { if (b.fsQuad.material !== b.blendMaterial) tam(r) }; b.render = (...x) => { asil(...x); cikis.uniforms.uPar.value = 1 }; const ciz = cikis.render.bind(cikis); cikis.render = (...x) => { cikis.uniforms.tPar.value = b.renderTargetsHorizontal[0].texture; ciz(...x); cikis.uniforms.uPar.value = 0 }
+}
 export function parlamaKoru(b) { const m = b.materialHighPassFilter, a = 'vec4 texel = texture2D( tDiffuse, vUv );'; if (!m.fragmentShader.includes(a)) return; m.fragmentShader = SAGLAM + m.fragmentShader.replace(a, a + 'texel.rgb=saglam(texel.rgb,24.);'); m.needsUpdate = true }
 /* gölge kutusunun kenarında gölge birden kesilmesin, yumuşakça bitsin */
 { const C = THREE.ShaderChunk, a = 'return mix( 1.0, shadow, shadowIntensity );', s = C.shadowmap_pars_fragment; if (s.includes(a)) C.shadowmap_pars_fragment = s.replace(a, 'vec2 kE = abs( shadowCoord.xy - .5 ) * 2.; return mix( 1.0, shadow, shadowIntensity * ( 1. - smoothstep( .80, .99, max( kE.x, kE.y ) ) ) );'); else console.warn('gölge kenarı yamanmadı') }
