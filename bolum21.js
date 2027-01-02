@@ -242,7 +242,7 @@ class Kiyi extends Deniz {
   kaydet() { const {x, y, z, yaw} = this.o.me; try { localStorage.setItem(KAYIT, JSON.stringify({v: 1, k: this.B.k, adim: this.adim21, fener: this.F.map(f => f.s >= 9 ? 9 : 0), oyuncu: {x, y, z, yaw}})) } catch {} }
   asamaGec(k) { this.adim21 = 0; this.iler = 0; this.o.asama(k); this.kaydet(); this.gorevAc() }
   kutuYaz(y, sn) { this.plan.textContent = y; this.planT = this.t + sn }
-  gorevAc() { const y = ['GÖREV: Köyün ışıkları söndü. Kıyıya in.\nSağda kırık basamaklar (kısa), solda patika (uzun)', 'GÖREV: Karşıya geçmenin yolunu bul.', 'GÖREV: Salla karşı kıyıya geç.\nAkıntı dümene çarptıkça sal kablo boyunca gider', 'GÖREV: Köye çık, neler olduğunu öğren.', 'GÖREV: Üç feneri yeniden yak: rıhtım, kırmızı, yokuş.\nİstediğinden başla', 'GÖREV: Teknelere yardım et.'][this.B.k - 83]; if (!(this.B.k === 88 && this.adim21 > 3)) this.kutuYaz(y, 5.5) }
+  gorevAc() { const y = ['GÖREV: Köyün fenerleri bir bir sönüyor. Kıyıya in.\nSağda kırık basamaklar (kısa), solda patika (uzun)', 'GÖREV: Karşıya geçmenin yolunu bul.', 'GÖREV: Salla karşı kıyıya geç.\nAkıntı dümene çarptıkça sal kablo boyunca gider', 'GÖREV: Köye çık, neler olduğunu öğren.', 'GÖREV: Üç feneri yeniden yak: rıhtım, kırmızı, yokuş.\nİstediğinden başla', 'GÖREV: Teknelere yardım et.'][this.B.k - 83]; if (!(this.B.k === 88 && this.adim21 > 3)) this.kutuYaz(y, 5.5) }
 
   /* ---------- yürüme ---------- */
   zemin(x, z, y = 99) { let g = super.zemin(x, z, y); for (const q of this.S9?.kop || []) { if (q.a < .9 || abs(x) > .62) continue; const t = (q.s * (z - this.S9.g.position.z) - 2.36) / (q.uz || 1.4); if (t < -.06 || t > 1.08) continue; const h = mix(this.S9.ust, q.uy, clamp(t)) + .03; if (h < y + .46 && (g === null || h > g)) g = h } return g }
