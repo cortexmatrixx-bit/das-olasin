@@ -541,7 +541,7 @@ class Kiyi extends Deniz {
   /* gerçek sarılma: kollar karşıdakinin iki yanından dolanır, avuçlar sırtında kapanır, başlar birbirinin omzunda. ust: kadın boynuna sarılır */
   saril(J, w, ust, boy) {
     const n = this.sal9 || 0; egil(J, .07 * w, n, .3); on(J, [4, 5], new T.Quaternion().setFromEuler(new T.Euler(.10 * w, -.16 * w, .13 * w)))
-    for (const [a, s] of [[7, 1], [11, -1]]) { const p = ust ? V(.10 + s * .13, 1.40 + (s > 0 ? .03 : -.10), .43) : V(.10 + s * .12, 1.17 + (s > 0 ? .10 : -.05), .44); p.divideScalar(boy); const u = us(0, 1, w); uzan(J, a, V(s * .42, 1.2, .34), V(s, -.2, .1), us(0, .5, w) * (1 - us(.45, .9, w)), true); yasla(J, a, p, V(0, 0, -1), V(-s, ust ? .25 : .12, 0), u * us(.3, .95, w)) }
+    for (const [a, s] of [[7, 1], [11, -1]]) { const p = ust ? V(.10 + s * .10, 1.34 + (s > 0 ? .02 : -.08), .43) : V(.10 + s * .12, 1.17 + (s > 0 ? .10 : -.05), .44); p.divideScalar(boy); const u = us(0, 1, w); uzan(J, a, V(s * .42, 1.2, .34), V(s, -.2, .1), us(0, .5, w) * (1 - us(.45, .9, w)), true); yasla(J, a, p, V(0, 0, -1), V(-s, ust ? .25 : .12, 0), u * us(.3, .95, w)) }
   }
   kocaPoz(J, k, t) { const a = this.at9, h = this.durum; if (this.sar9 > 0) { this.saril(J, this.sar9, 0, 1); return } if (h === 'yakala' && a) { const u = a.t, g = us(-.9, -.15, u) * us(.35, .05, u), f = us(-.05, .12, u) * us(.9, .4, u); uzan(J, 11, V(-.34, mix(1.2, 1.75, f), mix(.1, -.25, g) + .55 * f), V(-1, .1, -.4), max(g, f), true); egil(J, -.12 * g + .18 * f, 0, .1) } else if (h === 'cek') { for (const [b, s] of [[7, 1], [11, -1]]) uzan(J, b, V(s * .07, 1.05, .4), V(s, -.5, -.3), 1, true); k[0] = k[1] = 1 } }
 

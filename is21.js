@@ -16,7 +16,7 @@ const PALA = [8.5, -35.7], HALAT = [-8.8, -41.2], KIRIK = [9.4, -42.2, 1.75], CE
 // Dönüş yolu: kayalar [x, z, yarıçap], sandalların çıkış, başlangıç ve bekleme yerleri
 export const YENIKAYA = [[29.6, -10, 3.2, 6.5], [22.4, -1.5, 2.6, 6.2]]
 const KAYA = [[29.6, -10, 1.6], [17.4, -5, 1.3], [22.4, -1.5, 1.3], [34, 2, 1.7], [31, 7, 1.1], [39, 7, 2]]
-const CIKIS = [[43, -26], [51, -27], [57, -25]], BAS = [[26, -19], [30.5, -23.5], [36.5, -25]], BEKLE = [30, 15.2], BAG = [[30, 19.45], [24, 19.4], [36.9, 19.3]], SON9 = 12.2
+const CIKIS = [[43, -26], [52, -28], [61, -26]], BAS = [[26, -19], [31.5, -23.5], [40, -26]], BEKLE = [30, 15.2], BAG = [[30, 19.45], [24, 19.4], [36.9, 19.3]], SON9 = 12.2
 export const CAN = [19.4, 25.8], ISIK = [24.6, 22.1]
 const isikEsya = (g, renk, b, m = {}) => { const e = ek(g, new T.Sprite(gecici(new T.SpriteMaterial({map: haleDoku(), color: renk, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: false, ...m})))); e.scale.setScalar(b); e.userData.ince = 1; return e }
 
